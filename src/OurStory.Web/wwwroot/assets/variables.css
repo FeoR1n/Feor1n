@@ -1,90 +1,85 @@
-/* ==========================================================================
-   CC Our Story — 主题样式
-   1. 设计变量  2. 基础元素  3. 图标  4. 导航  5. 首页
-   6. 列表与文章  7. 点点滴滴  8. 留言  9. 页脚与浮层  10. 响应式
-   ========================================================================== */
-
-/* 1. 设计变量 ------------------------------------------------------------ */
+/* 海岸主题，互动页面与管理后台共用。 */
 :root {
-    --paper: #faf6f3;
-    --surface: #fffdfc;
-    --surface-soft: #f6efec;
-    --surface-muted: #ede3e0;
-    --ink: #241820;
-    --muted: #7f6d74;
-    --faint: #b3a1a7;
-    --line: rgba(55, 28, 38, .1);
-    --line-strong: rgba(55, 28, 38, .16);
-    --accent: #b3425d;
-    --accent-deep: #8f2f48;
-    --accent-soft: #f6e1e6;
-    --accent-softer: #faecef;
-    --danger: #c34a56;
-    --danger-strong: #a2323e;
-    --danger-soft: #fbe9ea;
-    --danger-ink: #ffffff;
-    --skeleton-sheen: rgba(255, 255, 255, .78);
-    --footer-bg: #241820;
-    --footer-ink: #ffffff;
-    --shadow-sm: 0 8px 24px rgba(75, 38, 55, .07);
-    --shadow-md: 0 18px 45px rgba(75, 38, 55, .11);
-    --shadow-lg: 0 30px 80px rgba(55, 26, 40, .18);
-    --hero-bg: linear-gradient(180deg, #fff8f5, #faf6f3);
-    --nav-bg: rgba(255, 253, 252, .8);
-    --scrim: rgba(41, 20, 30, .42);
-    --card-peach: #f6ece6;
-    --card-mint: #edf1ec;
-    --card-blue: #edf0f3;
-    --card-rose: #f7e9ec;
-    --card-lilac: #f0eaef;
-    --card-gold: #f4eee0;
-    --card-ring: rgba(255, 255, 255, .6);
-    --card-chip: rgba(255, 255, 255, .72);
-    --scrollbar-track: #f3ece8;
-    --scrollbar-thumb: #cdbbc2;
-    --scrollbar-thumb-hover: #b5a2aa;
-    --serif: Georgia, "Songti SC", "Source Han Serif SC", serif;
-    --sans: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+    color-scheme: light;
+    --paper: #f7fafe;
+    --surface: #fff;
+    --surface-soft: #eff5fc;
+    --surface-muted: #e3ecf7;
+    --ink: #142e4f;
+    --muted: #566e88;
+    --faint: #647991;
+    --line: #dfe8f2;
+    --line-strong: #cad9e9;
+    --accent: #1767cc;
+    --accent-deep: #1057ac;
+    --accent-soft: #e3efff;
+    --accent-softer: #f0f7ff;
+    --danger: #bd4050;
+    --danger-strong: #a52f3c;
+    --danger-soft: #feecee;
+    --danger-ink: #fff;
+    --skeleton-sheen: #ffffffc6;
+    --footer-bg: #eef5fc;
+    --footer-ink: #142e4f;
+    --shadow-sm: 0 4px 16px #17375f09;
+    --shadow-md: 0 12px 32px #17375f13;
+    --shadow-lg: 0 24px 70px #17375f25;
+    --hero-bg: linear-gradient(#eaf4ff, var(--paper));
+    --nav-bg: #fbfcfee6;
+    --scrim: #081d3b66;
+    --card-peach: #fff2e9;
+    --card-mint: #eaf8f4;
+    --card-blue: #e8f2ff;
+    --card-rose: #fff0f4;
+    --card-lilac: #f2f0ff;
+    --card-gold: #fff6e1;
+    --card-ring: #ffffff90;
+    --card-chip: #ffffffb8;
+    --scrollbar-track: transparent;
+    --scrollbar-thumb: #bed0e1;
+    --scrollbar-thumb-hover: #92aeca;
+    --serif: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", STSong, serif;
+    --sans: system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
 }
 
 :root[data-theme="dark"] {
-    --paper: #171117;
-    --surface: #21191e;
-    --surface-soft: #1c1419;
-    --surface-muted: #2a2026;
-    --ink: #f4eaef;
-    --muted: #a58f99;
-    --faint: #73616a;
-    --line: rgba(255, 255, 255, .08);
-    --line-strong: rgba(255, 255, 255, .14);
-    --accent: #e07c96;
-    --accent-deep: #efa0b3;
-    --accent-soft: #3b1f29;
-    --accent-softer: #2f1b22;
-    --danger: #ef7280;
-    --danger-strong: #ff94a0;
-    --danger-soft: #402126;
-    --danger-ink: #241014;
-    --skeleton-sheen: rgba(255, 255, 255, .07);
-    --footer-bg: #0f0b0e;
-    --footer-ink: #f4eaef;
-    --shadow-sm: 0 8px 24px rgba(0, 0, 0, .3);
-    --shadow-md: 0 18px 45px rgba(0, 0, 0, .42);
-    --shadow-lg: 0 30px 80px rgba(0, 0, 0, .6);
-    --hero-bg: linear-gradient(180deg, #1f171c, #171117);
-    --nav-bg: rgba(33, 25, 30, .78);
-    --scrim: rgba(16, 7, 13, .62);
-    --card-peach: #2b2227;
-    --card-mint: #252725;
-    --card-blue: #25272a;
-    --card-rose: #2e2328;
-    --card-lilac: #2a252a;
-    --card-gold: #2b2922;
-    --card-ring: rgba(255, 255, 255, .07);
-    --card-chip: rgba(255, 255, 255, .07);
-    --scrollbar-track: #171117;
-    --scrollbar-thumb: #4f3f47;
-    --scrollbar-thumb-hover: #6b5862;
+    color-scheme: dark;
+    --paper: #0b182a;
+    --surface: #10223a;
+    --surface-soft: #132943;
+    --surface-muted: #203750;
+    --ink: #eef6ff;
+    --muted: #aec3dc;
+    --faint: #8fa8c3;
+    --line: #233a52;
+    --line-strong: #334f6d;
+    --accent: #8ec0ff;
+    --accent-deep: #b2d3ff;
+    --accent-soft: #1f3c60;
+    --accent-softer: #182f4d;
+    --danger: #ff97a6;
+    --danger-strong: #ffafbb;
+    --danger-soft: #442335;
+    --danger-ink: #290b0f;
+    --skeleton-sheen: #ffffff13;
+    --footer-bg: #132943;
+    --footer-ink: #eef6ff;
+    --shadow-sm: 0 4px 16px #0002;
+    --shadow-md: 0 12px 32px #0004;
+    --shadow-lg: 0 24px 70px #0007;
+    --hero-bg: linear-gradient(#132943, var(--paper));
+    --nav-bg: #0b182ae6;
+    --scrim: #030b1c99;
+    --card-peach: #302535;
+    --card-mint: #14333e;
+    --card-blue: #183457;
+    --card-rose: #36263f;
+    --card-lilac: #28274c;
+    --card-gold: #313237;
+    --card-ring: #ffffff18;
+    --card-chip: #ffffff14;
+    --scrollbar-thumb: #36506c;
+    --scrollbar-thumb-hover: #516d8b;
 }
 
 /* 全站滚动条：视口和后台独立滚动区域使用同一套外观。 */

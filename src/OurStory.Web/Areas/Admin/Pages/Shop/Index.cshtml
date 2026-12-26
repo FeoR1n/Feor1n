@@ -3,7 +3,7 @@
 @{
     ViewData["ActiveMenu"] = "shop";
     ViewData["Eyebrow"] = "HEART SHOP";
-    ViewData["Title"] = "心意商城";
+    ViewData["Title"] = "心愿清单";
 
     var pager = new PaginationModel(
         Model.Items.Page,
@@ -13,8 +13,8 @@
     var sellers = new (UserRole? Value, string Label)[]
     {
         (null, "全部"),
-        (UserRole.Boy, Model.Balances.FirstOrDefault(item => item.Role == UserRole.Boy)?.Name ?? "男主"),
-        (UserRole.Girl, Model.Balances.FirstOrDefault(item => item.Role == UserRole.Girl)?.Name ?? "女主")
+        (UserRole.Boy, Model.Balances.FirstOrDefault(item => item.Role == UserRole.Boy)?.Name ?? "男生"),
+        (UserRole.Girl, Model.Balances.FirstOrDefault(item => item.Role == UserRole.Girl)?.Name ?? "女生")
     };
 
     var states = new (string Value, string Label)[]
@@ -38,12 +38,9 @@
     }
 
     <div class="stat-card">
-        <span>@Icon("store")上架中的心愿</span>
+        <span>@Icon("store")本页上架中</span>
         <strong>
             @Model.Items.Items.Count(item => item.IsOnSale)
-            <span style="font-size:12px;color:var(--faint)">
-                / @Model.Items.TotalCount
-            </span>
         </strong>
     </div>
 </div>
@@ -51,7 +48,7 @@
 
 <div class="admin-panel">
     <div class="admin-toolbar">
-        <h2 style="margin:0">@Icon("store") 已发布的心愿</h2>
+        <h2 style="margin:0">@Icon("store") 已发布</h2>
 
         <a class="btn" href="/admin/shop/publish">
             @Icon("plus")发布心愿
@@ -59,7 +56,7 @@
     </div>
 
     <p class="admin-panel-hint">
-        这里展示所有已发布心愿及当前状态
+        共 @Model.Items.TotalCount 个心愿
     </p>
 
     <form class="admin-shop-toolbar"
@@ -181,8 +178,8 @@
     {
         <div class="admin-empty-state">
             @Icon("store")
-            <h2>还没有发布心愿</h2>
-            <p>写下一个想为对方实现的心愿，等 TA 用心意把它带走吧</p>
+            <h2>暂无心愿</h2>
+            <p>试试更换筛选条件，或发布一个心愿。</p>
         </div>
     }
 </div>
@@ -247,7 +244,7 @@
                 <textarea asp-for="Preset.Description"
                           rows="3"
                           maxlength="300"
-                          placeholder="写下这个心愿包含什么，或者留一句想说的话"></textarea>
+                          placeholder="说说你想为对方做什么"></textarea>
             </label>
 
             <div class="form-actions">

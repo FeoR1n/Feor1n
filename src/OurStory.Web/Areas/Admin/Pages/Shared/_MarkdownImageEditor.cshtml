@@ -12,22 +12,22 @@
         <textarea id="@Model.Id" name="@Model.FieldName" data-markdown-editor placeholder="@Model.Placeholder" maxlength="@Model.MaxLength">@Model.Value</textarea>
     </div>
     <div class="markdown-preview-pane article-body" data-markdown-preview-pane hidden>
-        <p class="markdown-preview-empty" data-markdown-preview-empty>写下一些内容后，在这里查看最终排版。</p>
+        <p class="markdown-preview-empty" data-markdown-preview-empty>输入正文后即可预览。</p>
     </div>
 
     <div class="markdown-composer-foot">
         <label class="upload-drop">
-            @Icon("upload")<span>上传图片并插入正文</span>
+            @Icon("upload")<span>插入图片</span>
             <input type="file" accept="image/*" multiple data-markdown-upload>
         </label>
-        <small data-markdown-status></small>
+        <small data-markdown-status aria-live="polite"></small>
     </div>
 
     <partial name="_UploadProgress" />
 
     <label class="field markdown-cover-field">
-        <span>封面图</span>
-        <input name="@Model.CoverFieldName" type="text" maxlength="500" value="@Model.CoverUrl" placeholder="留空时自动使用正文中的第一张图片">
+        <span>封面链接</span>
+        <input name="@Model.CoverFieldName" type="text" maxlength="500" value="@Model.CoverUrl" placeholder="留空使用正文第一张图">
     </label>
     <small class="markdown-hint">@Model.Hint</small>
 </section>

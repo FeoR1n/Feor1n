@@ -151,7 +151,7 @@ public static class SpaShellEndpoints {
                 var user = await users.AuthenticateAsync(userName, password, cancellationToken);
                 if (user is null) {
                     // 不区分「没这个人」和「口令不对」，避免把账号是否存在漏出去
-                    return Results.Json(new { ok = false, error = "登录名或口令不对。" }, statusCode: StatusCodes.Status401Unauthorized);
+                    return Results.Json(new { ok = false, error = "账号或密码不正确。" }, statusCode: StatusCodes.Status401Unauthorized);
                 }
 
                 var claims = new List<Claim>

@@ -238,7 +238,7 @@ internal class MomentService(
             NotificationTopic.Moment,
             moment.AuthorId,
             new PushMessage(
-                $"{author}写了新的点点滴滴",
+                $"{author}发布了一篇点滴",
                 body,
                 $"/moments/{moment.Slug}",
                 $"moment-{moment.Id}")));

@@ -3,7 +3,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { api, setAntiforgeryToken } from '../lib/api';
+import { api, ApiError, setAntiforgeryToken } from '../lib/api';
 import type { BootstrapData, HeartbeatSummary } from '../lib/types';
 
 type ThemeMode = 'auto' | 'light' | 'dark';
@@ -22,6 +22,15 @@ const BootstrapContext = createContext<BootstrapContextValue | null>(null);
 
 const STORAGE_KEY = 'cc-color-mode';
 
+function savedMode(): ThemeMode | null {
+  try {
+    const value = localStorage.getItem(STORAGE_KEY);
+    return value === 'light' || value === 'dark' || value === 'auto' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 function systemDark(): boolean {
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
@@ -36,10 +45,7 @@ export function BootstrapProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<BootstrapData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [themeMode, setThemeModeState] = useState<ThemeMode>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved === 'light' || saved === 'dark' ? saved : 'auto';
-  });
+  const [themeMode, setThemeModeState] = useState<ThemeMode>(() => savedMode() ?? 'auto');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -51,10 +57,18 @@ export function BootstrapProvider({ children }: { children: ReactNode }) {
       const mode = payload.site.colorMode === 'light' || payload.site.colorMode === 'dark'
         ? payload.site.colorMode
         : 'auto';
-      const saved = localStorage.getItem(STORAGE_KEY);
-      setThemeModeState(saved === 'light' || saved === 'dark' ? saved : mode);
+      setThemeModeState(savedMode() ?? mode);
       document.title = payload.site.title;
+      const description = payload.site.description.trim();
+      if (description && description !== '[xxxx 文案]') {
+        document.querySelector('meta[name="description"]')?.setAttribute('content', description);
+      }
     } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        const target = window.location.pathname + window.location.search;
+        window.location.replace('/enter?returnUrl=' + encodeURIComponent(target));
+        return;
+      }
       setError(err instanceof Error ? err.message : '站点数据加载失败。');
     } finally {
       setLoading(false);
@@ -76,7 +90,7 @@ export function BootstrapProvider({ children }: { children: ReactNode }) {
   }, [themeMode]);
 
   const setThemeMode = useCallback((mode: ThemeMode) => {
-    localStorage.setItem(STORAGE_KEY, mode);
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch { /* 仅在当前页面生效 */ }
     setThemeModeState(mode);
   }, []);
 

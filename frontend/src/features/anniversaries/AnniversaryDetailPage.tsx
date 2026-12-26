@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, CalendarHeart } from 'lucide-react';
 import { api } from '../../lib/api';
 import { formatDateLong } from '../../lib/time';
 import type { AnniversaryDetailData } from '../../lib/types';
@@ -40,10 +40,8 @@ export default function AnniversaryDetailPage() {
   if (missing) {
     return (
       <div className="shell detail-shell">
-        <EmptyState
-          eyebrow="LOST DATE"
-          title="这个日子暂时隐没在风里。"
-          description="它可能被删除，或者从未存在。"
+        <EmptyState icon={CalendarHeart}
+          title="找不到这个纪念日"
           action={{ to: '/anniversaries', label: '回到纪念日' }}
         />
       </div>
@@ -53,7 +51,7 @@ export default function AnniversaryDetailPage() {
   if (failed) {
     return (
       <div className="shell detail-shell">
-        <ErrorState description="这个日子没有送达。" onRetry={() => window.location.reload()} />
+        <ErrorState description="暂时无法读取纪念日。" onRetry={() => window.location.reload()} />
       </div>
     );
   }
@@ -61,17 +59,17 @@ export default function AnniversaryDetailPage() {
   if (!data) {
     return (
       <div className="shell detail-shell">
-        <LoadingLine label="正在展开这一天" />
+        <LoadingLine label="正在加载纪念日…" />
       </div>
     );
   }
 
   const item = data.item;
   const statusLabel = item.isToday
-    ? '正是今天'
+    ? '就是今天'
     : item.nextDate === null
-      ? '一段被妥帖珍藏的日子'
-      : `下一次重逢，还有 ${item.daysUntil} 天`;
+      ? `已过去 ${item.dayNumber - 1} 天`
+      : `还有 ${item.daysUntil} 天`;
 
   return (
     <article className="article">
@@ -87,11 +85,11 @@ export default function AnniversaryDetailPage() {
           </h1>
           <MetaLine
             items={[
-              `${item.calendarName} ${formatDateLong(item.originalDate)}`,
+              `${formatDateLong(item.originalDate)}`,
               item.lunarDate ? `农历 ${item.lunarDate}` : null,
-              item.repeatYearly ? '岁岁重逢' : null,
-              item.isPrivate ? '只属于彼此' : null,
-              `由 ${item.authorName} 写就`,
+              item.repeatYearly ? '每年重复' : null,
+              item.isPrivate ? '私密' : null,
+              `${item.authorName}`,
             ]}
           />
           <p className="article__status">{statusLabel}</p>
@@ -106,32 +104,32 @@ export default function AnniversaryDetailPage() {
             <p>{item.note}</p>
           </div>
         ) : (
-          <p className="article__empty">这一天的故事，还在等待被慢慢写满。</p>
+          <p className="article__empty">暂无备注</p>
         )}
       </div>
 
-      <nav className="shell detail-shell article-nav" aria-label="纪念日导航">
+      {(data.previous || data.next) && <nav className="shell detail-shell article-nav" aria-label="纪念日导航">
         <div className="article-nav__item">
           {data.previous ? (
             <Link to={`/anniversaries/${data.previous.id}`}>
-              <span className="meta">← 上一个日子</span>
+              <span className="meta">← 上一个</span>
               <span className="article-nav__title">{data.previous.title}</span>
             </Link>
           ) : (
-            <span className="meta">这是第一个日子</span>
+            null
           )}
         </div>
         <div className="article-nav__item article-nav__item--next">
           {data.next ? (
             <Link to={`/anniversaries/${data.next.id}`}>
-              <span className="meta">下一个日子 →</span>
+              <span className="meta">下一个 →</span>
               <span className="article-nav__title">{data.next.title}</span>
             </Link>
           ) : (
-            <span className="meta">这是最后一个日子</span>
+            null
           )}
         </div>
-      </nav>
+      </nav>}
 
       <div className="shell detail-shell" style={{ paddingTop: 48, textAlign: 'center' }}>
         <Link to="/anniversaries" className="text-link">

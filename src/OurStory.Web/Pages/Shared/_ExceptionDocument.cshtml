@@ -11,8 +11,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f7f4f0" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#161514" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#eef5fc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0b182a" media="(prefers-color-scheme: dark)">
     <title>@Model.Title</title>
     <script>
         (function () {
@@ -25,29 +25,27 @@
         }());
     </script>
     <style>
-        :root{--ink:#26221d;--muted:#756e64;--paper:#f7f4f0;--accent-deep:#661f19;--accent-soft:#f3e7e4;--line:rgba(38,34,29,.16);--scrim:rgba(28,24,21,.35);--bg:linear-gradient(180deg,#fbf9f6,#f7f4f0)}
-        :root[data-theme="dark"]{--ink:#ece8e2;--muted:#a29a8e;--paper:#1f1d1b;--accent-deep:#c96b5a;--accent-soft:#33231f;--line:rgba(255,255,255,.14);--scrim:rgba(8,6,11,.5);--bg:linear-gradient(180deg,#191817,#161514)}
+        :root{--ink:#142e4f;--muted:#566e88;--paper:#fff;--accent-deep:#1767cc;--accent-soft:#e3efff;--bg:#eef5fc}
+        :root[data-theme="dark"]{--ink:#eef6ff;--muted:#aec3dc;--paper:#10223a;--accent-deep:#8ec0ff;--accent-soft:#1f3c60;--bg:#0b182a}
         *{box-sizing:border-box}html,body{min-height:100%;margin:0}
-        body{display:grid;place-items:center;padding:20px;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif}
+        body{min-height:100svh;display:grid;place-items:center;padding:20px;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif}
         .icon{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-        .exception-backdrop{position:fixed;inset:0;background:var(--scrim);backdrop-filter:blur(8px)}
-        .exception-card{position:relative;z-index:1;width:min(420px,100%);padding:42px 38px 36px;border-radius:28px;background:var(--paper);text-align:center;box-shadow:0 30px 80px rgba(45,33,49,.24)}
+        .exception-card{position:relative;z-index:1;width:min(420px,100%);padding:42px 38px 36px;border-radius:28px;background:var(--paper);text-align:center;box-shadow:0 18px 60px #12336112}
         .exception-icon{display:grid;place-items:center;width:58px;height:58px;margin:auto;border-radius:19px;background:var(--accent-soft);color:var(--accent-deep);font-size:26px}
         .exception-icon .icon{stroke-width:1.6}
-        .exception-eyebrow{margin:21px 0 8px;color:var(--accent-deep);font:700 8px Arial;letter-spacing:.25em}
+        .exception-eyebrow{margin:21px 0 8px;color:var(--accent-deep);font:600 11px Arial;letter-spacing:.25em}
         .exception-card h1{margin:0 0 13px;font:400 29px Georgia,"Songti SC",serif}
-        .exception-message{margin:0;color:var(--muted);font-size:12px;line-height:1.8}
-        .exception-action{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:47px;margin-top:25px;border:0;border-radius:14px;background:var(--ink);color:var(--paper);font:14px inherit;cursor:pointer;transition:background-color .2s}
-        .exception-action:hover{background:var(--accent-deep);color:#fff}
+        .exception-message{margin:0;color:var(--muted);font-size:15px;line-height:1.8}
+        .exception-action{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:47px;margin-top:25px;border:0;border-radius:14px;background:#1767cc;color:#fff;font:inherit;cursor:pointer;transition:background-color .2s}
+        .exception-action:hover{background:#1157bf;color:#fff}
         @@media(max-width:520px){.exception-card{padding:38px 24px 28px}}
         @@media(prefers-reduced-motion:reduce){*{transition:none!important}}
     </style>
 </head>
 <body>
-<div class="exception-backdrop" aria-hidden="true"></div>
-<main class="exception-card" role="alertdialog" aria-modal="true" aria-labelledby="exception-title">
+<main class="exception-card" aria-labelledby="exception-title">
     <span class="exception-icon">@Inline(Model.IconName)</span>
-    <p class="exception-eyebrow">OUR STORY · @Model.Code</p>
+    <p class="exception-eyebrow">@Model.Code</p>
     <h1 id="exception-title">@Model.Title</h1>
     <p class="exception-message" data-exception-message>@Model.Message</p>
     <button class="exception-action" type="button" onclick="if(history.length > 1){history.back()}else{location.href='/'}">@Inline("arrow-left")返回上一页</button>

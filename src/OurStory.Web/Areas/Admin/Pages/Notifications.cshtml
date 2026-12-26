@@ -11,7 +11,7 @@
    data-push 是脚本认这块内容的记号 *@
 <div class="admin-panel" data-push>
     <div class="panel-head">
-        <h2>@Icon("bell-ring")当前设备 Web Push<span class="push-spinner" data-push-busy hidden aria-hidden="true"></span></h2>
+        <h2>@Icon("bell-ring")本机推送<span class="push-spinner" data-push-busy hidden aria-hidden="true"></span></h2>
 
         <button class="push-switch" type="button" role="switch" aria-checked="false"
                 data-push-toggle data-state="busy" disabled>
@@ -21,8 +21,7 @@
     </div>
 
     <p class="admin-panel-hint">
-        为了不错过彼此分享的每个瞬间，请分别在手机、平板或电脑上开启通知。
-        根据浏览器的安全要求，每台设备都需要由你亲自确认授权。
+        每台设备都需要单独开启通知，并在浏览器中允许推送。
     </p>
 
     @if (!Model.IsConfigured)
@@ -38,7 +37,7 @@
 
     @if (Model.Devices.Count == 0)
     {
-        <p class="admin-panel-hint" style="margin-bottom:0">尚无设备开启通知，开启后即可及时收到彼此的动态。</p>
+        <p class="admin-panel-hint" style="margin-bottom:0">还没有设备开启通知。</p>
     }
     else
     {
@@ -79,7 +78,7 @@
 
     <h2>@Icon("list-checks")通知偏好</h2>
     <p class="admin-panel-hint">
-        你和对方可以分别选择希望接收的提醒，彼此的设置互不影响。关闭总开关后，本账号将仅接收测试通知
+        以下设置仅对你的账号生效。
     </p>
 
     <div class="notify-options">
@@ -87,7 +86,7 @@
             <input asp-for="Input.Enabled" type="checkbox" data-notify-master>
             <span>
                 <strong>接收通知</strong>
-                <small>总开关。关掉之后，下面几项就都不会再打扰你了</small>
+                <small>关闭后只接收测试通知</small>
             </span>
         </label>
     </div>
@@ -98,7 +97,7 @@
         <label class="notify-option">
             <input asp-for="Input.WebPushEnabled" type="checkbox">
             <span>
-                <strong>@Icon("smartphone")Web Push</strong>
+                <strong>@Icon("smartphone")浏览器推送</strong>
                 <small>发送到本账号已授权的浏览器设备</small>
             </span>
         </label>
@@ -108,7 +107,7 @@
                 <input asp-for="Input.EmailEnabled" type="checkbox"
                        disabled="@(Model.IsEmailConfigured ? null : "disabled")">
                 <span>
-                    <strong>@Icon("mail")Email</strong>
+                    <strong>@Icon("mail")邮件</strong>
                     <small>@(Model.IsEmailConfigured ? "发送到你的个人邮箱" : "站点邮件服务尚未启用或配置完整，当前不可用")</small>
                 </span>
             </label>
@@ -132,8 +131,8 @@
         <label class="notify-option">
             <input asp-for="Input.Moments" type="checkbox">
             <span>
-                <strong>@Icon("camera")点点滴滴</strong>
-                <small>对方记录下新的一条时提醒我</small>
+                <strong>@Icon("camera")点滴</strong>
+                <small>对方发布新点滴时提醒</small>
             </span>
         </label>
 
@@ -141,15 +140,15 @@
             <input asp-for="Input.Anniversaries" type="checkbox">
             <span>
                 <strong>@Icon("calendar-heart")纪念日</strong>
-                <small>对方添加新日子时，以及纪念日在今天或明天到来时</small>
+                <small>对方添加纪念日时，以及纪念日前一天和当天提醒</small>
             </span>
         </label>
 
         <label class="notify-option">
             <input asp-for="Input.Shop" type="checkbox">
             <span>
-                <strong>@Icon("store")心意商城</strong>
-                <small>心意上架、兑换、等待确认或圆满完成时</small>
+                <strong>@Icon("store")心愿清单</strong>
+                <small>心愿上架、兑换、待确认或完成时提醒</small>
             </span>
         </label>
 
@@ -157,7 +156,7 @@
             <input asp-for="Input.MissYou" type="checkbox">
             <span>
                 <strong>@Icon("heart")想你</strong>
-                <small>对方在首页点了想你之后提醒</small>
+                <small>对方点击「想你」时提醒</small>
             </span>
         </label>
 
@@ -165,14 +164,14 @@
             <input asp-for="Input.Comments" type="checkbox">
             <span>
                 <strong>@Icon("message-circle-heart")留言</strong>
-                <small>点点滴滴有新留言时提醒</small>
+                <small>点滴有新留言时提醒</small>
             </span>
         </label>
 
         <label class="notify-option">
             <input asp-for="Input.Affinity" type="checkbox">
             <span>
-                <strong>@Icon("sparkles")心有灵犀</strong>
+                <strong>@Icon("sparkles")每日一问</strong>
                 <small>对方回答了今天的问题时提醒我</small>
             </span>
         </label>
@@ -180,15 +179,15 @@
         <label class="notify-option">
             <input asp-for="Input.Cycle" type="checkbox">
             <span>
-                <strong>@Icon("calendar-days")花信如期</strong>
-                <small>接收对方新增花信记录、经期开始或结束，以及预测窗口临近和结束日期确认提醒</small>
+                <strong>@Icon("calendar-days")周期记录</strong>
+                <small>新增周期记录、经期开始或结束、预测日期临近或需要确认结束日期时提醒</small>
             </span>
         </label>
 
         <label class="notify-option notify-time">
             <span>
-                <strong>@Icon("clock")到点提醒时间</strong>
-                <small>纪念日与花信如期的定时提醒将在此时刻发送，每类提醒每日最多一条，时间以站点时区为准</small>
+                <strong>@Icon("clock")定时提醒</strong>
+                <small>纪念日与周期记录的定时提醒将在此时刻发送，每类提醒每日最多一条，时间以站点时区为准</small>
             </span>
         </label>
 
@@ -203,7 +202,7 @@
 </form>
 
 <div class="admin-panel">
-    <h2>@Icon("send")给@(Model.PartnerName)送去一句话</h2>
+    <h2>@Icon("send")给@(Model.PartnerName)发通知</h2>
     <p class="admin-panel-hint">
         会通过@(Model.PartnerName)已选择且可用的渠道直接送达，不受分类偏好影响。
     </p>
@@ -218,19 +217,19 @@
             @Icon("bell-ring")@(Model.PartnerName)已开启通知。
             @if (Model.Partner.WebPushEnabled && Model.Partner.Devices > 0)
             {
-                <text>Web Push：@Model.Partner.Devices 台设备；</text>
+                <text>已开启浏览器推送的设备有 @Model.Partner.Devices 台。</text>
             }
             @if (Model.Partner.EmailEnabled && Model.Partner.EmailAddressConfigured)
             {
-                <text>Email：已就绪。</text>
+                <text>邮件通知已就绪。</text>
             }
         </p>
     }
 
     <form data-push-send>
         <label class="field">
-            <span>想对对方说的话</span>
-            <textarea rows="3" maxlength="120" placeholder="今天也很想你，愿你一切都好"
+            <span>通知内容</span>
+            <textarea rows="3" maxlength="120" placeholder="例如，今晚一起散步吗？"
                       data-push-body @(Model.PartnerBlockedReason is null ? null : "disabled")></textarea>
             <small>最多 120 字。受设备显示空间影响，锁屏通知可能仅展示前一至两行。</small>
         </label>
@@ -240,7 +239,7 @@
         <div class="form-actions" style="margin-top:0">
             <button class="btn push-send" type="submit" @(Model.PartnerBlockedReason is null ? null : "disabled")>
                 <span class="push-spinner" aria-hidden="true"></span>
-                @Icon("send", "icon-idle")<span>送达心意</span>
+                @Icon("send", "icon-idle")<span>发送通知</span>
             </button>
         </div>
     </form>

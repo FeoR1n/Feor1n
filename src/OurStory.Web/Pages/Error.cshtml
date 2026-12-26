@@ -1,11 +1,10 @@
 @page "/error/{code:int?}"
 @model ErrorModel
 @{
-    ViewData["Title"] = "页面走丢了";
+    ViewData["Title"] = "找不到这个页面";
 }
-<main class="empty-page" id="main">
-    @Icon("heart-crack")
-    <p>404 · LOST MOMENT</p>
-    <h1>这一页暂时走丢了</h1>
-    <a href="/">@Icon("house")回到我们的小宇宙</a>
+<main class="shell" id="main" style="display:grid;min-height:76svh;place-content:center;justify-items:center;gap:24px;padding-block:110px 44px">
+    <strong style="font-size:clamp(72px,12vw,150px);line-height:1;color:var(--accent)">404</strong>
+    <h1>找不到这个页面</h1>
+    <a class="btn" href="/">@Icon("house")回到首页</a>
 </main>

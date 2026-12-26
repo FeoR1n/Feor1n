@@ -3,7 +3,7 @@
 @{
     ViewData["ActiveMenu"] = "media";
     ViewData["Eyebrow"] = "MEDIA";
-    ViewData["Title"] = "图片";
+    ViewData["Title"] = "图片库";
     var pager = new PaginationModel(Model.Items.Page, Model.Items.TotalPages, "/admin/media");
 }
 @if (!string.IsNullOrEmpty(Model.Error))
@@ -14,19 +14,19 @@
         <ul class="media-references">
             @foreach (var reference in Model.References)
             {
-                <li><strong>@reference.Area</strong><span>@reference.Description</span><a href="@reference.EditUrl">去处理</a></li>
+                <li><strong>@reference.Area</strong><span>@reference.Description</span><a href="@reference.EditUrl">编辑引用</a></li>
             }
         </ul>
     }
 }
 
 <div class="admin-panel">
-    <h2>@Icon("upload")上传</h2>
-    <p class="admin-panel-hint">当前存储：@Model.DriverName</p>
+    <h2>@Icon("upload")上传图片</h2>
+    <p class="admin-panel-hint">存储位置 · @Model.DriverName</p>
 
     <form method="post" enctype="multipart/form-data" data-media-upload>
         <label class="field">
-            <span>选择图片</span>
+            <span>选择图片（可多选）</span>
             <input type="file" name="files" accept="image/*" multiple required data-media-files>
             <ul class="file-picked" data-file-summary hidden></ul>
         </label>
@@ -44,11 +44,11 @@
 
     @if (Model.Items.Items.Count == 0)
     {
-        <p class="admin-empty">还没有上传过图片。</p>
+        <p class="admin-empty">暂无图片。</p>
     }
     else
     {
-        <p class="admin-panel-hint">一共 @Model.Items.TotalCount 张图片。</p>
+        <p class="admin-panel-hint">共 @Model.Items.TotalCount 张</p>
         <div class="media-grid">
             @foreach (var item in Model.Items.Items)
             {

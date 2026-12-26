@@ -1,124 +1,91 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import { NAV_ITEMS } from './SiteLayout';
+import { CalendarRange, ChevronDown, Gift, Menu, MessageCircle, Moon, Sun, UserRound, X } from 'lucide-react';
+import { useBootstrap } from '../../context/BootstrapContext';
+import { NAV_ITEMS } from './navigation';
 
-interface SiteHeaderProps {
-  siteTitle: string;
-  isDark: boolean;
-  scrolled: boolean;
-  themeLabel: string;
-  onCycleTheme: () => void;
-  ThemeIcon: LucideIcon;
-}
+const extras = [
+  { label: '每日一问', url: '/affinity', icon: MessageCircle },
+  { label: '心愿清单', url: '/shop', icon: Gift },
+  { label: '周期记录', url: '/cycles', icon: CalendarRange },
+];
 
-export function SiteHeader({
-  siteTitle,
-  isDark,
-  scrolled,
-  themeLabel,
-  onCycleTheme,
-  ThemeIcon,
-}: SiteHeaderProps) {
-  const location = useLocation();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const indexPrefix = String(
-    Math.max(
-      0,
-      NAV_ITEMS.findIndex((item) =>
-        item.end ? location.pathname === item.to : location.pathname.startsWith(item.to),
-      ),
-    ),
-  ).padStart(2, '0');
+export function SiteHeader({ scrolled, cover }: { scrolled: boolean; cover: boolean }) {
+  const { data, themeMode, setThemeMode } = useBootstrap();
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
 
+  useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
-    setMenuOpen(false);
-  }, [location.pathname]);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenuOpen(false);
+    if (!open) return;
+    const outside = (event: Event) => {
+      if (!header.current?.contains(event.target as Node)) setOpen(false);
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [menuOpen]);
+    const key = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', key);
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    return () => {
+      document.removeEventListener('keydown', key);
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+    };
+  }, [open]);
+
+  if (!data) return null;
+
+  function switchTheme() {
+    setThemeMode(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  }
 
   return (
-    <header
-      className={`site-header${isDark ? ' is-dark' : ''}${scrolled ? ' is-solid' : ''}`}
-    >
+    <header ref={header} className={`site-header${cover && !scrolled ? ' is-cover' : ''}`}>
       <div className="site-header__inner">
-        <Link to="/" className="brand" aria-label={`${siteTitle} · 回到首页`}>
-          <span>{siteTitle}</span>
-          <span className="brand__index" aria-hidden="true">
-            {indexPrefix} ↗
-          </span>
+        <Link to="/" className="shore-brand" aria-label={`${data.site.title} 首页`} onClick={() => setOpen(false)}>
+          <span>{data.site.title}</span>
         </Link>
-
         <nav className="site-nav" aria-label="站内导航">
-          {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) => `site-nav__link${isActive ? ' is-active' : ''}`}
-            >
-              <span className="sr-only">{item.cn} · </span>
-              {item.label}
-            </NavLink>
+          {NAV_ITEMS.map(item => (
+            <NavLink key={item.to} to={item.to} end={item.end} onClick={() => setOpen(false)}>{item.cn}</NavLink>
           ))}
         </nav>
-
         <div className="site-header__actions">
-          <button
-            type="button"
-            className="chrome-btn"
-            aria-label={`切换配色（当前：${themeLabel}）`}
-            title={`切换配色（当前：${themeLabel}）`}
-            onClick={onCycleTheme}
-          >
-            <ThemeIcon aria-hidden="true" />
+          <button className="chrome-btn theme-button" type="button" onClick={switchTheme} aria-label="切换深浅色" title="切换深浅色">
+            <Moon className="theme-moon" /><Sun className="theme-sun" />
           </button>
-          <a className="chrome-link" href="/admin">
-            Admin
-          </a>
-          <button
-            type="button"
-            className="chrome-btn site-menu-toggle"
-            aria-label={menuOpen ? '关闭菜单' : '打开菜单'}
-            aria-expanded={menuOpen}
-            aria-controls="site-mobile-menu"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          {data.me.isOwner ? (
+            <a className="account-link" href="/admin" title="管理后台"><UserRound />管理</a>
+          ) : pathname !== '/login' && (
+            <Link className="account-link" to="/login"><UserRound />登录</Link>
+          )}
+          <button ref={toggle} className="chrome-btn menu-toggle" type="button" aria-expanded={open}
+            aria-label={open ? '收起菜单' : '更多功能'} aria-controls="site-menu" onClick={() => setOpen(!open)}>
+            {open ? <X /> : <Menu />}
           </button>
         </div>
-      </div>
-
-      <div
-        id="site-mobile-menu"
-        className={`site-menu${menuOpen ? ' is-open' : ''}`}
-        aria-hidden={!menuOpen}
-      >
-        <nav className="site-menu__nav" aria-label="移动端导航">
-          {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              tabIndex={menuOpen ? undefined : -1}
-              className={({ isActive }) => `site-menu__link${isActive ? ' is-active' : ''}`}
-            >
-              <span>{item.label}</span>
-              <small>{item.cn}</small>
-            </NavLink>
-          ))}
-          <a className="site-menu__link" href="/admin" tabIndex={menuOpen ? undefined : -1}>
-            <span>Admin</span>
-            <small>管理</small>
-          </a>
+        <nav className="site-menu" aria-label="更多功能" id="site-menu" hidden={!open}>
+          <div className="site-menu__primary">
+            {NAV_ITEMS.map(({ to, cn, icon: Icon, end }) => (
+              <NavLink key={to} to={to} end={end} onClick={() => setOpen(false)}><Icon />{cn}</NavLink>
+            ))}
+          </div>
+          {extras.map(({ url, label, icon: Icon }) => <a key={url} href={url}><Icon />{label}</a>)}
+          <div className="site-menu__theme">
+            <label htmlFor="theme-mode">外观</label>
+            <select id="theme-mode" value={themeMode} onChange={e => setThemeMode(e.target.value as typeof themeMode)}>
+              <option value="auto">跟随系统</option>
+              <option value="light">浅色</option>
+              <option value="dark">深色</option>
+            </select>
+            <ChevronDown />
+          </div>
         </nav>
       </div>
     </header>

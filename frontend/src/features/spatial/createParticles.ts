@@ -27,7 +27,6 @@ function hash01(seed: number): number {
 
 export function createParticles(path: CameraPath, count: number): ParticleField {
   const positions = new Float32Array(count * 3);
-  const phases = new Float32Array(count);
   const speeds = new Float32Array(count);
 
   // 沿整条曲线均匀铺开，再叠加上稳定的小幅扰动；不复制照片，也不挤在一端。
@@ -38,7 +37,6 @@ export function createParticles(path: CameraPath, count: number): ParticleField 
     positions[index * 3] = point.x + jitter(0.7) * 16;
     positions[index * 3 + 1] = point.y + jitter(2.1) * 9;
     positions[index * 3 + 2] = point.z + jitter(5.4) * 6;
-    phases[index] = hash01(index * 7.9 + 1.3) * Math.PI * 2;
     speeds[index] = 0.12 + hash01(index * 3.7 + 4.2) * 0.22;
   }
 
@@ -48,9 +46,9 @@ export function createParticles(path: CameraPath, count: number): ParticleField 
   geometry.setAttribute('position', positionAttribute);
 
   const material = new PointsMaterial({
-    color: new Color('#d8cfbf'),
-    size: 0.045,
-    sizeAttenuation: true,
+    color: new Color('#bddfff'),
+    size: 1.8,
+    sizeAttenuation: false,
     transparent: true,
     opacity: 0.5,
     depthWrite: false,

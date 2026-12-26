@@ -3,7 +3,7 @@
 @{
     ViewData["ActiveMenu"] = "affinity";
     ViewData["Eyebrow"] = "AFFINITY ARCHIVE";
-    ViewData["Title"] = "心有灵犀题目";
+    ViewData["Title"] = "每日一问";
     var waitingBase = Model.AnsweredQuestions.Page > 1
         ? $"/admin/affinity?answeredPage={Model.AnsweredQuestions.Page}"
         : "/admin/affinity";
@@ -27,7 +27,7 @@
 <div class="admin-panel" id="waiting-questions">
     <div class="admin-toolbar affinity-toolbar">
         <div>
-            <strong>待启封题库</strong>
+            <strong>待答题库</strong>
             <p class="admin-panel-hint">共 @Model.Questions.TotalCount 道尚未使用的题目。启封前不会公开，也不能编辑或删除。</p>
         </div>
         <a class="btn" href="/admin/affinity/create">@Icon("plus")创建题目</a>
@@ -38,7 +38,7 @@
         <div class="admin-empty affinity-admin-empty">
             <span>@Icon("sparkles")</span>
             <strong>暂无待启封题目</strong>
-            <p>可以继续创建题目，为下一次心有灵犀做好准备。</p>
+            <p>创建后，题目会按顺序出现在每日一问。</p>
         </div>
     }
     else
@@ -80,7 +80,7 @@
     <div class="admin-toolbar affinity-toolbar">
         <div>
             <strong>共同作答记录</strong>
-            <p class="admin-panel-hint">共 @Model.AnsweredQuestions.TotalCount 份双方都已完成的答案。记录仅供查看</p>
+            <p class="admin-panel-hint">已共同回答 @Model.AnsweredQuestions.TotalCount 道题。记录仅供查看。</p>
         </div>
         <span class="affinity-readonly-tag">@Icon("lock")只读记录</span>
     </div>

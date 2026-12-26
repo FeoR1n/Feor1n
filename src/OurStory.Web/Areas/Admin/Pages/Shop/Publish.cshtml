@@ -22,7 +22,7 @@
 
                 <p class="admin-panel-hint">
                     心愿发布后不可修改、删除或主动下架。
-                    请确认内容无误后再发布，未被兑换的心愿会在上架期限结束后自动下架。
+                    未兑换的心愿到期后自动下架。
                 </p>
 
                 <label class="field">
@@ -48,7 +48,7 @@
                         @if (Model.Presets.Count == 0)
                         {
                             <text>
-                                当前没有可用预设，可前往 <a href="/admin/shop">心意商城管理</a> 添加。
+                                当前没有可用预设，可前往 <a href="/admin/shop">心愿清单管理</a> 添加。
                             </text>
                         }
                     </small>
@@ -69,7 +69,7 @@
                     <textarea asp-for="Input.Description"
                               rows="4"
                               maxlength="300"
-                              placeholder="写下这个心愿包含什么，或者留一句想对对方说的话"
+                              placeholder="说说你想为对方做什么"
                               data-shop-description></textarea>
                 </label>
 

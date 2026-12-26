@@ -5,32 +5,19 @@
 
   /* ---------------------------------------------------------------- 弹层 */
 
-  var activeDialog = null;
-  var dialogTrigger = null;
+  document.querySelectorAll('[data-cycle-dialog]').forEach(function (dialog) {
+    dialog.addEventListener('click', function (event) {
+      if (event.target === dialog || event.target.closest('[data-cycle-close]')) dialog.close();
+    });
+  });
 
-  function closeDialog(dialog) {
-    if (!dialog) return;
-    dialog.classList.remove('is-open');
-    dialog.setAttribute('aria-hidden', 'true');
-    if (activeDialog === dialog) activeDialog = null;
-    if (!document.querySelector('.cycle-dialog.is-open')) document.body.classList.remove('modal-open');
-    if (dialogTrigger) dialogTrigger.focus();
-  }
-
-  function openDialog(name, trigger) {
-    var dialog = document.querySelector('[data-cycle-dialog="' + name + '"]');
-    if (!dialog) return null;
-    if (activeDialog) closeDialog(activeDialog);
-    activeDialog = dialog;
-    dialogTrigger = trigger || null;
-    dialog.classList.add('is-open');
-    dialog.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('modal-open');
-    var target = dialog.querySelector('[data-dialog-autofocus]')
-      || dialog.querySelector('input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"]), textarea, button:not([data-cycle-close])');
-    if (target) window.setTimeout(function () { target.focus(); }, 20);
-    return dialog;
-  }
+  document.querySelectorAll('[data-cycle-open]').forEach(function (button) {
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.addEventListener('click', function () {
+      var dialog = document.querySelector('[data-cycle-dialog="' + button.dataset.cycleOpen + '"]');
+      if (dialog) dialog.showModal();
+    });
+  });
 
   function showCycleHelp(name) {
     var dialog = document.querySelector('[data-cycle-dialog="phase-help"]');
@@ -46,24 +33,13 @@
     return true;
   }
 
-  document.addEventListener('click', function (event) {
-    var opener = event.target.closest('[data-cycle-open]');
-    if (opener) {
-      openDialog(opener.getAttribute('data-cycle-open'), opener);
-      return;
-    }
-    var closer = event.target.closest('[data-cycle-close]');
-    if (closer) closeDialog(closer.closest('[data-cycle-dialog]'));
-  });
-
   document.addEventListener('change', function (event) {
     if (event.target.matches('[data-cycle-help-select]')) showCycleHelp(event.target.value);
   });
 
   document.addEventListener('keydown', function (event) {
     if (event.key !== 'Escape') return;
-    if (activeDialog) closeDialog(activeDialog);
-    else if (editor && !editor.hidden) closeDayEditor(true);
+    if (!document.querySelector('dialog[open]') && editor && !editor.hidden) closeDayEditor(true);
   });
 
   document.querySelectorAll('.cycle-form').forEach(function (form) {
@@ -312,7 +288,7 @@
       agendaBody.append(log);
     });
     if (!dayLogs.length && !day.isFuture) {
-      agendaBody.append(element('p', 'cycle-agenda-empty', '这一天暂时没有补充记录，双方都可以继续填写。'));
+      agendaBody.append(element('p', 'cycle-agenda-empty', '当天还没有补充记录。'));
     }
 
     agendaEdit.hidden = day.isFuture;
@@ -480,7 +456,7 @@
     form.reset();
 
     form.querySelector('[data-day-date]').value = day.date;
-    editor.querySelector('[data-day-title]').textContent = '补充 ' + fullDate(day.date);
+    editor.querySelector('[data-day-title]').textContent = fullDate(day.date);
     editor.querySelector('[data-day-hint]').textContent = day.periodDay
       ? '经期第 ' + day.periodDay + ' 天 · ' + day.phaseName
       : day.phaseName + ' · ' + day.phaseHint;
@@ -491,7 +467,7 @@
     agendaEdit.setAttribute('aria-expanded', 'true');
     window.requestAnimationFrame(function () {
       editor.classList.add('is-open');
-      editor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      editor.scrollIntoView({ behavior: editorCloseDelay ? 'smooth' : 'auto', block: 'start' });
       editor.focus({ preventScroll: true });
     });
   }

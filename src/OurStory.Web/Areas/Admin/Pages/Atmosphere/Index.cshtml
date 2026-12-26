@@ -4,7 +4,7 @@
 @{
     ViewData["ActiveMenu"] = "atmosphere";
     ViewData["Eyebrow"] = "ATMOSPHERE";
-    ViewData["Title"] = "氛围组";
+    ViewData["Title"] = "互动角色";
 
     var options = Model.Input;
     var usable = Model.Members.Count(member => member.IsUsable);
@@ -22,13 +22,12 @@
     </div>
 
     <p class="admin-panel-hint">
-        每个角色都是一位「常来串门的朋友」，有自己的名字、头像、人设，以及一个兼容 Responses 协议的模型。
-        在你们记录生活之后，它们会隔一阵子来聊两句，也会继续参与评论区里的互动。
+        AI 角色可在已发布的点滴下留言、回复。每个角色可单独设置昵称、语气和模型。
     </p>
 
     @if (!options.Enabled && Model.Members.Count > 0)
     {
-        <p class="atmosphere-notice">@Icon("circle-alert")氛围组目前还没有启用，角色不会自动参与互动。仍可以使用下方的「测试模型」和「立即触发」确认模型配置是否正常。</p>
+        <p class="atmosphere-notice">@Icon("circle-alert")自动互动已关闭。仍可手动测试模型或立即留言。</p>
     }
 
     @if (Model.Members.Count > 0)
@@ -69,7 +68,7 @@
                                 }
                             </p>
 
-                            <p class="atmosphere-prompt">@(string.IsNullOrWhiteSpace(member.Prompt) ? "还没有写下人设" : member.Prompt)</p>
+                            <p class="atmosphere-prompt">@(string.IsNullOrWhiteSpace(member.Prompt) ? "尚未设置角色描述" : member.Prompt)</p>
 
                             <dl class="atmosphere-facts">
                                 <div><dt>模型</dt><dd>@member.Model</dd></div>
@@ -142,12 +141,12 @@
     }
     else
     {
-        <p class="admin-empty">氛围组里还没有朋友。添加一位，让评论区多一点陪伴。</p>
+        <p class="admin-empty">暂无互动角色。</p>
     }
 </div>
 
 <div class="admin-panel">
-    <h2>@Icon("settings")公用规矩</h2>
+    <h2>@Icon("settings")通用设置</h2>
 
     <p class="admin-panel-hint">
         这些设置会对所有角色生效。API Key 只保存在 <code>@Model.ConfigFilePath</code> 中，不会在页面或日志中显示。
@@ -157,22 +156,22 @@
     <form method="post" data-dirty-guard>
         <label class="field-check">
             <input asp-for="Input.Enabled" type="checkbox">
-            <span>启用氛围组</span>
+            <span>启用自动互动</span>
         </label>
 
         <label class="field-check">
             <input asp-for="Input.IncludeProtected" type="checkbox">
-            <span>允许氛围组参与上锁记录</span>
+            <span>允许角色读取受密码保护的点滴</span>
         </label>
 
         <p class="admin-panel-hint">
-            关闭总开关后，氛围组将暂停所有新的模型调用，已经留下的内容不会受到影响。
-            上锁的记录默认不会发送给模型；开启前请确认愿意让所配置的模型服务读取这些内容。草稿始终不会发送。
+            关闭总开关后，互动角色将暂停所有新的模型调用，已经留下的内容不会受到影响。
+            默认不会向模型发送受密码保护的点滴。开启后，所配置的模型服务将能读取这些内容。草稿始终不会发送。
         </p>
 
         <div class="field-grid">
             <label class="field">
-                <span>每条记录最多留下几条</span>
+                <span>每篇点滴的留言上限</span>
                 <input asp-for="Input.MaxCommentsPerMoment" type="number" min="1" max="50">
             </label>
 
@@ -198,9 +197,9 @@
             </label>
 
             <label class="field">
-                <span>每次最多一起看几张图</span>
+                <span>单次发送图片上限</span>
                 <input asp-for="Input.MaxImages" type="number" min="0" max="10">
-                <small>仅对开启「会看图」的角色生效，图片会先压缩后再发送</small>
+                <small>仅对启用图片识别的角色生效。图片会先压缩再发送。</small>
             </label>
         </div>
 

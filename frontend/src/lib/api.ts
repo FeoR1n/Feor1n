@@ -49,7 +49,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     payload = (await response.json()) as Record<string, unknown>;
   } catch {
-    payload = {};
+    if (response.ok) throw new ApiError(response.status, { error: '无法读取站点数据，请刷新后重试。' });
   }
 
   if (!response.ok) {

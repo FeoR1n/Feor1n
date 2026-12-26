@@ -1,7 +1,7 @@
 @page "/cycles"
 @model OurStory.Web.Pages.Cycles.IndexModel
 @{
-    ViewData["Title"] = "花信如期";
+    ViewData["Title"] = "周期记录";
     ViewData["ActiveNav"] = "cycles";
     ViewData["Bundle"] = "cycles";
 
@@ -10,55 +10,27 @@
     var stats = dashboard.Statistics;
     var predicted = stats.NextPrediction;
     var today = Model.Today;
+    var firstVisit = dashboard.History.TotalCount == 0 && !current.IsActive;
+    var headline = firstVisit ? "还没有经期记录" : current.Headline;
 
     const double radius = 52;
     var circumference = 2 * Math.PI * radius;
     var dash = circumference * (1 - current.Progress);
 
     string Stamp(DateOnly date) => date.ToString("yyyy-MM-dd");
-    string Short(DateOnly date) => date.ToString("M 月 d 日");
+    string Short(DateOnly date) => date.ToString("M月d日");
 }
 
 <main id="main" class="cycle-page">
     <header class="page-heading cycle-heading">
-        <p>FLOWER LETTER</p>
-        <h1>花信如期</h1>
-        <span>花信有时，关心有迹，记录每一次如期而至。</span>
-
-        <div class="cycle-heading-tags">
-            <span class="cycle-phase phase-@current.Phase.ToString().ToLowerInvariant()">@current.Phase.Name()</span>
-            @if (current.ActiveDay > 0)
-            {
-                <span class="cycle-tag tone-active">经期第 @current.ActiveDay 天</span>
-            }
-            else if (current.DayOfCycle is { } dayOfCycle)
-            {
-                <span class="cycle-tag">周期第 @dayOfCycle 天</span>
-            }
-            @if (predicted is not null)
-            {
-                <span class="cycle-tag@(current.IsLate ? " tone-attention" : null)">
-                    @if (current.IsLate)
-                    {
-                        <text>已超过预计日期 @(-current.DaysUntilExpectedStart) 天</text>
-                    }
-                    else
-                    {
-                        <text>预计 @Short(predicted.ExpectedStart)</text>
-                    }
-                </span>
-                @if (predicted.Ovulation is { } ovulation && ovulation >= today)
-                {
-                    <span class="cycle-tag">排卵日 @Short(ovulation)</span>
-                }
-            }
+        <div>
+            <p class="eyebrow">Cycle tracker</p>
+            <h1>周期记录</h1>
         </div>
-
-        @* 登记入口位于标题下方，主状态卡片仅展示当前周期状态。 *@
         <div class="cycle-heading-actions">
             @if (current.IsActive)
             {
-                <button class="cycle-action" type="button" data-cycle-open="end-record">@Icon("circle-check")今天结束</button>
+                <button class="cycle-action is-primary" type="button" data-cycle-open="end-record">@Icon("circle-check")今天结束</button>
             }
             else
             {
@@ -82,8 +54,8 @@
             <section class="cycle-warning" role="alert" aria-labelledby="cycle-warning-title">
                 <span>@Icon("circle-alert")</span>
                 <div>
-                    <h2 id="cycle-warning-title">请确认这次登记</h2>
-                    <p>@Model.Warning 请双方核对日期；确认无误后仍可继续保存。</p>
+                    <h2 id="cycle-warning-title">核对记录</h2>
+                    <p>@Model.Warning 请核对日期，确认无误后可继续保存。</p>
                     <div class="cycle-warning-actions">
                         @if (Model.PendingAction == "start")
                         {
@@ -114,7 +86,7 @@
         }
 
         <section class="cycle-status @(current.ActiveDay > 0 ? "is-active" : "is-resting")" aria-labelledby="current-status-title">
-            <div class="cycle-ring" role="img" aria-label="@current.Headline">
+            <div class="cycle-ring" role="img" aria-label="@headline">
                 <svg viewBox="0 0 120 120" aria-hidden="true">
                     <circle class="cycle-ring-track" cx="60" cy="60" r="@radius"></circle>
                     <circle class="cycle-ring-value" cx="60" cy="60" r="@radius"
@@ -135,15 +107,24 @@
                     else
                     {
                         <b>—</b>
-                        <span>等待记录</span>
+                        <span>未记录</span>
                     }
                 </div>
             </div>
 
             <div class="cycle-status-copy">
-                <p>CURRENT STATUS</p>
-                <h2 id="current-status-title">@current.Headline</h2>
-                <span>@current.Detail</span>
+                @if (!firstVisit)
+                {
+                    <div class="cycle-heading-tags">
+                        <span class="cycle-phase phase-@current.Phase.ToString().ToLowerInvariant()">@current.Phase.Name()</span>
+                        @if (predicted?.Ovulation is { } ovulation && ovulation >= today)
+                        {
+                            <span class="cycle-tag">预计排卵日 @Short(ovulation)</span>
+                        }
+                    </div>
+                }
+                <h2 id="current-status-title">@headline</h2>
+                <span>@(firstVisit ? "记下第一次经期的开始日期，之后就能查看周期变化。" : current.Detail)</span>
 
                 @if (current.Summary is { } summary)
                 {
@@ -168,37 +149,6 @@
             </div>
         </section>
 
-        <section class="cycle-stats" aria-label="动态统计">
-            <article>
-                <span>@Icon("history")平均周期</span>
-                <strong>@(stats.AverageCycleDays?.ToString() ?? "—")<small> 天</small></strong>
-                <p>@(stats.AverageCycleDays is null
-                        ? "记录 2 次开始日期后可计算"
-                        : $"范围 {stats.ShortestCycleDays}–{stats.LongestCycleDays} 天，波动 ±{stats.CycleSwingDays ?? 0} 天")</p>
-            </article>
-            <article>
-                <span>@Icon("clock")平均时长</span>
-                <strong>@(stats.AveragePeriodDays?.ToString() ?? "—")<small> 天</small></strong>
-                <p>根据已结束的记录实时计算</p>
-            </article>
-            <article>
-                <span>@Icon("calendar-heart")下次参考</span>
-                <strong>@(predicted?.ExpectedStart.ToString("M月d日") ?? "—")</strong>
-                <p>@(predicted is null
-                        ? "继续共同记录后即可生成"
-                        : predicted.WindowDays <= 1
-                            ? $"规律稳定，参考窗口为 {predicted.WindowDays} 天"
-                            : $"窗口 {predicted.WindowDays} 天 · 可信度 {predicted.Confidence}%")</p>
-            </article>
-            <article>
-                <span>@Icon("sparkles")排卵日参考</span>
-                <strong>@(predicted?.Ovulation?.ToString("M月d日") ?? "—")</strong>
-                <p>@(predicted?.FertileStart is { } fertileStart && predicted.FertileEnd is { } fertileEnd
-                        ? $"易孕期 {Short(fertileStart)} – {Short(fertileEnd)}"
-                        : "积累更多共同记录后可推算")</p>
-            </article>
-        </section>
-
         <section class="cycle-calendar calendar-shell"
                  data-cycle-calendar
                  data-today="@Stamp(today)"
@@ -208,12 +158,11 @@
                  aria-labelledby="cycle-calendar-title">
             <header class="cycle-calendar-header">
                 <div>
-                    <p>CALENDAR</p>
                     <h2 id="cycle-calendar-title">日历</h2>
                 </div>
                 <div class="calendar-controls" aria-label="切换日历月份">
                     <div class="calendar-stepper">
-                        <button type="button" data-calendar-previous aria-label="上一个月">@Icon("chevron-left")</button>
+                        <button class="calendar-step" type="button" data-calendar-previous aria-label="上一个月">@Icon("chevron-left")</button>
                         <span class="calendar-select">
                             <select data-calendar-year aria-label="选择年份"></select>
                             @Icon("chevron-down")
@@ -222,10 +171,10 @@
                             <select data-calendar-month aria-label="选择月份"></select>
                             @Icon("chevron-down")
                         </span>
-                        <button type="button" data-calendar-next aria-label="下一个月">@Icon("chevron-right")</button>
+                        <button class="calendar-step" type="button" data-calendar-next aria-label="下一个月">@Icon("chevron-right")</button>
                     </div>
                     <div class="cycle-calendar-actions">
-                        <button class="calendar-today" type="button" data-calendar-today>回到今天</button>
+                        <button class="calendar-today" type="button" data-calendar-today>今天</button>
                         <button class="cycle-calendar-help" type="button" data-cycle-open="phase-help"
                                 aria-haspopup="dialog" aria-controls="cycle-phase-help">@Icon("book-heart")周期说明</button>
                     </div>
@@ -236,8 +185,9 @@
                     <div class="calendar-weekdays" aria-hidden="true">
                         <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
                     </div>
-                    <div class="calendar-grid" data-calendar-grid role="grid" aria-label="花信月历"></div>
-                    <div class="cycle-calendar-legend" aria-label="图例">
+                    <div class="calendar-grid" data-calendar-grid role="grid" aria-label="周期日历"></div>
+                    <details class="cycle-calendar-legend">
+                        <summary>查看日历图例 @Icon("chevron-down")</summary>
                         <div class="cycle-calendar-legend-group">
                             <strong>背景</strong>
                             <span><i class="phase-period"></i>经期</span>
@@ -255,7 +205,7 @@
                             <span><i class="has-joint" aria-hidden="true"></i>共同记录</span>
                             <span><i class="has-intimacy" aria-hidden="true">♥</i>亲密记录</span>
                         </div>
-                    </div>
+                    </details>
                 </div>
                 <aside class="calendar-agenda cycle-agenda" aria-live="polite">
                     <header>
@@ -266,7 +216,7 @@
                     <div data-agenda-body></div>
                     <footer>
                         <button class="cycle-action is-primary" type="button" data-agenda-edit
-                                aria-expanded="false" aria-controls="cycle-day-editor">@Icon("pen-line")补充这一天</button>
+                                aria-expanded="false" aria-controls="cycle-day-editor">@Icon("pen-line")添加当天记录</button>
                     </footer>
                 </aside>
             </div>
@@ -277,8 +227,7 @@
                 <header class="cycle-day-editor-head">
                     <span class="cycle-day-editor-icon">@Icon("list-checks")</span>
                     <div>
-                        <p>DAY LOG</p>
-                        <h3 id="day-editor-title" data-day-title>补充这一天</h3>
+                        <h3 id="day-editor-title" data-day-title>添加当天记录</h3>
                         <span data-day-hint></span>
                     </div>
                 </header>
@@ -293,7 +242,7 @@
                                 <small>经量、不适程度与身体状况</small>
                             </div>
                             <label class="cycle-module-toggle">
-                                <input type="checkbox" data-module-toggle aria-controls="day-editor-period" aria-expanded="false">
+                                <input type="checkbox" data-module-toggle aria-labelledby="day-editor-period-title" aria-controls="day-editor-period" aria-expanded="false">
                                 <span aria-hidden="true"><i></i></span><em>填写</em>
                             </label>
                         </header>
@@ -355,10 +304,10 @@
                         <header class="cycle-log-module-head">
                             <div>
                                 <h4 id="day-editor-daily-title">日常记录</h4>
-                                <small>记录当天心情或写下一段描述</small>
+                                <small>心情和备注</small>
                             </div>
                             <label class="cycle-module-toggle">
-                                <input type="checkbox" data-module-toggle aria-controls="day-editor-daily" aria-expanded="false">
+                                <input type="checkbox" data-module-toggle aria-labelledby="day-editor-daily-title" aria-controls="day-editor-daily" aria-expanded="false">
                                 <span aria-hidden="true"><i></i></span><em>填写</em>
                             </label>
                         </header>
@@ -378,7 +327,7 @@
                             </label>
                             <label class="cycle-field cycle-day-editor-note">
                                 <span>想记录的话</span>
-                                <textarea name="note" maxlength="300" rows="3" disabled placeholder="例如：下午休息后舒服了一些，想让你也知道"></textarea>
+                                <textarea name="note" maxlength="300" rows="3" disabled placeholder="下午休息后，舒服了一些。"></textarea>
                             </label>
                         </div>
                     </section>
@@ -387,10 +336,10 @@
                         <header class="cycle-log-module-head">
                             <div>
                                 <h4 id="day-editor-intimacy-title">亲密记录</h4>
-                                <small>单独保存亲密互动与安全信息</small>
+                                <small>次数和安全措施</small>
                             </div>
                             <label class="cycle-module-toggle is-heart">
-                                <input type="checkbox" name="isIntimate" value="true" data-module-toggle aria-controls="day-editor-intimacy" aria-expanded="false">
+                                <input type="checkbox" name="isIntimate" value="true" data-module-toggle aria-labelledby="day-editor-intimacy-title" aria-controls="day-editor-intimacy" aria-expanded="false">
                                 <span aria-hidden="true"><i></i></span><em>@Icon("heart")记录</em>
                             </label>
                         </header>
@@ -442,16 +391,47 @@
         <aside class="cycle-disclaimer">
             @Icon("circle-alert")
             <p>
-                <strong>一起了解，一起安心</strong>
+                <strong>预测仅供参考</strong>
                 <span>
-                    周期信息根据已有记录进行估算，旨在帮助双方了解变化、给予照顾。它不能替代专业诊疗，也不建议作为避孕或备孕的唯一依据
+                    周期信息由已有记录估算，不能替代专业诊疗，也不宜作为避孕或备孕的唯一依据。
                 </span>
             </p>
         </aside>
 
+        <section class="cycle-stats" aria-label="周期统计">
+            <article>
+                <span>@Icon("history")平均周期</span>
+                <strong>@(stats.AverageCycleDays?.ToString() ?? "—")<small> 天</small></strong>
+                <p>@(stats.AverageCycleDays is null
+                        ? "需两次开始日期"
+                        : $"范围 {stats.ShortestCycleDays}–{stats.LongestCycleDays} 天，波动 ±{stats.CycleSwingDays ?? 0} 天")</p>
+            </article>
+            <article>
+                <span>@Icon("clock")平均经期</span>
+                <strong>@(stats.AveragePeriodDays?.ToString() ?? "—")<small> 天</small></strong>
+                <p>仅统计已结束的经期</p>
+            </article>
+            <article>
+                <span>@Icon("calendar-heart")预计下次经期</span>
+                <strong>@(predicted?.ExpectedStart.ToString("M月d日") ?? "—")</strong>
+                <p>@(predicted is null
+                        ? "记录后显示"
+                        : predicted.WindowDays <= 1
+                            ? $"规律稳定，参考窗口为 {predicted.WindowDays} 天"
+                            : $"窗口 {predicted.WindowDays} 天 · 可信度 {predicted.Confidence}%")</p>
+            </article>
+            <article>
+                <span>@Icon("sparkles")预计排卵日</span>
+                <strong>@(predicted?.Ovulation?.ToString("M月d日") ?? "—")</strong>
+                <p>@(predicted?.FertileStart is { } fertileStart && predicted.FertileEnd is { } fertileEnd
+                        ? $"易孕期 {Short(fertileStart)} – {Short(fertileEnd)}"
+                        : "记录后显示")</p>
+            </article>
+        </section>
+
         <section class="cycle-history" id="history" aria-labelledby="cycle-history-title">
             <header>
-                <div><p>HISTORY</p><h2 id="cycle-history-title">历史时间轴</h2></div>
+                <h2 id="cycle-history-title">往期记录</h2>
                 <span>共 @dashboard.History.TotalCount 次记录</span>
             </header>
 
@@ -459,8 +439,8 @@
             {
                 <div class="cycle-history-empty">
                     @Icon("calendar-heart")
-                    <strong>等待第一封花信</strong>
-                    <span>可以从今天开始，也可以一起补记一段过往记录。</span>
+                    <strong>暂无记录</strong>
+                    <span>可以从今天开始，也可以补记以前的经期。</span>
                 </div>
             }
             else
@@ -475,7 +455,7 @@
                             </div>
                             <article class="cycle-timeline-card">
                                 <header>
-                                    <h3>@Short(item.StartDate) – @(item.EndDate is { } end ? Short(end) : "进行中")</h3>
+                                    <h3>@item.StartDate.ToString("yyyy.M.d") – @(item.EndDate is { } end ? end.ToString("yyyy.M.d") : "进行中")</h3>
                                     <div class="cycle-tags">
                                         @foreach (var tag in item.Tags)
                                         {
@@ -531,17 +511,16 @@
         </section>
     </div>
 
-    <div class="cycle-dialog" id="cycle-phase-help" data-cycle-dialog="phase-help" aria-hidden="true">
-        <button class="cycle-dialog-mask" type="button" data-cycle-close aria-label="关闭"></button>
-        <section class="cycle-dialog-card is-wide cycle-help-dialog" role="dialog" aria-modal="true" aria-labelledby="cycle-phase-help-title">
+    <dialog class="cycle-dialog" id="cycle-phase-help" data-cycle-dialog="phase-help" aria-labelledby="cycle-phase-help-title">
+        <section class="cycle-dialog-card is-wide cycle-help-dialog">
             <button class="cycle-dialog-close" type="button" data-cycle-close aria-label="关闭">@Icon("x")</button>
             <span class="cycle-dialog-icon">@Icon("book-heart")</span>
-            <p>CYCLE GUIDE</p>
-            <h2 id="cycle-phase-help-title">名词说明</h2>
+
+            <h2 id="cycle-phase-help-title">周期说明</h2>
 
             <label class="cycle-help-picker">
                 <span class="cycle-help-select">
-                    <select data-cycle-help-select data-dialog-autofocus aria-label="选择要了解的日历名词">
+                    <select data-cycle-help-select aria-label="选择要了解的日历名词">
                         <optgroup label="周期阶段">
                             <option value="period">经期</option>
                             <option value="follicular">卵泡期</option>
@@ -630,51 +609,48 @@
                 </article>
             </div>
         </section>
-    </div>
+    </dialog>
 
     @if (!current.IsActive)
     {
-        <div class="cycle-dialog" data-cycle-dialog="start-record" aria-hidden="true">
-            <button class="cycle-dialog-mask" type="button" data-cycle-close aria-label="关闭"></button>
-            <section class="cycle-dialog-card is-small" role="dialog" aria-modal="true" aria-labelledby="start-record-title">
+        <dialog class="cycle-dialog" data-cycle-dialog="start-record" aria-labelledby="start-record-title">
+            <section class="cycle-dialog-card is-small">
                 <button class="cycle-dialog-close" type="button" data-cycle-close aria-label="关闭">@Icon("x")</button>
                 <span class="cycle-dialog-icon">@Icon("calendar-heart")</span>
-                <p>START TODAY</p>
-                <h2 id="start-record-title">确认今天开始？</h2>
-                <span class="cycle-dialog-message">开始日期将记录为今天，并进入双方共同的历史时间轴。</span>
+
+                <h2 id="start-record-title">经期从今天开始？</h2>
+                <span class="cycle-dialog-message">开始日期为 @Short(today)，双方都可以查看这条记录。</span>
                 <form method="post" asp-page-handler="Start" class="cycle-dialog-actions">
                     <input type="hidden" name="requestKey" value="@Model.NewRequestKey">
                     <button class="cycle-action" type="button" data-cycle-close>取消</button>
                     <button class="cycle-action is-primary" type="submit">确认开始</button>
                 </form>
             </section>
-        </div>
+        </dialog>
     }
 
     @if (current.IsActive)
     {
-        <div class="cycle-dialog" data-cycle-dialog="end-record" aria-hidden="true">
-            <button class="cycle-dialog-mask" type="button" data-cycle-close aria-label="关闭"></button>
-            <section class="cycle-dialog-card is-small" role="dialog" aria-modal="true" aria-labelledby="end-record-title">
+        <dialog class="cycle-dialog" data-cycle-dialog="end-record" aria-labelledby="end-record-title">
+            <section class="cycle-dialog-card is-small">
                 <button class="cycle-dialog-close" type="button" data-cycle-close aria-label="关闭">@Icon("x")</button>
                 <span class="cycle-dialog-icon">@Icon("circle-check")</span>
-                <p>FINISH RECORD</p>
-                <h2 id="end-record-title">确认今天结束？</h2>
-                <span class="cycle-dialog-message">结束日期将记录为今天，并作为双方共同的历史时间轴内容保留。</span>
+
+                <h2 id="end-record-title">经期在今天结束？</h2>
+                <span class="cycle-dialog-message">结束日期为 @Short(today)，双方都可以查看这条记录。</span>
                 <form method="post" asp-page-handler="End" class="cycle-dialog-actions">
                     <button class="cycle-action" type="button" data-cycle-close>取消</button>
                     <button class="cycle-action is-primary" type="submit">确认结束</button>
                 </form>
             </section>
-        </div>
+        </dialog>
     }
 
-    <div class="cycle-dialog" data-cycle-dialog="create-record" aria-hidden="true">
-        <button class="cycle-dialog-mask" type="button" data-cycle-close aria-label="关闭"></button>
-        <section class="cycle-dialog-card" role="dialog" aria-modal="true" aria-labelledby="create-record-title">
+    <dialog class="cycle-dialog" data-cycle-dialog="create-record" aria-labelledby="create-record-title">
+        <section class="cycle-dialog-card">
             <button class="cycle-dialog-close" type="button" data-cycle-close aria-label="关闭">@Icon("x")</button>
             <span class="cycle-dialog-icon">@Icon("calendar-heart")</span>
-            <p>COMPLETE RECORD</p>
+
             <h2 id="create-record-title">补记一次</h2>
             <form method="post" asp-page-handler="Create" class="cycle-form">
                 <input type="hidden" name="requestKey" value="@Guid.NewGuid()">
@@ -682,7 +658,7 @@
                 <partial name="_DateField" model="@(DateFieldModel.Past("endDate", "结束日期", null, today, false, "留空表示本次仍在进行", "create-end"))" />
                 <label class="cycle-field is-wide">
                     <span>备注 <small>选填</small></span>
-                    <textarea name="note" maxlength="500" rows="3" placeholder="例如：本次状态，或想和对方一起留意的变化"></textarea>
+                    <textarea name="note" maxlength="500" rows="3" placeholder="写下这次的感受或想留意的变化"></textarea>
                 </label>
                 <div class="cycle-dialog-actions is-wide">
                     <button class="cycle-action" type="button" data-cycle-close>取消</button>
@@ -690,6 +666,6 @@
                 </div>
             </form>
         </section>
-    </div>
+    </dialog>
 
 </main>

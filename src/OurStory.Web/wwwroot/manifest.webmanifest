@@ -1,31 +1,31 @@
 {
   "name": "Feor1n",
   "short_name": "Feor1n",
-  "description": "Feor1n 的恋爱存档",
+  "description": "两个人的日记、相册和纪念日",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#faf6f3",
-  "theme_color": "#faf6f3",
+  "orientation": "any",
+  "background_color": "#f7fafe",
+  "theme_color": "#f7fafe",
   "lang": "zh-CN",
   "dir": "ltr",
   "categories": ["lifestyle", "social"],
   "icons": [
     {
-      "src": "/assets/icons/icon-192.png",
+      "src": "/assets/icons/icon-192.png?v=2",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/icons/icon-512.png",
+      "src": "/assets/icons/icon-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/icons/icon-maskable-512.png",
+      "src": "/assets/icons/icon-maskable-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -33,7 +33,7 @@
   ],
   "shortcuts": [
     {
-      "name": "点点滴滴",
+      "name": "点滴",
       "url": "/moments"
     },
     {
@@ -41,7 +41,7 @@
       "url": "/anniversaries"
     },
     {
-      "name": "心意商城",
+      "name": "心愿清单",
       "url": "/shop"
     }
   ]

@@ -86,16 +86,16 @@ public class IndexModel(IAffinityService affinity, ISettingsService settings) : 
             cancellationToken);
         switch (result) {
             case AffinitySubmitResult.Accepted:
-                TempData["AffinityFlash"] = "答案已经提交啦，等两个人都完成后一起揭晓。";
+                TempData["AffinityFlash"] = "已提交今天的回答。";
                 break;
             case AffinitySubmitResult.AlreadyAnswered:
-                TempData["AffinityError"] = "今天已经回答过啦，每个人每天只能提交一次。";
+                TempData["AffinityError"] = "你今天已经答过了，每天只能提交一次。";
                 break;
             case AffinitySubmitResult.InvalidAnswer:
-                TempData["AffinityError"] = "请按题型要求填写答案后再提交。";
+                TempData["AffinityError"] = "请检查回答后再提交。";
                 break;
             case AffinitySubmitResult.InvalidQuestion:
-                TempData["AffinityError"] = "今日题目已经更新，请重新打开页面。";
+                TempData["AffinityError"] = "今天的问题已更新，请刷新页面。";
                 break;
             default:
                 return Forbid();

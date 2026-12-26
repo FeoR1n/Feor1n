@@ -3,51 +3,51 @@
 @{
 	var site = await SettingsService.GetAsync();
 	var active = ViewData["ActiveMenu"] as string ?? string.Empty;
-	var logoMark = string.IsNullOrEmpty(site.SiteTitle) ? "♡" : site.SiteTitle.Substring(0, 1);
-	var logoText = site.SiteTitle is { Length: > 1 } ? site.SiteTitle.Substring(1) : string.Empty;
 	var flash = TempData["Flash"] as string;
 
-	// Quick 决定这一项会不会摆到手机顶栏上。总览固定在第一格，后面跟两个常用管理入口。
+	// 常用入口放在移动端底部，其他页面通过「更多」打开。
 	var menu = new (string Key, string Url, string Icon, string Label, bool Quick)[]
 	{
 		("dashboard", "/admin", "layout-dashboard", "总览", true),
-		("moments", "/admin/moments", "camera", "点点滴滴", true),
+		("moments", "/admin/moments", "camera", "点滴", true),
+		("media", "/admin/media", "image", "图片库", true),
 		("anniversaries", "/admin/anniversaries", "calendar-heart", "纪念日", true),
-		("affinity", "/admin/affinity", "sparkles", "心有灵犀", false),
-		("shop", "/admin/shop", "store", "心意商城", false),
+		("affinity", "/admin/affinity", "sparkles", "每日一问", false),
+		("shop", "/admin/shop", "store", "心愿清单", false),
 		("comments", "/admin/comments", "message-circle-heart", "留言", false),
-		("atmosphere", "/admin/atmosphere", "users-round", "氛围组", false),
-		("cycles", "/admin/cycles", "calendar-days", "花信如期", false),
-		("media", "/admin/media", "image", "图片", false),
+		("atmosphere", "/admin/atmosphere", "users-round", "互动角色", false),
+		("cycles", "/admin/cycles", "calendar-days", "周期记录", false),
 		("notifications", "/admin/notifications", "bell", "通知", false),
 		("settings", "/admin/settings", "settings", "站点设置", false),
 		("account", "/admin/account", "key-round", "账号", false)
 	};
 
-	var quick = menu.Where(item => item.Quick).Take(3).ToArray();
+	var moreActive = menu.Any(item => !item.Quick && item.Key == active);
 }
 <!doctype html>
 <html lang="zh-CN">
 <head>
 	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<meta name="theme-color" content="#f7f4f0" media="(prefers-color-scheme: light)">
-	<meta name="theme-color" content="#161514" media="(prefers-color-scheme: dark)">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="theme-color" content="#f7fafe" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#0b182a" media="(prefers-color-scheme: dark)">
 	<title>@ViewData["Title"] · @site.SiteTitle 后台</title>
-	<link rel="icon" href="/favicon.ico">
+	<link rel="icon" href="/spa/coast/icon.svg">
 	<link rel="manifest" href="/manifest.webmanifest">
-	<link rel="apple-touch-icon" href="/assets/icons/icon-180.png">
+	<link rel="apple-touch-icon" href="/assets/icons/icon-180.png?v=2">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="@site.SiteTitle">
 	<link rel="stylesheet" href="@Assets.Url("assets/variables.css")">
-	<link rel="stylesheet" href="@Assets.Url("assets/admin.css")">
+	<link rel="stylesheet" href="@Assets.Url("spa/coast/shore.css")">
 	<link rel="stylesheet" href="@Assets.Url("assets/datefield.css")">
 	<link rel="stylesheet" href="@Assets.Url("assets/lightbox.css")">
 	<link rel="stylesheet" href="@Assets.Url("assets/pagination.css")">
+	<link rel="stylesheet" href="@Assets.Url("assets/admin.css")">
 	<script>
 			(function () {
 				var mode = null;
 				try { mode = localStorage.getItem('cc-color-mode'); } catch (e) {}
+				mode = mode || '@site.ColorMode';
 				if (mode !== 'light' && mode !== 'dark') {
 					mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 				}
@@ -60,27 +60,22 @@
 <body class="admin">
 	@Sprite()
 
-	@* 移动端顶栏包含站名、常用入口、配色切换与完整导航入口。
-	   导航位于页面顶部，内容区域独立滚动。 *@
 	<header class="admin-bar">
-		<a class="admin-logo" href="/"><span>@logoMark</span>@logoText</a>
-		<nav class="admin-bar-nav" aria-label="常用入口">
-			@foreach (var item in quick)
-			{
-				<a href="@item.Url" class="@(active == item.Key ? "is-active" : null)" title="@item.Label" aria-label="@item.Label">@Icon(item.Icon)</a>
-			}
+		<a class="shore-brand" href="/"><span>@site.SiteTitle</span></a>
+		<div class="admin-bar-tools">
+			<button class="admin-to-top" type="button" aria-label="回到顶部" hidden>@Icon("arrow-up")</button>
+			<a href="/" aria-label="返回首页">@Icon("house")</a>
 			<button class="admin-theme" type="button" data-theme-toggle aria-label="切换配色">@Icon("sun", "icon-sun")@Icon("moon-star", "icon-moon")</button>
-			<button class="admin-more" type="button" data-sheet-open aria-controls="admin-more" aria-expanded="false" aria-label="更多">@Icon("ellipsis")</button>
-		</nav>
+		</div>
 	</header>
 
 	<div class="admin-shell">
 		<aside class="admin-side">
-			<a class="admin-logo" href="/"><span>@logoMark</span>@logoText</a>
+			<a class="shore-brand" href="/"><span>@site.SiteTitle</span></a>
 			<nav aria-label="后台导航">
 				@foreach (var item in menu)
 				{
-					<a href="@item.Url" class="@(active == item.Key ? "is-active" : null)">@Icon(item.Icon)<span>@item.Label</span></a>
+					<a href="@item.Url" aria-current="@(active == item.Key ? "page" : null)">@Icon(item.Icon)<span>@item.Label</span></a>
 				}
 			</nav>
 			<div class="admin-side-foot">
@@ -92,7 +87,7 @@
 		@* 内容区域限宽并居中显示，以保证宽屏下的可读性。 *@
 		<main class="admin-main">
 			<div class="admin-canvas">
-				<header class="admin-top">
+				<header class="admin-top @(active == "dashboard" ? "is-dashboard" : null)">
 					<div>
 						<p>@ViewData["Eyebrow"]</p>
 						<h1>@ViewData["Title"]</h1>
@@ -110,7 +105,7 @@
 
 				@if (!string.IsNullOrEmpty(flash))
 				{
-					<p class="admin-flash">@Icon("check")@flash</p>
+					<p class="admin-flash" role="status">@Icon("check")@flash</p>
 				}
 
 				@RenderBody()
@@ -118,26 +113,31 @@
 		</main>
 	</div>
 
-	@* 回到顶部按钮滚动独立的 .admin-main 内容区域。 *@
+	<nav class="admin-tabs" aria-label="常用入口">
+		@foreach (var item in menu.Where(item => item.Quick))
+		{
+			<a href="@item.Url" aria-current="@(active == item.Key ? "page" : null)">@Icon(item.Icon)<span>@item.Label</span></a>
+		}
+		<button type="button" class="@(moreActive ? "is-current" : null)" data-sheet-open aria-controls="admin-more" aria-expanded="false" aria-haspopup="dialog">@Icon("ellipsis")<span>更多</span></button>
+	</nav>
 	<button class="admin-to-top" type="button" aria-label="回到顶部" title="回到顶部" hidden>@Icon("arrow-up")</button>
 
-	@* 「更多」面板在移动端承载完整后台导航。 *@
-	<div class="admin-sheet" id="admin-more" data-sheet>
-		<div class="admin-sheet-mask" data-sheet-close></div>
-		<div class="admin-sheet-card" role="dialog" aria-modal="true" aria-label="后台导航">
-			<div class="admin-sheet-handle"></div>
-			<p class="admin-sheet-who">@Icon("user-round")<span>@site.RoleName(User.Role())</span></p>
+	<dialog class="admin-sheet" id="admin-more" data-sheet aria-label="更多管理功能">
+		<div class="admin-sheet-card">
+			<div class="admin-sheet-head">
+				<p>@Icon("user-round")<span>@site.RoleName(User.Role())</span></p>
+				<button class="admin-sheet-dismiss" type="button" data-sheet-close aria-label="关闭菜单">@Icon("x")</button>
+			</div>
 			<div class="admin-sheet-links">
-				@foreach (var item in menu)
+				@foreach (var item in menu.Where(item => !item.Quick))
 				{
-					<a href="@item.Url" class="@(active == item.Key ? "is-active" : null)">@Icon(item.Icon)<span>@item.Label</span></a>
+					<a href="@item.Url" aria-current="@(active == item.Key ? "page" : null)">@Icon(item.Icon)<span>@item.Label</span></a>
 				}
 				<a href="/" target="_blank" rel="noopener">@Icon("house")<span>查看站点</span></a>
-				<a href="/logout">@Icon("log-out")<span>退出</span></a>
+				<a href="/logout">@Icon("log-out")<span>退出登录</span></a>
 			</div>
-			<button class="btn btn-ghost admin-sheet-dismiss" type="button" data-sheet-close>@Icon("x")收起</button>
 		</div>
-	</div>
+	</dialog>
 
 	<script src="@Assets.Url("assets/pwa.js")" defer></script>
 	<script src="@Assets.Url("assets/lightbox.js")" defer></script>

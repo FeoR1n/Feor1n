@@ -2,10 +2,10 @@
 // 权限判断、上传/删除接口与灯箱索引语义全部沿用原实现。
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import { AlbumEditor } from './AlbumEditor';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ImagePlus, Pencil } from 'lucide-react';
-import { api } from '../../lib/api';
+import { ArrowLeft, ImagePlus, Pencil, Trash2 } from 'lucide-react';
+import { api, ApiError } from '../../lib/api';
 import { useBootstrap } from '../../context/BootstrapContext';
 import AlbumLightbox from '../../components/AlbumLightbox';
 import { EmptyState, ErrorState, LoadingLine } from '../../components/editorial';
@@ -38,7 +38,10 @@ export default function AlbumPage() {
         setData(payload);
         setFailed(false);
       })
-      .catch(() => setFailed(true));
+      .catch(err => {
+        if (err instanceof ApiError && err.status === 404) setMissing(true);
+        else setFailed(true);
+      });
   }, [albumId]);
 
   useEffect(() => {
@@ -65,11 +68,9 @@ export default function AlbumPage() {
 
   if (missing) {
     return (
-      <div className="shell album-detail">
-        <EmptyState
-          eyebrow="LOST ALBUM"
-          title="这本相册不在了。"
-          description="它可能被删除，或者从未存在。"
+      <div className="shell album-detail status-page">
+        <EmptyState icon={ImagePlus}
+          title="找不到这本相册"
           action={{ to: '/gallery', label: '返回相册' }}
         />
       </div>
@@ -78,11 +79,11 @@ export default function AlbumPage() {
 
   if (!data) {
     return (
-      <div className="shell album-detail">
+      <div className="shell album-detail status-page">
         {failed ? (
-          <ErrorState description="相册没有送达。" onRetry={load} />
+          <ErrorState description="暂时无法读取相册。" onRetry={load} />
         ) : (
-          <LoadingLine label="正在展开相册" />
+          <LoadingLine label="正在加载照片…" />
         )}
       </div>
     );
@@ -90,9 +91,9 @@ export default function AlbumPage() {
 
   const album = data.album;
   const dateRange =
-    data.photos.length > 0
-      ? `${data.photos[data.photos.length - 1].uploadedOn} ~ ${data.photos[0].uploadedOn}`
-      : null;
+    data.photos.length > 1 && data.photos[0].uploadedOn !== data.photos[data.photos.length - 1].uploadedOn
+      ? `${data.photos[data.photos.length - 1].uploadedOn} 至 ${data.photos[0].uploadedOn}`
+      : data.photos[0]?.uploadedOn;
 
   const onUpload = async (files: FileList | null) => {
     const list = Array.from(files ?? []);
@@ -115,25 +116,8 @@ export default function AlbumPage() {
     load();
   };
 
-  const onRename = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const title = String(formData.get('title') ?? '').trim();
-    if (!title) return;
-    try {
-      await api.updateAlbum(album.id, {
-        title,
-        description: String(formData.get('description') ?? '').trim() || undefined,
-      });
-      setEditing(false);
-      load();
-    } catch (err) {
-      window.alert(err instanceof Error ? err.message : '保存失败，稍后再试。');
-    }
-  };
-
   const onDeleteAlbum = async () => {
-    if (!window.confirm(`删除相册「${album.title}」？`)) return;
+    if (!window.confirm(`删除相册「${album.title}」和其中的 ${album.photoCount} 张照片？删除后无法恢复。`)) return;
     try {
       await api.deleteAlbum(album.id);
       navigate('/gallery');
@@ -160,42 +144,22 @@ export default function AlbumPage() {
           <ArrowLeft aria-hidden="true" /> 相册
         </Link>
 
-        {editing ? (
-          <form className="album-form album-form--wide" onSubmit={(event) => void onRename(event)}>
-            <label className="field">
-              <span>相册名称</span>
-              <input name="title" defaultValue={album.title} maxLength={60} required autoFocus />
-            </label>
-            <label className="field">
-              <span>一句话描述</span>
-              <input name="description" defaultValue={album.description ?? ''} maxLength={200} placeholder="可选" />
-            </label>
-            <div className="btn-row">
-              <button type="submit" className="btn btn--solid">
-                保存
-              </button>
-              <button type="button" className="btn" onClick={() => setEditing(false)}>
-                取消
-              </button>
-            </div>
-          </form>
-        ) : (
-          <header className="album-detail__head">
-            <p className="eyebrow">ALBUM</p>
-            <h1 className="display-xl">{album.title}</h1>
-            {album.description ? <p className="album-detail__desc">{album.description}</p> : null}
-            <p className="meta-line">
-              <span>{data.photos.length} 张照片</span>
-              {dateRange ? <span>{dateRange}</span> : null}
-            </p>
-          </header>
-        )}
+        {editing && <AlbumEditor album={album} onClose={() => setEditing(false)} onSave={load} />}
+        <header className="album-detail__head">
+          <p className="eyebrow">ALBUM</p>
+          <h1 className="display-xl">{album.title}</h1>
+          {album.description ? <p className="album-detail__desc">{album.description}</p> : null}
+          <p className="meta-line">
+            <span>{data.photos.length} 张照片</span>
+            {dateRange ? <span>{dateRange}</span> : null}
+          </p>
+        </header>
 
         {isOwner && !editing ? (
           <div className="album-toolbar">
             <button
               type="button"
-              className="btn"
+              className="btn btn--solid"
               disabled={uploadProgress !== null}
               onClick={() => uploadRef.current?.click()}
             >
@@ -203,10 +167,10 @@ export default function AlbumPage() {
               {uploadProgress ? `上传中 ${uploadProgress.done}/${uploadProgress.total}` : '上传照片'}
             </button>
             <button type="button" className="btn" onClick={() => setEditing(true)}>
-              <Pencil aria-hidden="true" /> 编辑信息
+              <Pencil aria-hidden="true" /> 编辑
             </button>
-            <button type="button" className="btn btn--danger" onClick={() => void onDeleteAlbum()}>
-              删除相册
+            <button type="button" className="btn btn--danger" aria-label="删除相册" onClick={() => void onDeleteAlbum()}>
+              <Trash2 />
             </button>
             <input
               ref={uploadRef}
@@ -220,12 +184,12 @@ export default function AlbumPage() {
         ) : null}
       </div>
 
-      <div className="shell">
+      <div className="shell album-months">
+        {failed && <ErrorState description="刷新相册失败。" onRetry={load} />}
         {data.photos.length === 0 ? (
-          <EmptyState
-            eyebrow="EMPTY ALBUM"
-            title="这本相册还空着。"
-            description={isOwner ? '上传第一张照片，它会出现在这里。' : '照片会在之后慢慢填满。'}
+          <EmptyState icon={ImagePlus}
+            title="还没有照片"
+            description={isOwner ? '点「上传照片」，可以一次选多张。' : undefined}
           />
         ) : (
           months.map(([month, photos]) => {
@@ -233,10 +197,10 @@ export default function AlbumPage() {
             return (
               <section key={month} className="album-month" aria-label={`${year} 年 ${Number(monthNumber)} 月`}>
                 <div className="album-month__head" data-reveal>
-                  <span className="album-month__year">{year}</span>
+                  <span className="album-month__year">{year} 年</span>
                   <span className="album-month__name">{Number(monthNumber)} 月</span>
                   <span className="rule" />
-                  <span className="meta">{photos.length} PHOTOS</span>
+                  <span className="meta">{photos.length} 张</span>
                 </div>
                 <div className="album-masonry">
                   {photos.map((photo) => (

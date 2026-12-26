@@ -2,68 +2,77 @@
 @model EnterModel
 @{
     Layout = "_AuthLayout";
-    ViewData["Title"] = "站点入口";
+    ViewData["Title"] = $"欢迎回来 · {Model.SiteTitle}";
 }
-<main class="auth-card" id="main">
-    <span class="auth-mark">@Icon("lock")</span>
-    <p class="auth-eyebrow">PRIVATE ACCESS</p>
-    <h1>站点入口</h1>
-    <p class="auth-hint">这是一座只属于两个人的小站，<br>留下名字和口令，继续。</p>
+<header>
+    <div class="shore-brand"><span>@Model.SiteTitle</span></div>
+    <div class="shore-tools">
+        <button type="button" class="shore-audio" aria-pressed="false" aria-label="海浪声" title="播放或暂停海浪声">
+            <i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i>听海
+        </button>
+        <button type="button" id="theme" aria-label="切换深浅色">
+            @Icon("moon-star", "moon")@Icon("sun", "sun")
+        </button>
+    </div>
+</header>
 
-    @if (!string.IsNullOrEmpty(Model.Error)) {
-        <div class="auth-error">@Icon("circle-alert")@Model.Error</div>
-    }
-
+<main class="shore-pane" id="main">
+    <p class="shore-label" lang="en">PRIVATE JOURNAL</p>
+    <h1>欢迎回来</h1>
     <form method="post">
         <input type="hidden" asp-for="ReturnUrl" />
-        <label>
-            <span>你是谁</span>
-            <input type="text" asp-for="Name" autocomplete="off" autofocus required placeholder="输入你们其中一人的名字" />
-        </label>
-        <div class="identity-chips">
-            <button type="button" data-name="@Model.BoyName">@Model.BoyName</button>
-            <button type="button" data-name="@Model.GirlName">@Model.GirlName</button>
+        <div>
+            <label asp-for="Name">名字</label>
+            <div class="shore-field">
+                @Icon("user-round")
+                <input type="text" asp-for="Name" autocomplete="off" required placeholder="输入或选择名字" />
+                @foreach (var name in new[] { Model.BoyName, Model.GirlName }) {
+                    <button type="button" class="name-chip" data-name="@name" title="@name" aria-pressed="false">@name</button>
+                }
+            </div>
         </div>
-        <label>
-            <span>口令</span>
-            <input type="password" asp-for="Code" autocomplete="off" required />
-        </label>
-        <button type="submit">进入</button>
+        <div>
+            <label asp-for="Code">访问口令</label>
+            <div class="shore-field">
+                @Icon("lock")
+                <input type="password" asp-for="Code" autocomplete="off" required placeholder="输入口令" />
+                <button class="shore-eye" type="button" aria-label="显示口令">
+                    @Icon("eye", "show")@Icon("eye-off", "hide")
+                </button>
+            </div>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.Error)) {
+            <p class="shore-error" role="alert">@Icon("circle-alert")@Model.Error</p>
+        }
+        <button class="shore-submit" type="submit">进入日记 @Icon("arrow-right")</button>
     </form>
 </main>
+<footer>© @DateTime.Now.Year @Model.SiteTitle</footer>
 <script>
-    document.querySelectorAll('.identity-chips [data-name]').forEach(function (chip) {
-        chip.addEventListener('click', function () {
-            var input = document.querySelector('input[name="Name"]');
-            if (input) {
-                input.value = chip.dataset.name;
-                document.querySelector('input[name="Code"]')?.focus();
-            }
-        });
+    const nameInput = document.querySelector('#Name');
+    const codeInput = document.querySelector('#Code');
+    const chips = document.querySelectorAll('[data-name]');
+    function displayName() {
+        chips.forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.name === nameInput.value)));
+    }
+    chips.forEach(chip => chip.addEventListener('click', () => {
+        nameInput.value = chip.dataset.name;
+        displayName();
+        codeInput.focus();
+    }));
+    nameInput.addEventListener('input', displayName);
+    displayName();
+
+    const eye = document.querySelector('.shore-eye');
+    eye.addEventListener('click', () => {
+        const visible = codeInput.type === 'password';
+        codeInput.type = visible ? 'text' : 'password';
+        eye.setAttribute('aria-label', visible ? '隐藏口令' : '显示口令');
+    });
+    document.querySelector('#theme').addEventListener('click', () => {
+        const root = document.documentElement;
+        const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = theme;
+        try { localStorage.setItem('cc-color-mode', theme); } catch {}
     });
 </script>
-<style>
-    .identity-chips {
-        display: flex;
-        gap: 8px;
-        margin: -6px 0 14px;
-    }
-
-    .identity-chips button {
-        flex: 1;
-        padding: 9px 0;
-        border: 1px solid var(--line-strong);
-        border-radius: 10px;
-        background: transparent;
-        color: var(--muted);
-        font: 12px var(--sans);
-        cursor: pointer;
-        transition: color .18s, border-color .18s, background-color .18s;
-    }
-
-    .identity-chips button:hover {
-        color: var(--accent-deep);
-        border-color: var(--accent);
-        background: var(--accent-soft);
-    }
-</style>

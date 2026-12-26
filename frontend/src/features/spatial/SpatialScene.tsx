@@ -1,18 +1,10 @@
-// Memory Field 的 React 外壳：负责挂载容器、传入数据、初始化/销毁 Three.js 引擎，
-// 并用 GSAP ScrollTrigger 固定舞台、把滚动进度写进引擎。DOM 侧同时提供语义化照片链接，
-// 保证键盘与读屏用户不依赖 Canvas 也能进入每一段回忆。
-
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowDownRight } from 'lucide-react';
 import { SpatialSceneEngine } from './SpatialSceneEngine';
 import type { SpatialPhoto, SpatialQuality } from './spatial.types';
 import { useReducedMotion } from '../motion/useReducedMotion';
 import './spatial.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 function detectQuality(): SpatialQuality {
   const width = window.innerWidth;
@@ -26,7 +18,7 @@ function detectQuality(): SpatialQuality {
 function supportsWebGL(): boolean {
   try {
     const canvas = document.createElement('canvas');
-    return Boolean(window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl')));
+    return Boolean(canvas.getContext('webgl2'));
   } catch {
     return false;
   }
@@ -111,50 +103,26 @@ export default function SpatialScene({ photos, sectionId }: SpatialSceneProps) {
     return () => observer.disconnect();
   }, [mode]);
 
-  // 滚动驱动：舞台由 CSS sticky 固定，ScrollTrigger 只负责上报进度
+  // 舞台由 CSS sticky 固定。仅在滚动或尺寸变化时读进度。
   useEffect(() => {
     const section = sectionRef.current;
-    if (!section || mode !== 'webgl' || reduced) return;
     const engine = engineRef.current;
-    if (!engine) return;
+    if (!section || !engine || mode !== 'webgl' || reduced) return;
 
-    const trigger = ScrollTrigger.create({
-      trigger: section,
-      start: 'top top',
-      end: 'bottom bottom',
-      scrub: true,
-      anticipatePin: 1,
-      onUpdate: (self) => engine.setProgress(self.progress),
-      onRefresh: (self) => engine.setProgress(self.progress),
-    });
-    return () => trigger.kill();
+    const syncProgress = () => {
+      const { top, height } = section.getBoundingClientRect();
+      engine.setProgress(-top / Math.max(1, height - window.innerHeight));
+    };
+    syncProgress();
+    window.addEventListener('scroll', syncProgress, { passive: true });
+    window.addEventListener('resize', syncProgress);
+    return () => {
+      window.removeEventListener('scroll', syncProgress);
+      window.removeEventListener('resize', syncProgress);
+    };
   }, [mode, reduced]);
 
   const positionLabel = `${String(activeIndex + 1).padStart(2, '0')} / ${String(photos.length).padStart(2, '0')}`;
-
-  if (photos.length === 0) {
-    return (
-      <section className="spatial-empty" aria-labelledby={`${sectionId}-empty`}>
-        <div className="shell spatial-empty__inner">
-          <p className="eyebrow">02 / MEMORY FIELD</p>
-          <h2 id={`${sectionId}-empty`} className="display-lg">
-            还没有第一帧。
-          </h2>
-          <p>
-            上传第一张照片后，这里会形成一段可以穿行的影像。也可以先写下一段故事。
-          </p>
-          <div className="spatial-empty__links">
-            <Link to="/gallery">
-              打开相册 <ArrowUpRight aria-hidden="true" />
-            </Link>
-            <Link to="/moments">
-              查看记录 <ArrowUpRight aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-      </section>
-    );
-  }
 
   const isStatic = mode === 'fallback' || reduced;
 
@@ -169,12 +137,12 @@ export default function SpatialScene({ photos, sectionId }: SpatialSceneProps) {
       <div className="spatial-pin">
         <div ref={stageRef} className="spatial-stage">
           {mode === 'fallback' ? (
-            <div className="spatial-fallback" aria-hidden="true">
-              {photos.slice(0, 6).map((photo, index) => (
-                <div key={photo.id} className={`spatial-fallback__card spatial-fallback__card--${index % 6}`}>
-                  <img src={photo.thumbnailUrl || photo.imageUrl} alt="" loading={index < 2 ? 'eager' : 'lazy'} />
+            <div className="spatial-fallback">
+              {photos.map((photo, index) => (
+                <Link to={photo.href ?? '/moments'} key={photo.id} className="spatial-fallback__card">
+                  <img src={photo.thumbnailUrl || photo.imageUrl} alt={photo.title} loading={index < 2 ? 'eager' : 'lazy'} />
                   {photo.dateLabel ? <span>{photo.dateLabel}</span> : null}
-                </div>
+                </Link>
               ))}
             </div>
           ) : null}
@@ -183,9 +151,9 @@ export default function SpatialScene({ photos, sectionId }: SpatialSceneProps) {
 
         <div className="spatial-hud">
           <div className="spatial-hud__head">
-            <p className="eyebrow">02 / MEMORY FIELD</p>
+            <p className="eyebrow">PHOTO WALK</p>
             <h2 id={`${sectionId}-title`} className="display-md spatial-hud__title">
-              记忆在这里有了纵深。
+              照片漫游
             </h2>
           </div>
 
@@ -201,11 +169,11 @@ export default function SpatialScene({ photos, sectionId }: SpatialSceneProps) {
           <div className="spatial-hud__foot">
             <span className="spatial-hud__count">{positionLabel}</span>
             <span className="spatial-hud__hint">
-              {isStatic ? '静态影像' : '滚动，推进镜头'}
+              {isStatic ? '照片列表' : '滚动浏览 · 点击查看点滴'}
             </span>
-            <a href="#home-story" className="spatial-hud__skip">
-              前往故事 <ArrowDownRight aria-hidden="true" />
-            </a>
+            <Link to="/moments" className="spatial-hud__skip">
+              返回点滴 <ArrowDownRight aria-hidden="true" />
+            </Link>
           </div>
         </div>
 
@@ -218,7 +186,7 @@ export default function SpatialScene({ photos, sectionId }: SpatialSceneProps) {
         </div>
 
         {/* 语义化替代：所有照片都可被键盘与读屏访问 */}
-        <nav className="spatial-accessible" aria-label="记忆空间中的照片">
+        <nav hidden={isStatic} className="spatial-accessible" aria-label="记忆空间中的照片">
           <ul>
             {photos.map((photo) => (
               <li key={photo.id}>

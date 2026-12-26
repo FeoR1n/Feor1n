@@ -89,7 +89,7 @@ function framePlacement(index: number, count: number) {
     yaw,
     focusAt,
     // 照片挂在焦点稍前方，穿过时需要一点时间；近景更贴近镜头
-    forward: layer === 'near' ? 3.4 : 5.0,
+    forward: layer === 'near' ? 5.6 : 6.7,
     frameWidth: 4.0 * scale * Math.min(1.26, aspect),
     frameHeight: 4.0 * scale,
     // 远景本身压暗，由引擎再按焦点提亮
@@ -190,7 +190,7 @@ export function createPhotoFrames(
     path.curve.getTangentAt(t, tangent).normalize();
     lateralAxis.crossVectors(up, tangent).normalize();
 
-    // 只挂横向偏移，不沿切线推进：镜头从轨迹正中穿过，照片在两侧铺开
+    // 镜头从轨迹正中穿过，照片交错排在两侧。
     const group = new Group();
     group.position
       .copy(point)

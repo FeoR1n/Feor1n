@@ -1,5 +1,5 @@
 // Three.js 空间引擎：相机、照片、粒子、雾、命中检测与资源释放。
-// 只认识 SpatialPhoto 这类纯数据；进度由外部（ScrollTrigger）写入，
+// 只认识 SpatialPhoto 这类纯数据；进度由外部写入，
 // 引擎在 RAF 中读取目标值并做平滑插值。React 不参与逐帧更新。
 
 import {
@@ -32,10 +32,10 @@ export interface SpatialEngineOptions {
   onFrame?: (activeIndex: number) => void;
 }
 
-const QUALITY_PRESETS: Record<SpatialQuality, { particles: number; maxPixelRatio: number; frames: number }> = {
-  high: { particles: 320, maxPixelRatio: 1.5, frames: 24 },
-  medium: { particles: 170, maxPixelRatio: 1.25, frames: 16 },
-  low: { particles: 80, maxPixelRatio: 1, frames: 10 },
+const QUALITY_PRESETS: Record<SpatialQuality, { particles: number; maxPixelRatio: number }> = {
+  high: { particles: 320, maxPixelRatio: 1.5 },
+  medium: { particles: 170, maxPixelRatio: 1.25 },
+  low: { particles: 80, maxPixelRatio: 1 },
 };
 
 export class SpatialSceneEngine {
@@ -63,6 +63,7 @@ export class SpatialSceneEngine {
   private activeIndex = -1;
   private frameTilt: number[] = [];
   private facing = new Vector3();
+  private focusPoint = new Vector3();
   private hoverIndex = -1;
   private frameOpacity: number[] = [];
   private loaded = new Set<number>();
@@ -79,7 +80,7 @@ export class SpatialSceneEngine {
     this.container = options.container;
     this.callbacks = options;
     const preset = QUALITY_PRESETS[options.quality];
-    const photos = options.photos.slice(0, preset.frames);
+    const photos = options.photos;
 
     this.renderer = new WebGLRenderer({
       antialias: options.quality === 'high',
@@ -136,6 +137,7 @@ export class SpatialSceneEngine {
       this.setHover(-1);
     };
     this.handlePointerDown = (event: PointerEvent) => {
+      this.handlePointerMove(event);
       this.pointerDown = { x: event.clientX, y: event.clientY, time: performance.now() };
     };
     this.handlePointerUp = (event: PointerEvent) => {
@@ -192,7 +194,9 @@ export class SpatialSceneEngine {
   setProgress(progress: number) {
     const raw = Math.min(1, Math.max(0, progress));
     // 原始滚动进度经过驻留映射：焦点附近自动减速
-    this.warpedTarget = this.cameraPath ? this.cameraPath.warp(raw) : raw;
+    // 滚到底时停在最后一张照片前，避免镜头穿过它后只剩背景。
+    const end = this.frames.at(-1)?.focusAt ?? 1;
+    this.warpedTarget = (this.cameraPath?.warp(raw) ?? raw) * end;
   }
 
   setVisible(visible: boolean) {
@@ -270,7 +274,20 @@ export class SpatialSceneEngine {
     this.cameraPath.sample(progress, this.sample);
     const { position, target } = this.sample;
     this.camera.position.set(position.x, position.y, position.z);
-    this.camera.lookAt(target.x, target.y, target.z);
+    // 在相邻照片之间平滑转头，让竖屏也能看到焦点照片。
+    const first = this.frames[0];
+    const last = this.frames.at(-1);
+    if (!first || !last) {
+      this.camera.lookAt(target.x, target.y, target.z);
+      return;
+    }
+    const span = last.focusAt - first.focusAt;
+    const index = span > 0 ? Math.max(0, Math.min(1, (progress - first.focusAt) / span)) * last.index : 0;
+    const left = Math.floor(index);
+    const t = index - left;
+    this.focusPoint.copy(this.frames[left].group.position)
+      .lerp(this.frames[Math.ceil(index)].group.position, t * t * (3 - 2 * t));
+    this.camera.lookAt(this.focusPoint);
     // 轻微侧倾：只改变镜头姿态，不改变注视点，最大约 1.6°
     if (this.sample.roll) this.camera.rotateZ(this.sample.roll);
   }
@@ -282,33 +299,40 @@ export class SpatialSceneEngine {
     const delta = Math.min(0.05, (time - this.lastTime) / 1000);
     this.lastTime = time;
 
-    // 平滑推进：scrub 给的是离散目标值，插值后镜头不会抖动
+    // 将离散的滚动进度平滑过渡到镜头位置。
     this.smoothProgress += (this.warpedTarget - this.smoothProgress) * Math.min(1, delta * 6);
     this.updateCamera(this.smoothProgress);
 
     const count = this.frames.length;
     let active = 0;
+    let nearest = Infinity;
+    const fadeDistance = count > 1 ? this.frames[1].focusAt - this.frames[0].focusAt : 1;
     for (let index = 0; index < count; index += 1) {
       const frame = this.frames[index];
       if (frame.disposed) continue;
       const focus = frame.focusAt;
-      if (this.smoothProgress >= focus - 0.03) active = index;
 
       // 焦点附近的照片提亮；远离镜头、或仍在空间深处的照片降低存在感
       const distance = Math.abs(this.smoothProgress - focus);
+      if (distance < nearest) {
+        active = index;
+        nearest = distance;
+      }
       const focusBoost = Math.max(0, 1 - distance / 0.18);
       // 只为镜头附近的照片请求纹理，避免初始阶段一次上传整条走廊。
-      if (distance < 0.24) frame.requestThumbnail();
+      if (distance < 0.24 || count <= 4) frame.requestThumbnail();
       // 空间纵深：与相机的真实距离越远越暗，形成前中远景层次
       const depthFade = Math.min(1, Math.max(0, 1 - frame.group.position.distanceTo(this.camera.position) / 120));
       const base =
-        (this.failed.has(index) ? 0.35 : this.loaded.has(index) ? frame.baseOpacity : 0.2) *
+        (this.failed.has(index) ? 0.35 : this.loaded.has(index) ? frame.baseOpacity : 0) *
         (0.55 + depthFade * 0.45);
-      const targetOpacity = base * (0.55 + focusBoost * 0.45);
-      this.frameOpacity[index] += (targetOpacity - this.frameOpacity[index]) * Math.min(1, delta * 4);
+      const behind = Math.max(0, this.smoothProgress - focus);
+      const fade = Math.max(0, 1 - behind / (fadeDistance * .6));
+      const targetOpacity = base * (0.55 + focusBoost * 0.45) * fade;
+      this.frameOpacity[index] += (targetOpacity - this.frameOpacity[index]) * Math.min(1, delta * 9);
       frame.setOpacity(this.frameOpacity[index]);
 
-      if (focusBoost > 0.55) frame.requestHighRes();
+      if (focusBoost > 0.55 && this.loaded.has(index)) frame.requestHighRes();
 
       // 画框始终面向镜头（保留一点侧斜），保证照片在穿行时清晰可读
       this.facing.copy(this.camera.position);
@@ -316,7 +340,7 @@ export class SpatialSceneEngine {
       frame.group.rotation.y += this.frameTilt[index] ?? 0;
 
       // 焦点经过时轻微向前探出，形成短暂的视觉停留
-      const emphasis = 1 + focusBoost * 0.06;
+      const emphasis = (1 + focusBoost * 0.06) * Math.min(1, this.camera.aspect * 1.5);
       frame.group.scale.set(emphasis, emphasis, emphasis);
     }
 

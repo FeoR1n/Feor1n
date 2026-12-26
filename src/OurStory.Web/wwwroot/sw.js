@@ -12,8 +12,8 @@
   self.addEventListener('fetch', () => {});
 
   const FALLBACK = {
-    title: 'Feor1n · 我们的故事',
-    body: '你们的故事有了新的暖心动态',
+    title: 'Feor1n',
+    body: '日记有新动态，打开查看。',
     url: '/',
     tag: 'ourstory'
   };
@@ -32,8 +32,8 @@
     event.waitUntil(self.registration.showNotification(data.title, {
       body: data.body,
       tag: data.tag,
-      icon: '/assets/icons/icon-192.png',
-      badge: '/assets/icons/icon-192.png',
+      icon: '/assets/icons/icon-192.png?v=2',
+      badge: '/assets/icons/icon-192.png?v=2',
       renotify: true,
       data: { url: data.url }
     }));

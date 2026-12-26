@@ -54,6 +54,9 @@ public class EnterModel(
     /// </summary>
     public string? Error { get; private set; }
 
+    /// <summary>入口展示的站点名称。</summary>
+    public string SiteTitle { get; private set; } = string.Empty;
+
     /// <summary>
     /// 获取男主名字，用于入口页的快捷选择
     /// </summary>
@@ -69,9 +72,7 @@ public class EnterModel(
     /// </summary>
     /// <returns>已通过门禁时直接进站，否则展示口令页</returns>
     public async Task<IActionResult> OnGetAsync() {
-        var site = await settings.GetAsync();
-        BoyName = site.BoyName;
-        GirlName = site.GirlName;
+        SetLabels(await settings.GetAsync());
 
         if (IsUnlocked()) {
             return BackInside();
@@ -85,21 +86,22 @@ public class EnterModel(
     /// </summary>
     /// <returns>口令正确时签发 Cookie 并进站，否则留在本页提示</returns>
     public async Task<IActionResult> OnPostAsync() {
+        var site = await settings.GetAsync();
+        SetLabels(site);
         var code = configuration.Site.AccessCode;
         var input = Code ?? string.Empty;
         var name = (Name ?? string.Empty).Trim();
 
         if (code.Length == 0 || input.Length == 0 || !Matches(input, code)) {
-            Error = "口令不对，再想想。";
+            Error = "口令不正确，请重新输入。";
             return Page();
         }
 
         if (name.Length == 0) {
-            Error = "别忘了留下名字。";
+            Error = "请输入名字。";
             return Page();
         }
 
-        var site = await settings.GetAsync();
         var role = ResolveRole(name, site.BoyName, site.GirlName);
         if (role is not null) {
             var user = (await users.ListAsync()).FirstOrDefault(candidate => candidate.Role == role);
@@ -110,6 +112,13 @@ public class EnterModel(
 
         SiteGate.Unlock(HttpContext, SiteGate.CreateProtector(protection), code);
         return BackInside();
+    }
+
+    private void SetLabels(Core.Models.SiteSettings site) {
+        SiteTitle = site.SiteTitle;
+        ViewData["ColorMode"] = site.ColorMode;
+        BoyName = site.BoyName;
+        GirlName = site.GirlName;
     }
 
     private bool IsUnlocked() =>

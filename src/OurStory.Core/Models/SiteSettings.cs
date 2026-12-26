@@ -8,7 +8,7 @@ namespace OurStory.Core.Models;
 /// 站点设置的强类型视图，对应设置表里的一组键值对
 /// </summary>
 /// <remarks>
-/// 默认值就是原主题的默认值，全新部署不填任何东西也能正常打开首页
+/// 可选的个人文案留空，按站点设置显示。
 /// </remarks>
 public class SiteSettings {
     /// <summary>
@@ -19,7 +19,7 @@ public class SiteSettings {
     /// <summary>
     /// 获取或设置 SiteDescription
     /// </summary>
-    public string SiteDescription { get; set; } = "[xxxx 文案]";
+    public string SiteDescription { get; set; } = "两个人的日记、相册和纪念日";
 
     /// <summary>
     /// 获取或设置 BoyName
@@ -44,12 +44,12 @@ public class SiteSettings {
     /// <summary>
     /// 获取或设置 BoySentence
     /// </summary>
-    public string BoySentence { get; set; } = "[xxxx 文案]";
+    public string BoySentence { get; set; } = string.Empty;
 
     /// <summary>
     /// 获取或设置 GirlSentence
     /// </summary>
-    public string GirlSentence { get; set; } = "[xxxx 文案]";
+    public string GirlSentence { get; set; } = string.Empty;
 
     /// <summary>在一起的时刻，按站点时区理解。</summary>
     public DateTime LoveStartedAt { get; set; } = new(2026, 9, 24, 0, 0, 0, DateTimeKind.Unspecified);
@@ -60,12 +60,12 @@ public class SiteSettings {
     /// <summary>
     /// 获取或设置 HomeSentence
     /// </summary>
-    public string HomeSentence { get; set; } = "[xxxx 文案]";
+    public string HomeSentence { get; set; } = string.Empty;
 
     /// <summary>
     /// 获取或设置 DailyNote
     /// </summary>
-    public string DailyNote { get; set; } = "[xxxx 文案]";
+    public string DailyNote { get; set; } = string.Empty;
 
     /// <summary>
     /// 获取或设置首页每次加载随机显示一句
@@ -145,10 +145,7 @@ public class SiteSettings {
     /// <summary>
     /// 表示 DefaultLoveLetters
     /// </summary>
-    public static readonly IReadOnlyList<string> DefaultLoveLetters =
-    [
-        "[xxxx 文案]"
-    ];
+    public static readonly IReadOnlyList<string> DefaultLoveLetters = [];
 
     /// <summary>某个身份在页面上的称呼。</summary>
     public string RoleName(UserRole role) => role switch {

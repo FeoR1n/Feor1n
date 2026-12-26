@@ -1,0 +1,218 @@
+/* Shared by the Razor entrance and the journal. */
+:root {
+  --shore-art: url('/spa/coast/summer.webp');
+  --shore-base: #1466b4;
+  --shore-type: #142f51;
+  --shore-muted: #62748c;
+  --shore-blue: #1864c8;
+  --shore-pane: linear-gradient(130deg, #fffffffa, #f1f8fff0 65%, #e3f2ffe8);
+  --shore-edge: #ffffffbf;
+  --shore-control: #ffffffcb;
+  --shore-stroke: #d2e1ef;
+  --shore-chip: #e9f3ff;
+  --shore-shadow: 0 20px 64px #052a611c, inset 0 0 0 1px #ffffff0d;
+}
+:root[data-theme="dark"] {
+  --shore-art: url('/spa/coast/night.webp');
+  --shore-base: #0b1b3c;
+  --shore-type: #f2f6ff;
+  --shore-muted: #adbed5;
+  --shore-blue: #92c4ff;
+  --shore-pane: linear-gradient(130deg, #122844f2, #101e39df);
+  --shore-edge: #aecfff42;
+  --shore-control: #102541bc;
+  --shore-stroke: #395577;
+  --shore-chip: #203f61;
+  --shore-shadow: 0 20px 80px #05152c44;
+}
+.shore-scene {
+  background: var(--shore-base) var(--shore-art) 62% 52% / cover no-repeat;
+}
+.shore-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: inherit;
+  font: 600 31px/1.1 Georgia,'Times New Roman','Songti SC',serif;
+  letter-spacing: -.04em;
+}
+.shore-brand::before {
+  content: '';
+  width: 39px;
+  height: 36px;
+  background: currentColor;
+  mask: url('./mark.svg') no-repeat center / contain;
+  flex: none;
+}
+.shore-brand > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.shore-tools { display: flex; gap: 12px; align-items: center }
+.shore-tools button, .shore-audio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0;
+  height: 42px;
+  min-width: 42px;
+  border: 1px solid #ffffff85;
+  border-radius: 30px;
+  color: #143c69;
+  background: #ffffffc7;
+  backdrop-filter: blur(18px);
+  cursor: pointer;
+  transition: background .25s, transform .25s;
+}
+:root[data-theme="dark"] .shore-tools button, :root[data-theme="dark"] .shore-audio {
+  background: #1c385995; border-color: #ffffff5e; color: #f1f7ff;
+}
+.shore-tools button:hover, .shore-audio:hover { transform: translateY(-2px); background: #fff }
+.shore-tools .shore-audio, .shore-audio { padding-inline: 16px; font: 500 13px/1 system-ui, sans-serif }
+.shore-audio i { display: flex; align-items: center; gap: 2px; height: 18px }
+.shore-audio b { display: block; width: 2px; height: 6px; background: currentColor; border-radius: 2px }
+.shore-audio b:nth-child(2) { height: 13px; animation-delay: -.3s }
+.shore-audio b:nth-child(3) { height: 18px; animation-delay: -.7s }
+.shore-audio b:nth-child(4) { height: 10px; animation-delay: -.1s }
+.shore-audio b:nth-child(5) { animation-delay: -.6s }
+@media (prefers-reduced-motion: no-preference) {
+  .shore-audio[aria-pressed="true"] b { animation-name: surf; animation-duration: .85s; animation-iteration-count: infinite; animation-direction: alternate }
+  @keyframes surf { from { transform: scaleY(.35) } to { transform: scaleY(1.25) } }
+}
+.shore-audio[aria-pressed="true"] { color: #fff; background: #165da6 }
+.shore-pane {
+  position: relative;
+  width: min(424px, 100%);
+  padding: 42px;
+  border-radius: 28px;
+  border: 1px solid var(--shore-edge);
+  background: var(--shore-pane);
+  backdrop-filter: blur(26px);
+  box-shadow: var(--shore-shadow);
+  color: var(--shore-type);
+}
+.shore-pane::before {
+  content: '';
+  position: absolute;
+  width: 32%;
+  aspect-ratio: 154 / 90;
+  top: 28px;
+  right: 28px;
+  background: url('./flight.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+.shore-pane .shore-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  color: var(--shore-blue);
+  letter-spacing: .19em;
+  font: 600 10.5px/1.5 Arial, sans-serif;
+}
+.shore-label::before { content: ''; width: 24px; height: 1px; background: currentColor }
+.shore-pane h1 {
+  margin: 0;
+  font: 600 36px/1.38 'Songti SC','Noto Serif CJK SC','Source Han Serif SC',STSong,serif;
+  letter-spacing: .06em;
+}
+.shore-pane form { display: grid; gap: 21px; margin-top: 30px }
+.shore-pane label {
+  display: block;
+  margin-bottom: 9px;
+  width: fit-content;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.shore-field {
+  display: flex;
+  align-items: center;
+  padding: 0 11px 0 16px;
+  border: 1px solid var(--shore-stroke);
+  background: var(--shore-control);
+  border-radius: 13px;
+  color: var(--shore-muted);
+  transition: box-shadow .2s, border-color .2s;
+}
+.shore-field:focus-within { border-color: var(--shore-blue); box-shadow: 0 0 0 3px #469dff18 }
+.shore-field input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  border: 0;
+  background: transparent;
+  border-radius: 12px;
+  color: var(--shore-type);
+  font: inherit;
+  font-size: 15px;
+  padding: 0 10px;
+  outline: none;
+}
+.shore-field input::placeholder { color: var(--shore-muted); font-size: 14px; opacity: .85 }
+.shore-field svg, .shore-tools svg { height: 19px; width: 19px; flex: none; stroke-width: 1.7 }
+.shore-eye {
+  border: 0;
+  background: none;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -7px;
+  padding: 0;
+  cursor: pointer;
+  flex: none;
+}
+.shore-eye:hover { color: var(--shore-blue) }
+.shore-error {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #b02b38;
+  margin: 0;
+}
+:root[data-theme="dark"] .shore-error { color: #ffabc2 }
+.shore-pane .shore-submit {
+  margin-top: 8px;
+  width: 100%;
+  border: 0;
+  border-radius: 13px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  color: #fff;
+  background: #1769d9;
+  font-size: 16px; line-height: 1.4;
+  font-family: inherit;
+  font-weight: 500;
+  letter-spacing: .1em;
+  min-height: 52px;
+  box-shadow: 0 6px 18px #0a63d62b;
+  cursor: pointer;
+  transition: background .2s, box-shadow .2s;
+}
+.shore-submit:hover { background: #115bc4; box-shadow: 0 6px 20px #0a63d63b }
+.shore-submit svg { width: 20px; height: 20px; transition: transform .2s }
+.shore-submit:hover svg { transform: translateX(4px) }
+.shore-submit:disabled { opacity: .7; cursor: wait }
+@media (max-width: 800px) {
+  .shore-brand { font-size: 26px; gap: 8px }
+  .shore-brand::before { width: 32px; height: 31px }
+  .shore-pane { padding: 28px; border-radius: 23px }
+  .shore-pane h1 { font-size: 30px }
+  .shore-pane form { margin-top: 22px; gap: 16px }
+  .shore-pane::before { top: 20px; right: 20px; width: 30% }
+  .shore-pane .shore-label { margin-bottom: 6px; font-size: 10px }
+  .shore-field input { height: 47px; font-size: 16px }
+  .shore-pane .shore-submit { min-height: 49px; margin-top: 5px }
+  .shore-tools { gap: 8px }
+  .shore-tools button { min-width: 42px; height: 42px }
+}
+@media (max-width: 380px) {
+  .shore-pane { padding: 23px 19px }
+  .shore-field { padding-left: 11px; padding-right: 8px }
+  .shore-field input { padding-inline: 7px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shore-scene *, .shore-tools * { transition: none !important }
+}

@@ -8,7 +8,7 @@
 }
 <div class="admin-panel">
     <div class="admin-toolbar">
-        <p class="admin-panel-hint" style="margin:0">共记录了 @Model.Items.TotalCount 个重要日子。</p>
+        <p class="admin-panel-hint" style="margin:0">共 @Model.Items.TotalCount 个</p>
         <a class="btn" href="/admin/anniversaries/edit">@Icon("plus")添加纪念日</a>
     </div>
 
@@ -42,7 +42,7 @@
                             <span>@(item.RepeatYearly ? "每年重复" : "仅一次")</span>
                             @if (!item.IsArchived)
                             {
-                                <span>@(item.IsToday ? "D-day" : $"D-{item.DaysUntil}")</span>
+                                <span>@(item.IsToday ? "今天" : $"{item.DaysUntil} 天后")</span>
                             }
                         </div>
                     </div>
@@ -66,7 +66,7 @@
         <div class="admin-empty-state">
             @Icon("calendar-heart")
             <h2>还没有纪念日</h2>
-            <p>从一个对你们最重要的日子开始。</p>
+            <p>可以先记下生日或第一次见面的日期。</p>
         </div>
     }
 </div>

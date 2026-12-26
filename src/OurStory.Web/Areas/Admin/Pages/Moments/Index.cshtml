@@ -4,15 +4,15 @@
 @{
 	ViewData["ActiveMenu"] = "moments";
 	ViewData["Eyebrow"] = "MOMENTS";
-	ViewData["Title"] = "点点滴滴";
+	ViewData["Title"] = "点滴";
 
 	var site = await SettingsService.GetAsync();
 	var pager = new PaginationModel(Model.Items.Page, Model.Items.TotalPages, "/admin/moments");
 }
 <div class="admin-panel">
 	<div class="admin-toolbar">
-		<p class="admin-panel-hint" style="margin:0">一共 @Model.Items.TotalCount 条记录。</p>
-		<a class="btn" href="/admin/moments/edit">@Icon("plus")写一条</a>
+		<p class="admin-panel-hint" style="margin:0">共 @Model.Items.TotalCount 篇</p>
+		<a class="btn" href="/admin/moments/edit">@Icon("plus")写点滴</a>
 	</div>
 
 	@if (Model.Items.Items.Count > 0)
@@ -26,7 +26,7 @@
 							<a href="/admin/moments/edit/@moment.Id">@moment.Title</a>
 							@if (moment.IsProtected)
 							{
-								<span class="tag is-locked">@Icon("lock")上锁</span>
+								<span class="tag is-locked">@Icon("lock")密码保护</span>
 							}
 						</div>
 						<div class="admin-moment-meta">
@@ -45,7 +45,7 @@
 					<div class="admin-moment-actions" aria-label="@moment.Title 的操作">
 						<a class="btn btn-ghost btn-small" href="/moments/@moment.Slug" target="_blank" rel="noopener" title="查看文章">@Icon("eye")<span>查看</span></a>
 						<a class="btn btn-ghost btn-small" href="/admin/moments/edit/@moment.Id" title="编辑文章">@Icon("pen-line")<span>编辑</span></a>
-						<form method="post" asp-page-handler="Delete" data-confirm-title="删除点点滴滴" data-confirm="这条记录下面的留言会一并删除，删掉之后找不回来了哦~" data-confirm-ok="删除">
+						<form method="post" asp-page-handler="Delete" data-confirm-title="删除点滴" data-confirm="这篇点滴和所有相关留言将永久删除。" data-confirm-ok="删除">
 							<input type="hidden" name="id" value="@moment.Id">
 							<input type="hidden" name="page" value="@Model.Items.Page">
 							<button class="btn btn-danger btn-small" type="submit" title="删除文章">@Icon("trash-2")<span>删除</span></button>
@@ -59,6 +59,6 @@
 	}
 	else
 	{
-		<p class="admin-empty">还没有任何记录。</p>
+		<p class="admin-empty">还没有写过点滴。</p>
 	}
 </div>

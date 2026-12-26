@@ -2,44 +2,51 @@
   'use strict';
 
   const root = document.documentElement;
-  document.querySelectorAll('[data-theme-toggle]').forEach((toggle) => {
+  const themeToggles = document.querySelectorAll('[data-theme-toggle]');
+  const syncTheme = () => {
+    const dark = root.dataset.theme === 'dark';
+    themeToggles.forEach((button) => button.setAttribute('aria-label', dark ? '切换到浅色' : '切换到深色'));
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      meta.content = dark ? '#0b182a' : '#f7fafe';
+    });
+  };
+  syncTheme();
+  themeToggles.forEach((toggle) => {
     toggle.addEventListener('click', () => {
-      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      root.dataset.theme = next;
-      try { localStorage.setItem('cc-color-mode', next); } catch (e) {}
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      syncTheme();
+      try { localStorage.setItem('cc-color-mode', root.dataset.theme); } catch (e) {}
     });
   });
 
   const sheet = document.querySelector('[data-sheet]');
-  if (sheet) {
-    const openers = document.querySelectorAll('[data-sheet-open]');
-
-    const setSheet = (open) => {
-      sheet.classList.toggle('is-open', open);
-      document.body.classList.toggle('sheet-open', open);
-      openers.forEach((button) => button.setAttribute('aria-expanded', String(open)));
-    };
-
-    openers.forEach((button) => button.addEventListener('click', () => setSheet(!sheet.classList.contains('is-open'))));
-    sheet.querySelectorAll('[data-sheet-close]').forEach((button) => button.addEventListener('click', () => setSheet(false)));
-
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && sheet.classList.contains('is-open')) setSheet(false);
+  const menuButton = document.querySelector('[data-sheet-open]');
+  if (sheet && menuButton) {
+    menuButton.addEventListener('click', () => {
+      sheet.showModal();
+      menuButton.setAttribute('aria-expanded', 'true');
+    });
+    sheet.addEventListener('close', () => menuButton.setAttribute('aria-expanded', 'false'));
+    sheet.addEventListener('click', (event) => {
+      if (event.target === sheet || event.target.closest('[data-sheet-close], a')) sheet.close();
+    });
+    window.matchMedia('(min-width: 881px)').addEventListener('change', (event) => {
+      if (event.matches && sheet.open) sheet.close();
     });
   }
 
   const canvas = document.querySelector('.admin-main');
-  const toTop = document.querySelector('.admin-to-top');
-  if (canvas && toTop) {
-    const onScroll = () => { toTop.hidden = canvas.scrollTop < 400; };
+  const toTop = document.querySelectorAll('.admin-to-top');
+  if (canvas && toTop.length) {
+    const onScroll = () => toTop.forEach((button) => { button.hidden = canvas.scrollTop < 400; });
 
     onScroll();
     canvas.addEventListener('scroll', onScroll, { passive: true });
 
-    toTop.addEventListener('click', () => {
+    toTop.forEach((button) => button.addEventListener('click', () => {
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       canvas.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
-    });
+    }));
   }
 
   const confirmDialog = (function () {
@@ -53,9 +60,8 @@
     let opener = null;
 
     const close = (answer) => {
-      if (!host || !host.classList.contains('is-open')) return;
-      host.classList.remove('is-open');
-      document.body.classList.remove('sheet-open');
+      if (!host?.open) return;
+      host.close();
 
       const done = settle;
       settle = null;
@@ -65,17 +71,19 @@
     };
 
     const build = () => {
-      host = document.createElement('div');
+      host = document.createElement('dialog');
+      host.setAttribute('role', 'alertdialog');
+      host.setAttribute('aria-labelledby', 'admin-dialog-title');
+      host.setAttribute('aria-describedby', 'admin-dialog-text');
       host.className = 'admin-dialog';
       host.innerHTML =
         '<div class="admin-dialog-mask" data-dialog-cancel></div>' +
-        '<div class="admin-dialog-card" role="alertdialog" aria-modal="true"' +
-        ' aria-labelledby="admin-dialog-title" aria-describedby="admin-dialog-text">' +
+        '<div class="admin-dialog-card">' +
         '<span class="admin-dialog-icon"><svg class="icon" aria-hidden="true"><use href="#i-trash-2"></use></svg></span>' +
         '<h2 class="admin-dialog-title" id="admin-dialog-title"></h2>' +
         '<p class="admin-dialog-text" id="admin-dialog-text"></p>' +
         '<div class="admin-dialog-actions">' +
-        '<button class="btn btn-ghost" type="button" data-dialog-cancel>再想想</button>' +
+        '<button class="btn btn-ghost" type="button" data-dialog-cancel>取消</button>' +
         '<button class="btn btn-solid-danger" type="button" data-dialog-ok></button>' +
         '</div></div>';
 
@@ -92,8 +100,9 @@
       });
       okButton.addEventListener('click', () => close(true));
 
-      document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') close(false);
+      host.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        close(false);
       });
     };
 
@@ -103,11 +112,11 @@
       // 上一张还开着就当作放弃，避免两次询问叠在一起
       close(false);
 
-      titleNode.textContent = options.title || '确定要删掉吗？';
+      titleNode.textContent = options.title || '确认删除？';
       textNode.textContent = options.text || '';
       textNode.hidden = !options.text;
-      okButton.textContent = options.ok || '删掉';
-      cancelButton.textContent = options.cancel || '再想想';
+      okButton.textContent = options.ok || '删除';
+      cancelButton.textContent = options.cancel || '取消';
       cancelButton.hidden = options.notice === true;
       iconUse.setAttribute('href', '#i-' + (options.icon || 'trash-2'));
       host.classList.toggle('is-warning', options.tone === 'warning');
@@ -115,9 +124,8 @@
 
       settle = done;
       opener = document.activeElement;
-      host.classList.add('is-open');
-      document.body.classList.add('sheet-open');
-      okButton.focus();
+      host.showModal();
+      (cancelButton.hidden ? okButton : cancelButton).focus();
     });
   }());
 
@@ -164,8 +172,8 @@
       event.preventDefault();
       confirmDialog({
         title: '更改尚未保存',
-        text: '现在离开后，本页刚刚做的修改将不会保存。',
-        ok: '不保存并离开',
+        text: '离开后会丢失本次修改。',
+        ok: '放弃修改',
         cancel: '继续编辑',
         icon: 'circle-alert',
         tone: 'warning',
@@ -347,7 +355,7 @@
       resolve(data.ok ? { ok: true, url: data.url } : { ok: false, error: data.error || '上传失败。' });
     });
 
-    request.addEventListener('error', () => resolve({ ok: false, error: '网络开了个小差，稍后再试。' }));
+    request.addEventListener('error', () => resolve({ ok: false, error: '网络连接失败，请重试。' }));
     request.send(body);
   });
 
@@ -400,7 +408,7 @@
 
     const summary = failure
       ? (uploaded > 0 ? '已上传 ' + uploaded + ' 张，其余上传失败：' + failure : failure)
-      : (total > 1 ? uploaded + ' 已上传多张图片。' : '图片已上传。');
+      : (total > 1 ? '已上传 ' + uploaded + ' 张图片。' : '图片已上传。');
 
     board.stop(summary);
     return { uploaded: uploaded, failure: failure, summary: summary };
@@ -497,9 +505,9 @@
     const act = () => {
       if (go) { window.location.href = go; return; }
       confirmDialog({
-        title: card.dataset.shopTipTitle || '温馨提示',
+        title: card.dataset.shopTipTitle || '心愿状态',
         text: tip,
-        ok: '知道了',
+        ok: '关闭',
         notice: true,
         danger: false,
         icon: done ? 'circle-check' : 'clock'
@@ -584,7 +592,7 @@
     });
   });
 
-  /* 点点滴滴和纪念日共用同一套 Markdown、预览和插图行为。 */
+  /* 点滴和纪念日共用同一套 Markdown、预览和插图行为。 */
   document.querySelectorAll('[data-markdown-composer]').forEach((composer) => {
     const editor = composer.querySelector('[data-markdown-editor]');
     const editorPane = composer.querySelector('[data-markdown-editor-pane]');
@@ -630,12 +638,12 @@
         const data = await response.json();
         if (!response.ok || !data.ok) throw new Error('preview failed');
 
-        previewPane.innerHTML = data.html || '<p class="markdown-preview-empty">填写内容后，在此预览最终排版</p>';
+        previewPane.innerHTML = data.html || '<p class="markdown-preview-empty">输入正文后即可预览。</p>';
         renderedValue = editor.value;
         setMode(true);
         status.textContent = '预览已更新。';
       } catch (error) {
-        status.textContent = '预览暂时生成不了，请稍后重试。';
+        status.textContent = '预览失败，请稍后重试。';
       }
     });
 
@@ -691,7 +699,7 @@
       // 进度条那行说的是传得怎么样，这里说的是正文里发生了什么，两句话不重样
       status.textContent = result.failure
         ? result.summary
-        : (result.uploaded > 1 ? result.uploaded + ' 张图片都插进正文了。' : '图片已插入正文。');
+        : (result.uploaded > 1 ? '已插入 ' + result.uploaded + ' 张图片。' : '图片已插入正文。');
 
       uploadInput.value = '';
     });

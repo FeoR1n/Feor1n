@@ -1,54 +1,25 @@
+import { ArrowUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useBootstrap } from '../../context/BootstrapContext';
 
-export function SiteFooter({
-  title,
-  description,
-  boyName,
-  girlName,
-  isOwner,
-}: {
-  title: string;
-  description: string;
-  boyName: string;
-  girlName: string;
-  isOwner: boolean;
-}) {
+export function SiteFooter() {
+  const { data } = useBootstrap();
+  if (!data) return null;
+  const { site } = data;
   return (
     <footer className="site-footer">
       <div className="shell">
-        <div className="site-footer__top">
-          <div>
-            <p className="site-footer__brand">
-              {title}
-              <em>.</em>
-            </p>
-            <p className="meta" style={{ marginTop: 18, color: 'var(--color-light-faint)' }}>
-              {boyName} &amp; {girlName} · A PRIVATE FILM
-            </p>
-          </div>
-
-          <div className="site-footer__aside">
-            <div className="site-footer__col">
-              <p>Archive</p>
-              <Link to="/moments">点滴</Link>
-              <Link to="/gallery">相册</Link>
-              <Link to="/anniversaries">纪念日</Link>
-            </div>
-            <div className="site-footer__col">
-              <p>Elsewhere</p>
-              <a href="/affinity">心有灵犀</a>
-              <a href="/cycles">花信如期</a>
-              <a href="/shop">心意商城</a>
-              {isOwner ? <a href="/admin">管理后台</a> : <Link to="/login">登录</Link>}
-            </div>
-          </div>
-        </div>
-
-        <div className="site-footer__bottom">
-          <span>© {new Date().getFullYear()} {title}</span>
-          <span>{description}</span>
-          <span>KEPT BETWEEN US</span>
-        </div>
+        <Link className="shore-brand" to="/"><span>{site.title}</span></Link>
+        <span>© {new Date().getFullYear()} {site.boyName} &amp; {site.girlName}</span>
+        <nav aria-label="更多页面">
+          <a href="/affinity">每日一问</a>
+          <a href="/shop">心愿清单</a>
+          <a href="/cycles">周期记录</a>
+          <a href="/admin">管理后台</a>
+        </nav>
+        <button type="button" className="chrome-btn" aria-label="回到顶部" onClick={() => window.scrollTo({ top: 0 })}>
+          <ArrowUp />
+        </button>
       </div>
     </footer>
   );

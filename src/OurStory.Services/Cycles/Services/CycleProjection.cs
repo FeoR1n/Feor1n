@@ -161,7 +161,7 @@ internal sealed class CycleProjection {
             return new CycleCurrentStatus(
                 false, null, null, 0, null, null, false,
                 phase.Phase, phase.DayOfCycle, cycleLength,
-                "等待第一条花信记录",
+                "还没有周期记录",
                 "共同记下第一次开始日期后，这里会逐步形成周期、排卵日与易孕期参考。",
                 summary);
         }

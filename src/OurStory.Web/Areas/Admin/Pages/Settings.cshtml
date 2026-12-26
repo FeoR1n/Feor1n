@@ -27,12 +27,25 @@
     };
 }
 <form method="post" data-dirty-guard>
+    <nav class="admin-settings-links" aria-label="设置分区">
+        <a href="#site">站点</a>
+        <a href="#profiles">个人资料</a>
+        <a href="#intro">首页文字</a>
+        <a href="#storage">存储</a>
+        <a href="#email">邮件</a>
+        @if (Model.CanEditHeartRules)
+        {
+            <a href="#points">心意规则</a>
+        }
+        <a href="#comments">留言</a>
+        <button class="btn btn-small" type="submit">@Icon("save")保存</button>
+    </nav>
     @if (!string.IsNullOrEmpty(Model.Error))
     {
         <p class="admin-error">@Icon("circle-alert")@Model.Error</p>
     }
 
-    <div class="admin-panel">
+    <div class="admin-panel" id="site">
         <h2>@Icon("house")站点</h2>
         <div class="field-grid">
             <label class="field">
@@ -48,7 +61,7 @@
                 <select asp-for="Input.ColorMode" asp-items="colorModes"></select>
             </label>
             <label class="field">
-                <span>点点滴滴每页条数</span>
+                <span>点滴每页条数</span>
                 <input asp-for="Input.MomentsPageSize" type="number" min="1" max="100">
             </label>
             <label class="field">
@@ -69,31 +82,31 @@
         </datalist>
     </div>
 
-    <div class="admin-panel">
-        <h2>@Icon("heart")两个人</h2>
+    <div class="admin-panel" id="profiles">
+        <h2>@Icon("heart")个人资料</h2>
         <div class="field-grid">
             <label class="field">
-                <span>男主名字</span>
+                <span>男生昵称</span>
                 <input asp-for="Input.BoyName" type="text" maxlength="32" required>
             </label>
             <label class="field">
-                <span>女主名字</span>
+                <span>女生昵称</span>
                 <input asp-for="Input.GirlName" type="text" maxlength="32" required>
             </label>
             <label class="field">
-                <span>男主头像地址</span>
+                <span>男生头像链接</span>
                 <input asp-for="Input.BoyAvatar" type="text" maxlength="500" placeholder="留空时显示文字头像">
             </label>
             <label class="field">
-                <span>女主头像地址</span>
+                <span>女生头像链接</span>
                 <input asp-for="Input.GirlAvatar" type="text" maxlength="500" placeholder="留空时显示文字头像">
             </label>
             <label class="field">
-                <span>男主个性短句</span>
+                <span>男生签名</span>
                 <input asp-for="Input.BoySentence" type="text" maxlength="60">
             </label>
             <label class="field">
-                <span>女主个性短句</span>
+                <span>女生签名</span>
                 <input asp-for="Input.GirlSentence" type="text" maxlength="60">
             </label>
             <partial name="_DateField" model="@(DateFieldModel.Moment(
@@ -101,31 +114,31 @@
                 "在一起的时间",
                 Model.Input.LoveStartedAt))" />
             <label class="field">
-                <span>每天最多记多少次心动</span>
+                <span>每天的心动次数上限</span>
                 <input asp-for="Input.HeartbeatDailyLimit" type="number" min="1" max="9999">
             </label>
         </div>
     </div>
 
-    <div class="admin-panel">
-        <h2>@Icon("quote")首页文案</h2>
+    <div class="admin-panel" id="intro">
+        <h2>@Icon("quote")首页文字</h2>
         <label class="field">
             <span>首页介绍</span>
             <textarea asp-for="Input.HomeSentence" rows="2" maxlength="200"></textarea>
         </label>
         <label class="field">
-            <span>今日恋爱小记</span>
+            <span>今日小记</span>
             <textarea asp-for="Input.DailyNote" rows="3" maxlength="400"></textarea>
             <small>换行会原样保留。</small>
         </label>
         <label class="field" style="margin-bottom:0">
-            <span>随机情话</span>
+            <span>随机短句</span>
             <textarea asp-for="Input.LoveLetters" rows="8"></textarea>
             <small>一行一句，每次打开首页随机显示一句。</small>
         </label>
     </div>
 
-    <div class="admin-panel">
+    <div class="admin-panel" id="storage">
         <h2>@Icon("image")附件存储</h2>
         <p class="admin-panel-hint">
             本地存储与 OSS 使用相同的路径规则。完整同步 <code>uploads</code> 后再切换存储策略，已有图片地址将保持不变。
@@ -163,7 +176,7 @@
         </div>
     </div>
 
-    <div class="admin-panel email-settings">
+    <div class="admin-panel email-settings" id="email">
         <div class="panel-head">
             <h2>@Icon("mail")邮件通知</h2>
             <span class="channel-status" data-kind="@(Model.EmailConfigured ? "ok" : "muted")">
@@ -218,28 +231,28 @@
     @* 心意发放与价格区间仅允许男主账号配置。 *@
     @if (Model.CanEditHeartRules)
     {
-        <div class="admin-panel">
+        <div class="admin-panel" id="points">
             <h2>@Icon("coins")心意规则</h2>
 
             <p class="admin-panel-hint">
-                心意用于记录彼此的投入。每项奖励每天最多获得一次，重复记录不会重复累计。
+                每项奖励每天只能获得一次。
             </p>
 
             <div class="field-grid">
                 <label class="field">
                     <span>每日来访</span>
                     <input asp-for="Input.RewardVisit" type="number" min="0" max="100">
-                    <small>每日首次访问站点，就会收到一份心意</small>
+                    <small>每天第一次访问时获得</small>
                 </label>
 
                 <label class="field">
                     <span>每日首次想你</span>
                     <input asp-for="Input.RewardHeartbeat" type="number" min="0" max="100">
-                    <small>每天第一次想起对方时，送上一份心意</small>
+                    <small>每天第一次点击「想你」时获得</small>
                 </label>
 
                 <label class="field">
-                    <span>发布点点滴滴</span>
+                    <span>发布点滴</span>
                     <input asp-for="Input.RewardMoment" type="number" min="0" max="100">
                     <small>内容正式发布后获得，每天最多一次。</small>
                 </label>
@@ -251,7 +264,7 @@
                 </label>
 
                 <label class="field">
-                    <span>心有灵犀答题</span>
+                    <span>每日一问答题</span>
                     <input asp-for="Input.RewardAffinity" type="number"
                            min="@HeartPointRules.MinAffinityReward" max="@HeartPointRules.MaxReward">
                     <small>每人完成每日题目时获得</small>
@@ -283,7 +296,7 @@
         </div>
     }
 
-    <div class="admin-panel">
+    <div class="admin-panel" id="comments">
         <h2>@Icon("message-circle-heart")留言</h2>
         <label class="field-check">
             <input asp-for="Input.AllowGuestComments" type="checkbox">
@@ -291,7 +304,7 @@
         </label>
         <label class="field-check">
             <input asp-for="Input.CommentsRequireMail" type="checkbox">
-            <span>留言必须填邮箱</span>
+            <span>留言需填写邮箱</span>
         </label>
 
         <div class="form-actions">

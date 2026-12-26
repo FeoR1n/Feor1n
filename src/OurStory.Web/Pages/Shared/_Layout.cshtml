@@ -4,12 +4,23 @@
 @{
     var site = await SettingsService.GetAsync();
     var activeNav = ViewData["ActiveNav"] as string ?? string.Empty;
-    var logoMark = string.IsNullOrEmpty(site.SiteTitle) ? "♡" : site.SiteTitle.Substring(0, 1);
-    var logoText = site.SiteTitle is { Length: > 1 } ? site.SiteTitle.Substring(1) : string.Empty;
+    var primary = new[] {
+        (Href: "/", Label: "首页", IconName: "house"),
+        (Href: "/moments", Label: "点滴", IconName: "book-heart"),
+        (Href: "/gallery", Label: "相册", IconName: "camera"),
+        (Href: "/anniversaries", Label: "纪念日", IconName: "calendar-heart")
+    };
+    var extras = new[] {
+        (Name: "affinity", Label: "每日一问", IconName: "message-circle-heart"),
+        (Name: "shop", Label: "心愿清单", IconName: "gift"),
+        (Name: "cycles", Label: "周期记录", IconName: "calendar-days")
+    };
+    var isOwner = User.IsOwner();
 
     var bundle = ViewData["Bundle"] as string;
     var styles = new List<string> {
         "assets/variables.css",
+        "spa/coast/shore.css",
         "assets/core.css",
         "assets/calendar.css",
         "assets/datefield.css",
@@ -34,15 +45,15 @@
 <html lang="zh-CN" data-color-mode="@site.ColorMode">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
     <meta name="theme-color"
-          content="#f7f4f0"
+          content="#f7fafe"
           media="(prefers-color-scheme: light)"
           data-theme-color="light">
 
     <meta name="theme-color"
-          content="#161514"
+          content="#0b182a"
           media="(prefers-color-scheme: dark)"
           data-theme-color="dark">
 
@@ -54,10 +65,10 @@
             : pageTitle + " - " + site.SiteTitle)
     </title>
 
-    <link rel="icon" href="/favicon.ico">
+    <link rel="icon" href="/spa/coast/icon.svg">
 
     <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="apple-touch-icon" href="/assets/icons/icon-180.png">
+    <link rel="apple-touch-icon" href="/assets/icons/icon-180.png?v=2">
 
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="@site.SiteTitle">
@@ -100,44 +111,75 @@
 <body>
 @Sprite()
 <a class="skip-link" href="#main">跳到主要内容</a>
-<header class="site-nav" id="site-nav">
-    <div class="nav-inner">
-        <a class="logo" href="/" aria-label="回到首页"><span>@logoMark</span>@logoText</a>
-        <nav aria-label="站内导航">
-            <a href="/"@(activeNav == "home" ? Html.Raw(" class=\"active\" aria-current=\"page\"") : null)>@Icon("house")<span>首页</span></a>
-            <a href="/moments"@(activeNav == "moments" ? Html.Raw(" class=\"active\" aria-current=\"page\"") : null)>@Icon("camera")<span>点点滴滴</span></a>
-            <a href="/affinity"@(activeNav == "affinity" ? Html.Raw(" class=\"active\" aria-current=\"page\"") : null)>@Icon("sparkles")<span>心有灵犀</span></a>
-            <a href="/anniversaries"@(activeNav == "anniversaries" ? Html.Raw(" class=\"active\" aria-current=\"page\"") : null)>@Icon("calendar-heart")<span>纪念日</span></a>
-            <a href="/cycles"@(activeNav == "cycles" ? Html.Raw(" class=\"active\" aria-current=\"page\"") : null)>@Icon("calendar-days")<span>花信如期</span></a>
-            <a href="/shop"@(activeNav == "shop" ? Html.Raw(" class=\"active\" aria-current=\"page\"") : null)>@Icon("store")<span>心意商城</span></a>
+<header class="site-header">
+    <div class="site-header__inner">
+        <a class="shore-brand" href="/" aria-label="@site.SiteTitle 首页"><span>@site.SiteTitle</span></a>
+        <nav class="site-nav" aria-label="站内导航">
+            @foreach (var item in primary)
+            {
+                <a href="@item.Href">@item.Label</a>
+            }
         </nav>
-        <div class="nav-actions">
-            <button class="theme-toggle" type="button" aria-label="配色：跟随系统" title="配色：跟随系统">@Icon("sun-moon", "icon-auto")@Icon("sun", "icon-sun")@Icon("moon-star", "icon-moon")</button>
-            <a class="admin-link" href="/admin" aria-label="进入后台" title="进入后台">@Icon("layout-dashboard")<span>管理</span></a>
+        <div class="site-header__actions">
+            <button class="chrome-btn theme-button" type="button" aria-label="切换深浅色" title="切换深浅色">
+                @Icon("moon-star", "theme-moon")@Icon("sun", "theme-sun")
+            </button>
+            <a class="account-link" href="@(isOwner ? "/admin" : "/login")">
+                @Icon("user-round")@(isOwner ? "管理" : "登录")
+            </a>
+            <button class="chrome-btn menu-toggle" type="button" aria-expanded="false"
+                    aria-label="更多功能" aria-controls="site-menu">
+                <svg class="icon menu-lines" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+                @Icon("x", "menu-close")
+            </button>
         </div>
+        <nav class="site-menu" aria-label="更多功能" id="site-menu" hidden>
+            <div class="site-menu__primary">
+                @foreach (var item in primary)
+                {
+                    <a href="@item.Href">@Icon(item.IconName)@item.Label</a>
+                }
+            </div>
+            @foreach (var item in extras)
+            {
+                <a href="/@item.Name" aria-current="@(activeNav == item.Name ? "page" : null)">@Icon(item.IconName)@item.Label</a>
+            }
+            <div class="site-menu__theme">
+                <label for="theme-mode">外观</label>
+                <select id="theme-mode">
+                    <option value="auto">跟随系统</option>
+                    <option value="light">浅色</option>
+                    <option value="dark">深色</option>
+                </select>
+                @Icon("chevron-down")
+            </div>
+        </nav>
     </div>
 </header>
 
 @RenderBody()
 
 <footer class="site-footer">
-    <a class="logo" href="/"><span>@logoMark</span>@logoText</a>
-    <p>Made with @Icon("heart", "footer-heart", "爱") for the two of us.</p>
-    <span>© @DateTime.Now.Year @site.SiteDescription</span>
+    <div class="shell">
+        <a class="shore-brand" href="/"><span>@site.SiteTitle</span></a>
+        <span>© @DateTime.Now.Year @site.BoyName &amp; @site.GirlName</span>
+        <nav aria-label="更多页面">
+            @foreach (var item in extras)
+            {
+                <a href="/@item.Name">@item.Label</a>
+            }
+            <a href="/admin">管理后台</a>
+        </nav>
+        <button class="chrome-btn to-top" type="button" aria-label="回到顶部">@Icon("arrow-up")</button>
+    </div>
 </footer>
 
-<button class="to-top" type="button" aria-label="回到顶部" title="回到顶部" hidden>@Icon("arrow-up")</button>
-
-<div class="feature-modal" id="feature-modal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <button class="modal-close" type="button" aria-label="关闭">@Icon("x")</button>
-        <span class="modal-heart"><svg class="icon" id="modal-icon" aria-hidden="true"><use href="#i-heart"></use></svg></span>
-        <p id="modal-eyebrow">UI PREVIEW</p>
-        <h2 id="modal-title">功能预览</h2>
-        <span id="modal-message">此入口将在后续版本中逐步开放</span>
-        <button class="modal-okay" type="button">知道了</button>
-    </div>
-</div>
+<nav class="mobile-nav" aria-label="底部导航">
+    @foreach (var item in primary)
+    {
+        <a href="@item.Href">@Icon(item.IconName)@item.Label</a>
+    }
+</nav>
 
 <script src="@Assets.Url("assets/pwa.js")" defer></script>
 <script src="@Assets.Url("assets/datefield.js")" defer></script>

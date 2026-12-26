@@ -114,7 +114,7 @@ internal class ShopService(
         var site = await settings.GetAsync(cancellationToken);
         var title = (model.Title ?? string.Empty).Trim();
         if (title.Length == 0) {
-            return ShopActionResult.Fail("心愿得有个名字。");
+            return ShopActionResult.Fail("请填写心愿名称。");
         }
 
         if (model.Price < site.ShopPriceMin || model.Price > site.ShopPriceMax) {
@@ -157,7 +157,7 @@ internal class ShopService(
             $"{await NameOfAsync(sellerId, cancellationToken)}上架了新的心愿",
             $"「{item.Title}」{item.Price} 心意，{listingDays} 天内有效");
 
-        return ShopActionResult.Ok($"「{item.Title}」已经上架，{listingDays} 天内等对方来兑换。");
+        return ShopActionResult.Ok($"「{item.Title}」已上架，可在 {listingDays} 天内兑换。");
     }
 
     public async Task<ShopActionResult> PurchaseAsync(int itemId, int buyerId, CancellationToken cancellationToken = default) {
@@ -166,7 +166,7 @@ internal class ShopService(
 
         var item = await db.ShopItems.FirstOrDefaultAsync(value => value.Id == itemId, cancellationToken);
         if (item is null) {
-            return ShopActionResult.Fail("这件心愿不在了");
+            return ShopActionResult.Fail("找不到这条心愿。");
         }
 
         if (item.SellerId == buyerId) {
@@ -174,7 +174,7 @@ internal class ShopService(
         }
 
         if (item.Status != ShopItemStatus.Listed) {
-            return ShopActionResult.Fail("这件心愿已经不在货架上了");
+            return ShopActionResult.Fail("这条心愿已下架。");
         }
 
         var now = SiteClock.UtcNow;
@@ -183,12 +183,12 @@ internal class ShopService(
             item.UpdatedAt = now;
             _ = await db.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
-            return ShopActionResult.Fail("这件心愿的上架时间已经过了，让对方重新发一次吧");
+            return ShopActionResult.Fail("兑换已截止，可请对方重新发布。");
         }
 
         var balance = await heartPoints.GetBalanceAsync(buyerId, cancellationToken);
         if (balance < item.Price) {
-            return ShopActionResult.Fail($"心意还差一点，这件需要 {item.Price}，你现在有 {balance}。");
+            return ShopActionResult.Fail($"需要 {item.Price} 心意，当前有 {balance}。");
         }
 
         item.Status = ShopItemStatus.Redeemed;
@@ -214,7 +214,7 @@ internal class ShopService(
             buyerId,
             item,
             $"{await NameOfAsync(buyerId, cancellationToken)}兑换了你的心愿",
-            $"「{item.Title}」花掉 {item.Price} 心意，记得履约哦");
+            $"「{item.Title}」已兑换，共 {item.Price} 心意。");
 
         return ShopActionResult.Ok($"「{item.Title}」已放入心愿仓库，可在 {item.ValidDays} 天内使用");
     }
@@ -264,7 +264,7 @@ internal class ShopService(
             $"{name}想使用一件心愿",
             $"「{item.Title}」等你确认完成");
 
-        return ShopActionResult.Ok($"「{item.Title}」已发起使用，待对方确认后完成核销");
+        return ShopActionResult.Ok($"「{item.Title}」已申请使用，等待对方确认。");
     }
 
     public async Task<ShopActionResult> ConfirmRedeemAsync(int itemId, int userId, CancellationToken cancellationToken = default) {
@@ -278,7 +278,7 @@ internal class ShopService(
         }
 
         if (item.Status != ShopItemStatus.PendingConfirm) {
-            return ShopActionResult.Fail("当前没有待确认的核销记录");
+            return ShopActionResult.Fail("当前没有待确认的使用申请。");
         }
 
         var now = SiteClock.UtcNow;
@@ -291,7 +291,7 @@ internal class ShopService(
             userId,
             item,
             $"{await NameOfAsync(userId, cancellationToken)}已确认",
-            $"「{item.Title}」已经核销，这件事算是做到了");
+            $"「{item.Title}」已确认完成。");
 
         return ShopActionResult.Ok($"「{item.Title}」已确认完成");
     }
@@ -301,7 +301,7 @@ internal class ShopService(
             .FirstOrDefaultAsync(value => value.Id == itemId && (value.SellerId == userId || value.BuyerId == userId), cancellationToken);
 
         if (item is null) {
-            return ShopActionResult.Fail("这件心愿和你没有关系");
+            return ShopActionResult.Fail("只有发布者或兑换者能处理这条心愿。");
         }
 
         if (await ExpireIfDueAsync(item, cancellationToken)) {
@@ -309,7 +309,7 @@ internal class ShopService(
         }
 
         if (item.Status != ShopItemStatus.PendingConfirm) {
-            return ShopActionResult.Fail("当前没有待确认的核销记录");
+            return ShopActionResult.Fail("当前没有待确认的使用申请。");
         }
 
         var now = SiteClock.UtcNow;

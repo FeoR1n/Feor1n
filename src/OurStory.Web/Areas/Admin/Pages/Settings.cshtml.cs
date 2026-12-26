@@ -190,7 +190,7 @@ public class SettingsModel(
         }
 
         if (!InRange(Input.RewardAffinity, HeartPointRules.MinAffinityReward, HeartPointRules.MaxReward)) {
-            return $"心有灵犀答题奖励要在 {HeartPointRules.MinAffinityReward} 到 {HeartPointRules.MaxReward} 之间。";
+            return $"每日一问的答题奖励要在 {HeartPointRules.MinAffinityReward} 到 {HeartPointRules.MaxReward} 之间。";
         }
 
         if (!InRange(Input.ShopPriceMin, 1, 99999) || !InRange(Input.ShopPriceMax, 1, 99999)) {

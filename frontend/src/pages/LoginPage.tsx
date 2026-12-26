@@ -1,83 +1,61 @@
-// 登录：与全站视觉统一的深色入口面板。认证逻辑与 ReturnUrl 安全校验保持不变。
-
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import { ArrowRight, Eye, EyeOff, Lock, UserRound } from 'lucide-react';
 import { api } from '../lib/api';
-import { useBootstrap } from '../context/BootstrapContext';
 
 export default function LoginPage() {
-  const { data, refresh } = useBootstrap();
-  const [searchParams] = useSearchParams();
-  const [password, setPassword] = useState('');
+  const [params] = useSearchParams();
+  const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const returnUrl = searchParams.get('ReturnUrl') ?? '/admin';
-
-  const submit = async (event: React.FormEvent) => {
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!password) return;
+    const form = new FormData(event.currentTarget);
     setBusy(true);
     setError('');
     try {
-      const result = await api.login('boy', password, true);
+      const result = await api.login(String(form.get('username')).trim(), String(form.get('password')), true);
       if (result.ok) {
-        await refresh();
-        // 目标是站内地址才跳转，挡掉开放重定向
-        const target = returnUrl.startsWith('/') && !returnUrl.startsWith('//') ? returnUrl : '/admin';
-        window.location.href = target;
+        const path = params.get('ReturnUrl') ?? params.get('returnUrl') ?? '/admin';
+        const url = new URL(path, location.origin);
+        location.assign(path.startsWith('/') && url.origin === location.origin ? url.href : '/admin');
       } else {
-        setError(result.error ?? '推门失败，再试一次。');
+        setError(result.error ?? '登录失败，请重试。');
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : '此刻风有些大，稍后再试。');
+      setError(err instanceof Error ? err.message : '登录失败，请稍后重试。');
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-panel">
-        <div className="auth-panel__head">
-          <span className="brand">
-            <span>{data?.site.title ?? 'Feor1n'}</span>
-            <span className="brand__index" aria-hidden="true">
-              ↗
-            </span>
-          </span>
-          <p className="eyebrow">PRIVATE ACCESS</p>
-        </div>
-
-        <h1 className="display-lg">管理入口</h1>
-        <p className="auth-panel__hint">输入口令后进入。访客无需登录，直接浏览站内内容。</p>
-
-        {error ? (
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-        ) : null}
-
-        <form className="auth-form" onSubmit={submit}>
-          <label className="field">
-            <span>口令</span>
-            <input
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete="current-password"
-              autoFocus
-              required
-            />
-          </label>
-          <button type="submit" className="btn btn--accent" disabled={busy}>
-            {busy ? '正在验证' : '进入管理页'}
-          </button>
+    <div className="auth-page shore-scene">
+      <div className="shore-pane">
+        <p className="shore-label">ACCOUNT</p>
+        <h1>管理登录</h1>
+        <form onSubmit={submit}>
+          <div>
+            <label htmlFor="account-name">账号</label>
+            <div className="shore-field">
+              <UserRound />
+              <input id="account-name" name="username" placeholder="输入登录名" autoComplete="username" required />
+            </div>
+          </div>
+          <div>
+            <label htmlFor="account-pass">密码</label>
+            <div className="shore-field">
+              <Lock />
+              <input id="account-pass" type={visible ? 'text' : 'password'} name="password" placeholder="输入密码" autoComplete="current-password" required />
+              <button type="button" className="shore-eye" aria-label={visible ? '隐藏密码' : '显示密码'} onClick={() => setVisible(!visible)}>
+                {visible ? <EyeOff /> : <Eye />}
+              </button>
+            </div>
+          </div>
+          {error && <p className="shore-error" role="alert">{error}</p>}
+          <button type="submit" className="shore-submit" disabled={busy}>{busy ? '正在登录…' : '登录'} <ArrowRight /></button>
         </form>
-
-        <Link to="/" className="text-link auth-panel__back">
-          ← 回到首页
-        </Link>
       </div>
     </div>
   );

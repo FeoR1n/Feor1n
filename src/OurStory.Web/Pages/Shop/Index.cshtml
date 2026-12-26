@@ -2,7 +2,7 @@
 @model OurStory.Web.Pages.Shop.IndexModel
 @inject MediaUrls Media
 @{
-    ViewData["Title"] = "心意商城";
+    ViewData["Title"] = "心愿清单";
     ViewData["ActiveNav"] = "shop";
     ViewData["Bundle"] = "shop";
 
@@ -17,88 +17,68 @@
 
 <main class="content-page shop-page" id="main"@(Model.Focus is { } focus ? Html.Raw($" data-shop-focus=\"{focus}\"") : null)>
     <header class="page-heading shop-heading">
-        <p>HEART SHOP</p>
-        <h1>心意商城</h1>
-        <span>把想为彼此做的事，变成可以兑换的小心愿。</span>
-
-        <div class="shop-stats">
-            <span>
-                @Icon("store")@Model.OnSaleCount 件心愿上架中
-            </span>
-
-            @if (User.IsOwner())
-            {
-                <span class="shop-balance">
-                    @Icon("coins")我的心意 <strong>@Model.Balance</strong>
-                </span>
-            }
+        <div>
+            <p class="eyebrow">Wish list</p>
+            <h1>心愿清单</h1>
+            <div class="shop-stats">
+                <span>@Model.OnSaleCount 件上架中</span>
+                @if (User.IsOwner())
+                {
+                    <span class="shop-balance">@Icon("coins")我的心意 <strong>@Model.Balance</strong></span>
+                }
+                <button class="shop-help-link" type="button" data-help-open aria-haspopup="dialog" aria-controls="shop-help">
+                    怎么兑换？
+                </button>
+            </div>
         </div>
-
-        <div class="shop-links">
-            @if (User.IsOwner())
-            {
-                <a class="shop-link" href="/shop/warehouse">
-                    @Icon("package")心愿仓库
-                </a>
-                <a class="shop-link" href="/admin/shop/publish">
-                    @Icon("plus")发布心愿
-                </a>
-            }
-
-            <button class="shop-link is-help" type="button" data-help-open>
-                @Icon("circle-alert")使用帮助
-            </button>
-        </div>
+        @if (User.IsOwner())
+        {
+            <div class="shop-links">
+                <a class="shop-link" href="/shop/warehouse">@Icon("package")心愿仓库</a>
+                <a class="shop-link is-primary" href="/admin/shop/publish">@Icon("plus")发布心愿</a>
+            </div>
+        }
     </header>
 
-    <section class="shop-help" id="shop-help" aria-labelledby="shop-help-title">
-        <h2 id="shop-help-title">@Icon("store")心意商城 · 使用说明</h2>
-
-        <ol>
-            <li>
-                <b>Step 1</b>
-                <span>攒心意 —— 每天来看看、想你、分享点滴、记录纪念日都能获得心意</span>
-            </li>
-            <li>
-                <b>Step 2</b>
-                <span>挂心愿 —— 在后台「发布心愿」，写下你愿意为对方做的事</span>
-            </li>
-            <li>
-                <b>Step 3</b>
-                <span>换心愿 —— 在这里兑换对方发布的心愿（不能兑换自己发布的）</span>
-            </li>
-            <li>
-                <b>Step 4</b>
-                <span>用心愿 —— 到「心愿仓库」发起使用，对方完成并确认后，这份心愿才算完成</span>
-            </li>
-        </ol>
-
-        <p>温馨提示：心愿发布后不能修改或删除；已使用、已过期的心愿也无法恢复</p>
-    </section>
+    <dialog class="shop-dialog" id="shop-help" aria-labelledby="shop-help-title">
+        <div>
+            <button class="shop-close" type="button" aria-label="关闭" data-dialog-close>@Icon("x")</button>
+            <h2 id="shop-help-title">怎么兑换心愿？</h2>
+            <ol>
+                <li>每天来看看、发出想念、写点滴或记下纪念日，都能攒下心意。</li>
+                <li>在「发布心愿」里写下愿意为对方做的事。比如，周末早起做一顿早餐。</li>
+                <li>用心意兑换对方发布的心愿。自己发布的心愿只能由对方兑换。</li>
+                <li>在「心愿仓库」里使用。标有「双方确认」的心愿，需要对方完成后再确认。</li>
+            </ol>
+            <p>心愿发布后不能修改或删除。已使用或过期的心愿无法恢复。</p>
+            <button type="button" class="shop-buy" data-dialog-close>知道了</button>
+        </div>
+    </dialog>
 
     @if (!string.IsNullOrEmpty(Model.Flash))
     {
-        <p class="shop-flash">
+        <p class="shop-flash" role="status">
             @Icon("circle-check")@Model.Flash
         </p>
     }
 
     @if (!string.IsNullOrEmpty(Model.Error))
     {
-        <p class="shop-flash is-bad">
+        <p class="shop-flash is-bad" role="alert">
             @Icon("circle-alert")@Model.Error
         </p>
     }
 
-    <div class="shop-filter" aria-label="按发布者筛选">
+    <nav class="shop-filter" aria-label="按发布者筛选">
         @foreach (var (value, label) in sellers)
         {
             <a class="@(Model.Seller == value ? "is-active" : null)"
-               href="@Model.FilterUrl(value)">
+               aria-current="@(Model.Seller == value ? "true" : null)"
+               href="@Model.FilterUrl(value)" title="@label">
                 @label
             </a>
         }
-    </div>
+    </nav>
 
     @if (Model.Items.Items.Count > 0)
     {
@@ -106,7 +86,6 @@
             @foreach (var item in Model.Items.Items)
             {
                 var buyable = Model.CanBuy(item);
-                var description = item.Description.Length > 0 ? item.Description : "这份心愿没有附加说明。";
 
                 <article class="shop-card@(item.IsFinal ? " is-done" : "")" id="wish-@item.Id">
                     @* 未设置封面时，根据心愿 ID 使用固定的默认样式。 *@
@@ -130,7 +109,7 @@
                         @if (item.IsPrivate)
                         {
                             <span class="shop-private">
-                                @Icon("lock")仅双方可见
+                                @Icon("lock")仅彼此可见
                             </span>
                         }
                     </div>
@@ -142,13 +121,13 @@
                             @if (item.DaysLeft is { } left && item.IsOnSale)
                             {
                                 <span class="shop-days-left@(item.IsExpiringSoon ? " is-urgent" : null)">
-                                    @Icon("clock")还剩 @left 天
+                                    @Icon("clock")还可兑换 @left 天
                                 </span>
                             }
                         </div>
 
                         <div class="shop-desc-box">
-                            <p class="shop-desc" id="wish-desc-@item.Id">@description</p>
+                            <p class="shop-desc" id="wish-desc-@item.Id">@item.Description</p>
 
                             <button class="shop-desc-toggle"
                                     type="button"
@@ -172,7 +151,7 @@
                             <span>
                                 @Icon("calendar-days")<time datetime="@item.ListedAt.ToString("yyyy-MM-ddTHH:mm:ss")"
                                                               title="@item.ListedAt.ToString("yyyy-MM-dd HH:mm")">
-                                    @item.ListedAt.ToString("yyyy-MM-dd") 发布
+                                    @item.ListedAt.ToString("yyyy.MM.dd")
                                 </time>
                             </span>
 
@@ -195,7 +174,7 @@
                             <form method="post"
                                   asp-page-handler="Buy"
                                   data-confirm-title="确认兑换"
-                                  data-confirm="确认用 @item.Price 心意兑换「@item.Title」？兑换后请在 @(item.DaysLeft ?? 0) 天内使用，已使用的心意不会返还。"
+                                  data-confirm="确认用 @item.Price 心意兑换「@item.Title」？兑换后可在心愿仓库查看使用期限。过期后无法使用，心意不退还。"
                                   data-confirm-ok="确认兑换">
                                 <input type="hidden" name="id" value="@item.Id">
                                 <input type="hidden"
@@ -206,6 +185,10 @@
                                     @Icon("hand-heart")兑换
                                 </button>
                             </form>
+                        }
+                        else if (!User.IsOwner() && item.IsOnSale)
+                        {
+                            <a class="shop-buy" href="/login?returnUrl=%2Fshop%3Ffocus%3D@item.Id">登录后兑换</a>
                         }
                         else
                         {
@@ -223,15 +206,20 @@
     else
     {
         <section class="shop-empty">
-            @Icon("store")
-            <h2>这里还没有心愿</h2>
-            <p>把想为对方做的事写成心愿，发布后就可以用心意兑换。</p>
-
-            @if (User.IsOwner())
+            @Icon("gift")
+            @if (Model.Seller is not null)
             {
-                <a class="shop-link" href="/admin/shop/publish">
-                    @Icon("plus")发布第一个心愿
-                </a>
+                <h2>还没有发布过心愿</h2>
+                <a class="shop-link" href="/shop">查看全部心愿</a>
+            }
+            else
+            {
+                <h2>清单还是空的</h2>
+                <p>可以从一顿周末早餐、一场电影开始。</p>
+                @if (User.IsOwner())
+                {
+                    <a class="shop-link" href="/admin/shop/publish">@Icon("plus")写下第一个心愿</a>
+                }
             }
         </section>
     }

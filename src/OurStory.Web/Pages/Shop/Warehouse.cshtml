@@ -12,57 +12,44 @@
 
 <main class="content-page shop-page" id="main"@(Model.Focus is { } focus ? Html.Raw($" data-shop-focus=\"{focus}\"") : null)>
     <header class="page-heading shop-heading">
-        <p>MY WAREHOUSE</p>
-        <h1>心愿仓库</h1>
-        <span>收藏已经兑换的心愿，也别错过它们的有效期。</span>
-
-        <div class="shop-stats">
-            <span class="shop-balance">
-                @Icon("coins")我的心意 <strong>@Model.Balance</strong>
-            </span>
-            <span>
-                @Icon("ticket")@usable 件待使用
-            </span>
-
-            @if (waiting > 0)
-            {
-                <span class="is-urgent">
-                    @Icon("hourglass")@waiting 件待你确认
-                </span>
-            }
+        <div>
+            <p class="eyebrow">My wishes</p>
+            <h1>心愿仓库</h1>
+            <div class="shop-stats">
+                <span class="shop-balance">@Icon("coins")我的心意 <strong>@Model.Balance</strong></span>
+                <span>@usable 件待使用</span>
+                @if (waiting > 0)
+                {
+                    <span class="is-urgent">@waiting 件待确认</span>
+                }
+            </div>
         </div>
-
-        <div class="shop-links">
-            <a class="shop-link" href="/shop">
-                @Icon("store")去商城看看
-            </a>
-        </div>
+        <a class="shop-link" href="/shop">@Icon("arrow-left")心愿清单</a>
     </header>
 
     @if (!string.IsNullOrEmpty(Model.Flash))
     {
-        <p class="shop-flash">
+        <p class="shop-flash" role="status">
             @Icon("circle-check")@Model.Flash
         </p>
     }
 
     @if (!string.IsNullOrEmpty(Model.Error))
     {
-        <p class="shop-flash is-bad">
+        <p class="shop-flash is-bad" role="alert">
             @Icon("circle-alert")@Model.Error
         </p>
     }
 
-    @* 对方已发起使用的心愿优先展示，方便及时确认。 *@
+    @* 对方申请使用的心愿优先展示，方便及时确认。 *@
     @if (waiting > 0)
     {
         <section class="shop-section" aria-labelledby="promise-title">
             <header class="shop-section-head">
                 <div>
-                    <p>TO DELIVER</p>
-                    <h2 id="promise-title">待你完成</h2>
+                    <h2 id="promise-title">等你确认</h2>
                 </div>
-                <span>完成后记得回来确认</span>
+                <span>完成后请确认</span>
             </header>
 
             <div class="shop-list">
@@ -85,7 +72,7 @@
 
                             <div class="shop-meta">
                                 <span>
-                                    @Icon("user-round")@item.BuyerName 已发起使用
+                                    @Icon("user-round")@item.BuyerName 申请使用
                                 </span>
 
                                 @if (item.DaysLeft is { } left)
@@ -127,7 +114,6 @@
     <section class="shop-section" aria-labelledby="holding-title">
         <header class="shop-section-head">
             <div>
-                <p>MY WISHES</p>
                 <h2 id="holding-title">我的心愿</h2>
             </div>
             <span>共 @Model.Holdings.Count 件</span>
@@ -182,15 +168,15 @@
                             {
                                 <form method="post"
                                       asp-page-handler="Use"
-                                      data-confirm-title="@(item.RedeemMode == ShopRedeemMode.Instant ? "确认使用" : "发起使用")"
+                                      data-confirm-title="@(item.RedeemMode == ShopRedeemMode.Instant ? "确认使用" : "申请使用")"
                                       data-confirm="@(item.RedeemMode == ShopRedeemMode.Instant
-                                                                              ? $"确认使用「{item.Title}」？确认后即视为已使用。"
-                                                                              : $"确认使用「{item.Title}」？发起后需等待对方确认完成。")"
-                                      data-confirm-ok="@(item.RedeemMode == ShopRedeemMode.Instant ? "确认使用" : "发起使用")">
+                                                                              ? $"现在使用「{item.Title}」？用过的心愿无法恢复。"
+                                                                              : $"要使用「{item.Title}」吗？提交后需等对方确认完成。")"
+                                      data-confirm-ok="@(item.RedeemMode == ShopRedeemMode.Instant ? "确认使用" : "申请使用")">
                                     <input type="hidden" name="id" value="@item.Id">
 
                                     <button class="shop-buy" type="submit">
-                                        @Icon("hand-heart")@(item.RedeemMode == ShopRedeemMode.Instant ? "使用" : "发起使用")
+                                        @Icon("hand-heart")@(item.RedeemMode == ShopRedeemMode.Instant ? "使用" : "申请使用")
                                     </button>
                                 </form>
                             }
@@ -223,8 +209,8 @@
         {
             <div class="shop-empty is-inline">
                 @Icon("package")
-                <h2>心愿仓库还是空的</h2>
-                <p>去看看对方准备了什么心愿，也许正好有你喜欢的。</p>
+                <h2>还没有兑换心愿</h2>
+                <a class="shop-link" href="/shop">去心愿清单看看 @Icon("arrow-right")</a>
             </div>
         }
     </section>
@@ -233,7 +219,6 @@
     <section class="shop-section" aria-labelledby="ledger-title">
         <header class="shop-section-head">
             <div>
-                <p>HEART LEDGER</p>
                 <h2 id="ledger-title">心意记录</h2>
             </div>
             <span>共 @Model.Ledger.TotalCount 条</span>
@@ -250,10 +235,13 @@
                         </span>
 
                         <span class="ledger-body">
-                            <strong>@record.Note</strong>
+                            <strong>@ShopDisplay.ReasonName(record.Reason)</strong>
 
                             <span class="ledger-meta">
-                                <em>@ShopDisplay.ReasonName(record.Reason)</em>
+                                @if (record.Reason is HeartPointReason.Purchase or HeartPointReason.AnniversaryDay)
+                                {
+                                    <em>@record.Note</em>
+                                }
 
                                 <time datetime="@record.CreatedAt.ToString("yyyy-MM-dd")">
                                     @record.CreatedAt.ToString("yyyy-MM-dd HH:mm")
@@ -279,8 +267,8 @@
         {
             <div class="shop-empty is-inline">
                 @Icon("receipt")
-                <h2>心意还在慢慢积攒</h2>
-                <p>记录想念、写下点滴、记住纪念日，都会为你们攒下一点心意。</p>
+                <h2>还没有收支记录</h2>
+                <p>写下点滴或记录纪念日，就能攒下心意。</p>
             </div>
         }
     </section>

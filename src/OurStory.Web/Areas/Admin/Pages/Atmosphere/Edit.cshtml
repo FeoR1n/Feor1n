@@ -16,26 +16,26 @@
     }
 
     <div class="admin-panel">
-        <h2>@Icon("user-round")这位朋友是谁</h2>
+        <h2>@Icon("user-round")角色资料</h2>
 
         <div class="field-grid">
             <label class="field">
                 <span>名字</span>
                 <input asp-for="Input.Name" type="text" maxlength="32" required placeholder="例如：阿柔">
-                <small>评论区会用这个名字称呼它。以后修改名字，历史留言也会同步更新。</small>
+                <small>改名后，历史留言也会显示新名字。</small>
             </label>
 
             <label class="field">
                 <span>头像地址</span>
-                <input asp-for="Input.AvatarUrl" type="text" maxlength="500" placeholder="留空就用文字头像">
-                <small>留空时会根据名字自动生成文字头像，并为每位朋友分配不同的配色。</small>
+                <input asp-for="Input.AvatarUrl" type="text" maxlength="500" placeholder="可选">
+                <small>留空时用名字生成文字头像。</small>
             </label>
         </div>
 
         <label class="field">
-            <span>人设</span>
-            <textarea asp-for="Input.Prompt" rows="6" maxlength="2000" placeholder="例如：说话温柔，喜欢关心生活里的小细节；看到他们出去玩会替他们开心，偶尔提醒天气变化。"></textarea>
-            <small>写下它的性格、语气和相处方式即可，评论长度和表达风格会由站点统一约束。</small>
+            <span>角色描述</span>
+            <textarea asp-for="Input.Prompt" rows="6" maxlength="2000" placeholder="例如，喜欢聊摄影，会留意照片里的光线和天气。"></textarea>
+            <small>描述角色的性格、语气和回复习惯。</small>
         </label>
 
         <label class="field-check">
@@ -70,14 +70,14 @@
             </label>
 
             <label class="field">
-                <span>单条最多写多少 token</span>
+                <span>单条回复上限（Token）</span>
                 <input asp-for="Input.MaxOutputTokens" type="number" min="32" max="4096">
             </label>
         </div>
 
         <label class="field-check">
             <input asp-for="Input.AllowImages" type="checkbox">
-            <span>让它看正文里的图</span>
+            <span>启用图片识别</span>
         </label>
 
         <p class="admin-panel-hint">
@@ -86,28 +86,28 @@
     </div>
 
     <div class="admin-panel">
-        <h2>@Icon("clock")什么时候参与留言</h2>
+        <h2>@Icon("clock")自动留言</h2>
 
         <div class="field-grid">
             <label class="field">
-                <span>发布后来留言的概率（%）</span>
+                <span>发布后留言的概率（%）</span>
                 <input asp-for="Input.CommentChance" type="number" min="0" max="100">
-                <small>设为 0 时，这位朋友不会主动留下新留言。</small>
+                <small>设为 0 时，角色不会主动留言。</small>
             </label>
 
             <label class="field">
-                <span>被回复后接话的概率（%）</span>
+                <span>收到回复后继续留言的概率（%）</span>
                 <input asp-for="Input.ReplyChance" type="number" min="0" max="100">
                 <small>只有回复到它的留言时，才会触发后续互动</small>
             </label>
 
             <label class="field">
-                <span>最短等（分钟）</span>
+                <span>最短等待时间（分钟）</span>
                 <input asp-for="Input.DelayMinMinutes" type="number" min="0" max="1440">
             </label>
 
             <label class="field">
-                <span>最长等（分钟）</span>
+                <span>最长等待时间（分钟）</span>
                 <input asp-for="Input.DelayMaxMinutes" type="number" min="0" max="1440">
                 <small>会在这个时间范围内随机等待</small>
             </label>

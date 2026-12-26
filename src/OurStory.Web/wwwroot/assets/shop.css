@@ -1,495 +1,185 @@
-/* 心意商城与心愿仓库：货架、仓库列表、心意账单 */
-/* 1. 页面骨架 ------------------------------------------------------------ */
-.content-page { min-height: 75vh; padding: 150px max(24px, calc((100vw - 1120px)/2)) 100px }
-.page-heading { margin-bottom: 38px; text-align: center }
-.page-heading > p { margin: 0 0 8px; color: var(--accent-deep); font: 700 10px Arial, sans-serif; letter-spacing: .2em }
-.page-heading h1 { margin: 12px 0; font: 400 clamp(38px, 6vw, 62px)/1.1 var(--serif); letter-spacing: -.04em }
-.page-heading > span { display: block; color: var(--muted); font-size: 13px }
-
-.shop-stats {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 20px;
-}
-
-.shop-stats span {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 14px;
-    border-radius: 99px;
-    background: var(--accent-softer);
-    color: var(--accent-deep);
-    font-size: 11px;
-}
-
-.shop-stats .shop-balance strong { font: 400 15px var(--serif) }
-.shop-stats .is-urgent { background: var(--danger-soft); color: var(--danger) }
-
-.shop-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 22px }
-
-.shop-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 11px 18px;
-    border-radius: 99px;
-    background: var(--ink);
-    color: var(--paper);
-    font-size: 11px;
-    box-shadow: var(--shadow-sm);
-    transition: transform .2s;
-}
-
-.shop-link:hover { transform: translateY(-2px) }
-.shop-links .shop-link + .shop-link { background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink) }
-
-.shop-flash {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    max-width: 760px;
-    margin: 0 auto 26px;
-    padding: 13px 18px;
-    border-radius: 14px;
-    background: var(--card-mint);
-    color: var(--ink);
-    font-size: 12px;
-}
-
-.shop-flash.is-bad { background: var(--danger-soft); color: var(--danger-strong) }
-
-/* 1.1 使用说明 ------------------------------------------------------------ */
-.shop-link.is-help { background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink); cursor: pointer }
-.shop-link.is-help:hover { border-color: var(--accent); color: var(--accent-deep) }
-:root:not(.has-js) .shop-link.is-help { display: none }
-
-.shop-help {
-    max-width: 620px;
-    margin: 0 auto 40px;
-    padding: 26px 28px;
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    background: var(--surface);
-    text-align: left;
-}
-
-:root.has-js .shop-help { display: none }
-:root.has-js .shop-dialog .shop-help { display: block; margin: 0; padding: 0; border: 0; background: none; max-width: none }
-
-.shop-help h2 { display: flex; align-items: center; gap: 8px; font: 400 20px var(--serif); margin-bottom: 18px }
-.shop-help h2 .icon { color: var(--accent-deep) }
-.shop-help ol { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none }
-.shop-help li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 12px }
-
-.shop-help li > b {
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--accent-deep);
-    font: 700 10px Arial;
-    letter-spacing: .06em;
-    white-space: nowrap;
-}
-
-.shop-help li > span { color: var(--muted); font-size: 12px; line-height: 1.85 }
-.shop-help > p { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--faint); font-size: 11px; line-height: 1.8 }
-
-.shop-dialog-card.is-help { width: min(560px, 100%); text-align: left }
-.shop-dialog-card.is-help .shop-dialog-actions { margin-top: 22px }
-
-/* 2. 筛选 ---------------------------------------------------------------- */
+.shop-stats, .shop-links,
+.shop-stats span, .shop-meta, .shop-meta span,
+.shop-status, .shop-private, .shop-price, .shop-days-left,
+.shop-row-actions, .ledger-meta { display: flex; align-items: center; gap: 6px }
+.shop-stats, .shop-meta, .shop-row-actions, .ledger-meta { flex-wrap: wrap; gap: 6px 15px; color: var(--muted); font-size: 13px }
+.shop-stats { gap: 2px 19px; font-size: 14px }
+.shop-balance strong, .shop-balance .icon, .shop-help-link { color: var(--accent) }
+.shop-help-link { min-height: 44px; margin-block: -8px }
+.shop-links { gap: 10px }
 .shop-filter {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 30px;
-    padding: 5px;
-    border: 1px solid var(--line);
-    border-radius: 99px;
-    background: var(--surface);
-    width: fit-content;
-    margin-inline: auto;
-    box-shadow: var(--shadow-sm);
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  background: var(--surface-muted);
+  border-radius: 26px;
+  padding: 4px;
+  margin-bottom: 22px;
 }
-
 .shop-filter a {
-    padding: 8px 18px;
-    border-radius: 99px;
-    color: var(--muted);
-    font-size: 12px;
-    transition: background-color .2s, color .2s;
+  min-width: 0;
+  padding: 0 24px;
+  line-height: 44px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 24px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
-
-.shop-filter a:hover { color: var(--accent-deep) }
-.shop-filter a.is-active { background: var(--accent-soft); color: var(--accent-deep) }
-
-/* 3. 货架 ---------------------------------------------------------------- */
-.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(266px, 1fr)); gap: 20px }
-
-.shop-card {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: 22px;
-    background: var(--surface);
-    transition: transform .2s, box-shadow .2s, border-color .2s;
+.shop-filter a:first-child { flex: none }
+.shop-filter a:hover { color: var(--accent) }
+.shop-filter .is-active { color: var(--accent-deep); background: var(--surface); box-shadow: var(--shadow-sm) }
+.shop-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(16px,2vw,27px) }
+.shop-card, .shop-row, .ledger-list {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color .25s, box-shadow .25s;
 }
-
-.shop-card:hover { transform: translateY(-3px); border-color: var(--line-strong); box-shadow: var(--shadow-md) }
-.shop-card.is-done { opacity: .62 }
-.shop-card.is-done:hover { transform: none; box-shadow: none }
-
-.shop-cover {
-    position: relative;
-    display: grid;
-    place-items: center;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-}
-
-.shop-cover img {
-    position: absolute;
-    inset: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center center;
-}
-.shop-cover-icon { color: var(--accent-deep); font-size: 38px; opacity: .72 }
-
-.shop-cover.tone-peach { background: var(--card-peach) }
-.shop-cover.tone-mint { background: var(--card-mint) }
-.shop-cover.tone-blue { background: var(--card-blue) }
-.shop-cover.tone-rose { background: var(--card-rose) }
-.shop-cover.tone-lilac { background: var(--card-lilac) }
-.shop-cover.tone-gold { background: var(--card-gold) }
-
+.shop-card { display: flex; flex-direction: column; overflow: hidden }
+.shop-cover { position: relative; display: grid; place-items: center; aspect-ratio: 2.15; overflow: hidden; background: var(--card-blue) }
+.shop-cover img { position: absolute; width: 100%; height: 100%; object-fit: cover }
+.shop-cover.is-failed img { display: none }
+.shop-cover.is-failed { background: var(--shore-art) 65% 62% / cover }
+.shop-cover-icon { color: var(--accent-deep); font-size: 38px; opacity: .72; stroke-width: 1.3 }
+.shop-cover.tone-peach:not([data-cover]) { background: var(--card-peach) }
+.shop-cover.tone-mint:not([data-cover]) { background: var(--card-mint) }
+.shop-cover.tone-rose:not([data-cover]) { background: var(--card-rose) }
+.shop-cover.tone-lilac:not([data-cover]) { background: var(--card-lilac) }
+.shop-cover.tone-gold:not([data-cover]) { background: var(--card-gold) }
 .shop-status, .shop-private {
-    position: absolute;
-    top: 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 5px 11px;
-    border-radius: 99px;
-    background: var(--card-chip);
-    color: var(--ink);
-    font-size: 10px;
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+  background: var(--surface);
+  color: var(--accent-deep);
+  border-radius: 18px;
+  font-size: 12px;
+  padding: 4px 11px;
 }
-
-.shop-status { left: 12px }
-.shop-private { right: 12px }
-
-.shop-status.is-listed { background: var(--accent-soft); color: var(--accent-deep) }
-.shop-status.is-redeemed { background: var(--card-mint); color: var(--ink) }
-.shop-status.is-pending { background: var(--card-gold); color: var(--ink) }
-.shop-status.is-used { background: var(--ink); color: var(--paper) }
-.shop-status.is-dead { background: var(--surface-muted); color: var(--faint) }
-
-.shop-body { flex: 1; padding: 10px 10px 10px }
-
-.shop-title-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 8px;
+.shop-cover .shop-status { position: absolute; top: 13px; left: 13px }
+.shop-private { position: absolute; top: 13px; right: 13px; color: var(--muted) }
+.shop-status.is-dead, .shop-status.is-used { color: var(--muted) }
+.shop-body { padding: 21px 20px 16px; flex: 1 }
+.shop-title-row, .shop-foot, .shop-section-head, .shop-row-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
 }
-
-.shop-body h2 {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    margin: 0;
-    font: 400 20px var(--serif);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.shop-title-row h2 { flex: 1; min-width: min(140px,100%); font-size: 22px }
+.shop-days-left { font-size: 13px; color: var(--muted) }
+.shop-page .is-urgent { color: var(--danger) }
+.shop-desc { color: var(--muted); font-size: 15px; line-height: 1.75; white-space: pre-wrap }
+.shop-desc:not(:empty) { margin-top: 11px }
+.has-js .shop-desc-box:not(.is-open) .shop-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+.shop-desc-toggle { color: var(--accent); font-size: 14px; min-height: 44px }
+.shop-desc-toggle .icon { margin-right: 4px; transition: transform .2s }
+.shop-desc-toggle[aria-expanded="true"] .icon { transform: rotate(180deg) }
+.shop-meta { margin-top: 12px }
+.shop-foot { border-top: 1px solid var(--line); margin-inline: 20px; padding-block: 15px }
+.shop-price { color: var(--accent); font-size: 14px }
+.shop-price strong { font: 600 24px/1.2 var(--serif) }
+.shop-price .icon { font-size: 18px }
+.shop-buy { min-width: 92px }
+.shop-buy.is-off { background: var(--surface-soft); color: var(--muted) }
+.shop-empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: clamp(42px,7vw,82px) 22px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
 }
-
-.shop-days-left {
-    display: inline-flex;
-    align-items: center;
-    flex: none;
-    gap: 5px;
-    padding: 5px 9px;
-    border-radius: 99px;
-    background: var(--surface-muted);
-    color: var(--faint);
-    font-size: 10px;
-    white-space: nowrap;
+.shop-empty > .icon { color: var(--accent); font-size: 30px; stroke-width: 1.5 }
+.shop-empty p { font-size: 14px; color: var(--muted); max-width: 26em }
+.shop-empty a { margin-top: 6px }
+.shop-empty.is-inline { padding-block: 38px }
+.shop-section + .shop-section { margin-top: 44px }
+.shop-section-head { margin-bottom: 18px; font-size: 14px; color: var(--muted) }
+.shop-section-head h2 { font-size: clamp(22px,3vw,29px); color: var(--ink) }
+.shop-list { display: grid; gap: 15px }
+.shop-row, .ledger-item { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 18px }
+.shop-row { padding: 20px 24px }
+.shop-row-mark, .ledger-mark {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  background: var(--accent-softer);
+  color: var(--accent);
+  font-size: 18px;
 }
-
-.shop-days-left.is-urgent { background: var(--danger-soft); color: var(--danger) }
-
-.shop-desc-box { display: flex; align-items: baseline; gap: 8px }
-
-.shop-desc {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.85;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.shop-desc-box.is-open { display: block }
-.shop-desc-box.is-open .shop-desc { overflow: visible; text-overflow: clip; white-space: pre-line }
-
-.shop-desc-toggle {
-    display: inline-flex;
-    align-items: center;
-    flex: none;
-    gap: 3px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--accent-deep);
-    font-size: 11px;
-    line-height: 1.85;
-    cursor: pointer;
-}
-
-.shop-desc-toggle[hidden] { display: none }
-.shop-desc-toggle:hover { text-decoration: underline }
-.shop-desc-toggle .icon { width: 13px; height: 13px; transition: transform .2s }
-.shop-desc-box.is-open .shop-desc-toggle { margin-top: 2px }
-.shop-desc-box.is-open .shop-desc-toggle .icon { transform: rotate(180deg) }
-
-.shop-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 12px;
-    margin-top: 13px;
-    color: var(--faint);
-    font-size: 11px;
-}
-
-.shop-meta > span { display: inline-flex; align-items: center; gap: 5px }
-
-.shop-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px 20px 18px;
-    border-top: 1px solid var(--line);
-}
-
-.shop-price { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px }
-.shop-price strong { color: var(--accent-deep); font: 400 21px var(--serif) }
-
-.shop-buy {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 9px 16px;
-    border-radius: 99px;
-    background: var(--ink);
-    color: var(--paper);
-    font: 11px var(--sans);
-    cursor: pointer;
-    transition: background-color .2s;
-}
-
-.shop-buy:hover { background: var(--accent-deep) }
-
-/* 换不了的时候按钮位置换成一句说明，别留个点不动的按钮让人猜 */
-.shop-buy.is-off { background: var(--surface-muted); color: var(--faint); cursor: default }
-
-.shop-ghost {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 9px 14px;
-    border: 1px solid var(--line-strong);
-    border-radius: 99px;
-    color: var(--muted);
-    font: 11px var(--sans);
-    cursor: pointer;
-    transition: border-color .2s, color .2s;
-}
-
-.shop-ghost:hover { border-color: var(--accent); color: var(--accent-deep) }
-
-/* 4. 仓库 ---------------------------------------------------------------- */
-.shop-section { max-width: 880px; margin: 0 auto 46px }
-
-.shop-section-head {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 20px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--line);
-}
-
-.shop-section-head p { font: 700 8px Arial; letter-spacing: .25em; color: var(--accent-deep); margin-bottom: 7px }
-.shop-section-head h2 { font: 400 24px var(--serif) }
-.shop-section-head > span { color: var(--faint); font-size: 11px }
-
-.shop-list { display: grid; gap: 12px }
-
-.shop-row {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 16px;
-    padding: 18px 20px;
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    background: var(--surface);
-}
-
-.shop-row.is-pending { border-color: var(--accent); background: var(--accent-softer) }
-.shop-row.is-done { opacity: .6 }
-
-.shop-row-mark {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 14px;
-    background: var(--surface-muted);
-    color: var(--accent-deep);
-    font-size: 19px;
-}
-
-.shop-row.is-pending .shop-row-mark { background: var(--surface); color: var(--accent-deep) }
-.shop-row-body { min-width: 0 }
-.shop-row-title { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-bottom: 6px }
-.shop-row-title strong { font: 400 17px var(--serif) }
-.shop-row-title .shop-status { position: static }
-.shop-row-actions { display: flex; align-items: center; gap: 8px }
-.shop-row-actions form { margin: 0 }
-
-.shop-card.is-focused, .shop-row.is-focused { animation: wish-flash 2.6s ease-out }
-
-@keyframes wish-flash {
-    0%, 35% { box-shadow: 0 0 0 3px var(--accent) }
-    100% { box-shadow: 0 0 0 3px transparent }
-}
-
-/* 5. 心意账单 ------------------------------------------------------------ */
-.ledger-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none }
-
-.ledger-item {
-    display: grid;
-    grid-template-columns: 36px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 14px;
-    padding: 13px 18px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--surface);
-}
-
-.ledger-mark {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 12px;
-    background: var(--card-mint);
-    color: var(--ink);
-    font-size: 16px;
-}
-
-.ledger-item.is-spend .ledger-mark { background: var(--accent-soft); color: var(--accent-deep) }
-.ledger-body { min-width: 0 }
-.ledger-body > strong { display: block; overflow: hidden; font-size: 13px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap }
-.ledger-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; margin-top: 4px; color: var(--faint); font-size: 10px }
+.shop-row-title { font-size: 17px; justify-content: start; gap: 12px }
+.shop-row-title .shop-status { background: var(--surface-soft); flex: none }
+.shop-row.is-done .shop-row-mark { background: var(--surface-soft); color: var(--muted) }
+.shop-row-actions { gap: 10px }
+.shop-row-actions:empty { display: none }
+.shop-row-actions button { width: 100% }
+.shop-page .is-focused, .shop-page article:target { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft) }
+.ledger-list { margin: 0; padding: 0 24px; list-style: none }
+.ledger-item { padding-block: 17px }
+.ledger-item + .ledger-item { border-top: 1px solid var(--line) }
+.ledger-body strong { font-size: 15px; font-weight: 500 }
+.ledger-meta { gap: 2px 14px }
 .ledger-meta em { font-style: normal }
-.ledger-backfill { padding: 2px 8px; border-radius: 99px; background: var(--surface-muted); color: var(--muted) }
-.ledger-amount { color: var(--ink); font: 400 17px var(--serif) }
-.ledger-item.is-spend .ledger-amount { color: var(--accent-deep) }
-
-/* 6. 空状态与翻页 -------------------------------------------------------- */
-.shop-empty { padding: 70px 20px; text-align: center; color: var(--muted) }
-.shop-empty > .icon { color: var(--accent-deep); font-size: 40px }
-.shop-empty h2 { margin-top: 16px; color: var(--ink); font: 400 24px var(--serif) }
-.shop-empty p { margin-top: 7px; font-size: 12px }
-.shop-empty.is-inline { padding: 44px 20px; border: 1px dashed var(--line-strong); border-radius: 18px }
-.shop-empty .shop-link { margin-top: 22px }
-
-/* 7. 确认框 -------------------------------------------------------------- */
+.ledger-amount { font-size: 19px; color: var(--accent-deep); font-variant-numeric: tabular-nums }
+.is-spend .ledger-amount { color: var(--danger) }
 .shop-dialog {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    display: none;
-    place-items: center;
-    padding: 20px;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(480px,100% - 32px);
+  max-height: calc(100dvh - 40px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  overscroll-behavior: contain;
+  border: none;
+  border-radius: 22px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
 }
-
-.shop-dialog.is-open { display: grid }
-
-.shop-dialog-mask {
-    position: absolute;
-    inset: 0;
-    background: var(--scrim);
-    -webkit-backdrop-filter: blur(9px);
-    backdrop-filter: blur(9px);
+.shop-dialog::backdrop { background: var(--scrim); backdrop-filter: blur(5px) }
+.shop-dialog > div { padding: clamp(23px,5vw,33px); overflow-wrap: anywhere }
+.shop-close { position: absolute; top: 14px; right: 12px; width: 44px; height: 44px; border-radius: 50%; font-size: 18px; color: var(--muted) }
+.shop-close:hover { background: var(--surface-soft) }
+.shop-dialog ol { padding-left: 1.5em; margin-block: 21px }
+.shop-dialog li + li { margin-top: 11px }
+.shop-dialog li::marker { color: var(--accent) }
+.shop-dialog p { margin-block: 16px 24px; color: var(--muted) }
+#shop-help p { font-size: 14px }
+.shop-dialog-actions { display: flex; gap: 12px }
+.shop-dialog-actions button { flex: 1 }
+#shop-help .shop-buy { width: 100% }
+@media (max-width: 1020px) {
+  .shop-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
 }
-
-.shop-dialog-card {
-    position: relative;
-    width: min(420px, 100%);
-    padding: 34px 32px 26px;
-    border-radius: 26px;
-    background: var(--paper);
-    text-align: center;
-    box-shadow: var(--shadow-lg);
+@media (max-width: 820px) {
+  .shop-row { grid-template-columns: minmax(0,1fr); gap: 14px; padding: 18px }
+  .shop-row-mark { display: none }
+  .shop-row-actions > * { flex: 1 }
+  .shop-row-title { justify-content: space-between }
+  .shop-row-title strong { flex: 1; line-height: 1.5 }
 }
-
-.shop-dialog-icon {
-    display: grid;
-    place-items: center;
-    width: 54px;
-    height: 54px;
-    margin: 0 auto 16px;
-    border-radius: 18px;
-    background: var(--accent-soft);
-    color: var(--accent-deep);
-    font-size: 24px;
-}
-
-.shop-dialog-card h2 { font: 400 22px var(--serif) }
-.shop-dialog-card p { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.85 }
-.shop-dialog-actions { display: flex; gap: 10px; margin-top: 24px }
-.shop-dialog-actions button { flex: 1; justify-content: center }
-
-/* 8. 响应式 -------------------------------------------------------------- */
-@media (max-width: 800px) {
-    .shop-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px }
-    .shop-row { grid-template-columns: 38px minmax(0, 1fr); row-gap: 12px }
-    .shop-row-mark { width: 38px; height: 38px; font-size: 17px }
-    .shop-row-actions { grid-column: 1 / -1 }
-    .shop-row-actions form, .shop-row-actions .shop-buy, .shop-row-actions .shop-ghost { flex: 1 }
-    .shop-row-actions .shop-buy, .shop-row-actions .shop-ghost { justify-content: center; width: 100% }
-    .shop-section-head { align-items: flex-start; flex-direction: column; gap: 8px }
-}
-
-@media (max-width: 700px) {
-    .content-page { padding-top: 120px }
-}
-
-@media (max-width: 500px) {
-    .page-heading h1 { font-size: 42px }
-}
-
-@media (max-width: 600px) {
-    .shop-grid { grid-template-columns: 1fr }
-    .ledger-item { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; padding: 12px 14px }
-    .ledger-mark { width: 32px; height: 32px; font-size: 14px }
+@media (max-width: 680px) {
+  .shop-heading { gap: 18px }
+  .shop-heading > .shop-link { width: 100% }
+  .shop-stats { gap: 3px 12px; font-size: 13px }
+  .shop-grid { grid-template-columns: minmax(0,1fr) }
+  .shop-filter, .shop-links { width: 100% }
+  .shop-filter a { flex: 1; padding-inline: 8px }
+  .shop-filter a:first-child { flex: .65 }
+  .shop-links a { flex: 1 }
+  .shop-meta { gap: 4px 12px }
+  .shop-body { padding: 18px 17px 14px }
+  .shop-foot { margin-inline: 17px; padding-block: 13px }
+  .shop-row-actions :is(.shop-buy,.shop-ghost) { padding-inline: 8px }
+  .shop-section + .shop-section { margin-top: 32px }
+  .ledger-list { padding-inline: 15px }
+  .ledger-mark { width: 35px; height: 35px; font-size: 15px }
+  .ledger-item { gap: 12px }
 }

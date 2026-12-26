@@ -76,17 +76,19 @@ public record ExceptionDocumentModel(int Code, string Message) {
     /// 获取 Title
     /// </summary>
     public string Title => Code switch {
-        404 => "页面走丢了",
+        404 => "找不到这个页面",
         403 when Message.Contains("密码", StringComparison.Ordinal) => "密码不正确",
-        _ => "温馨提示"
+        401 => "需要登录",
+        403 => "无法访问",
+        _ => "请求未完成"
     };
 
     /// <summary>
     /// 获取 IconName
     /// </summary>
     public string IconName => Code switch {
-        404 => "heart-crack",
+        404 => "circle-alert",
         403 when Message.Contains("密码", StringComparison.Ordinal) => "lock",
-        _ => "heart"
+        _ => "circle-alert"
     };
 }

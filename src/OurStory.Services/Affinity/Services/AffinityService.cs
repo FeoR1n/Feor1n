@@ -147,7 +147,7 @@ internal sealed class AffinityService(
             HeartPointReason.AffinityAnswer,
             $"affinity-answer:{daily.Id}:{userId}",
             daily.RewardPoints,
-            $"心有灵犀 · {daily.Day}",
+            $"每日一问 · {daily.Day}",
             cancellationToken);
 
         _ = notifications.Enqueue(NotificationRequest.ToPartner(
@@ -156,12 +156,12 @@ internal sealed class AffinityService(
             partnerHasAnswered
                 ? new PushMessage(
                     "今日答案已揭晓",
-                    "你们都完成了今天的心有灵犀，来看看有没有想到一起吧。",
+                    "两人都已作答，可以查看今天的答案了。",
                     "/affinity",
                     $"affinity-{daily.Day}")
                 : new PushMessage(
                     "TA 回答了今天的问题",
-                    "心有灵犀正在等你作答，答案会在两个人都完成后揭晓。",
+                    "回答每日一问后，就能看到彼此的答案。",
                     "/affinity",
                     $"affinity-{daily.Day}")));
 
@@ -504,7 +504,7 @@ internal sealed class AffinityService(
 
     private static void EnsureOwner(UserRole role) {
         if (role is not (UserRole.Boy or UserRole.Girl)) {
-            throw new UnauthorizedAccessException("仅限情侣参与心有灵犀");
+            throw new UnauthorizedAccessException("只有两位成员可以参与每日一问。");
         }
     }
 }

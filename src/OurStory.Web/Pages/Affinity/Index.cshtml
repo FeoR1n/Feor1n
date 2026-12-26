@@ -1,7 +1,7 @@
 @page "/affinity"
 @model OurStory.Web.Pages.Affinity.IndexModel
 @{
-    ViewData["Title"] = "心有灵犀";
+    ViewData["Title"] = "每日一问";
     ViewData["ActiveNav"] = "affinity";
     ViewData["Bundle"] = "affinity";
     var today = Model.Dashboard.Today;
@@ -9,58 +9,52 @@
 }
 
 <main id="main" class="affinity-page">
-    <section class="affinity-hero">
-        <p>DAILY HEART TALK</p>
-        <h1>心有灵犀</h1>
-        <span>每天一个小问题，离彼此更近一点</span>
-        <a class="affinity-manage" href="/admin/affinity">@Icon("pen-line")管理心有灵犀</a>
-    </section>
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">Daily question</p>
+            <h1>每日一问</h1>
+        </div>
+        <a class="btn" href="/admin/affinity">@Icon("pen-line")管理题库</a>
+    </header>
 
     <div class="affinity-shell">
         @if (!string.IsNullOrWhiteSpace(Model.Flash))
         {
-            <p class="affinity-notice is-ok">@Icon("circle-check")@Model.Flash</p>
+            <p class="affinity-notice is-ok" role="status">@Icon("circle-check")@Model.Flash</p>
         }
         @if (!string.IsNullOrWhiteSpace(Model.Error))
         {
-            <p class="affinity-notice is-error">@Icon("circle-alert")@Model.Error</p>
+            <p class="affinity-notice is-error" role="alert">@Icon("circle-alert")@Model.Error</p>
         }
-
-        <section class="affinity-stats" aria-label="答题统计">
-            <article class="affinity-stat is-rose"><span>@Icon("message-circle-heart")累计答题</span><strong>@stats.TotalAnswers</strong><small>次认真写下自己的答案</small></article>
-            <article class="affinity-stat is-gold"><span>@Icon("history")连续答题</span><strong>@stats.CurrentStreak</strong><small>天一直在认真回答</small></article>
-            <article class="affinity-stat is-lilac"><span>@Icon("circle-check")答案相同</span><strong>@stats.SameChoiceAnswerDays</strong><small>次在选择题中选择相同</small></article>
-            <article class="affinity-stat is-mint"><span>@Icon("pen-line")我的出题</span><strong>@stats.CreatedQuestions</strong><small>道由我留给彼此的问题</small></article>
-        </section>
 
         @if (today is null)
         {
             <section class="today-card affinity-empty">
-                <span>@Icon("sparkles")</span>
-                <h2>今天的题目还在路上</h2>
-                <p>题库中暂时没有启用的题目，请先在后台添加或启用题目。</p>
+                <span>@Icon("message-circle-heart")</span>
+                <h2>今天还没有题目</h2>
+                <p>去题库写个新问题，或启用以前的题目。</p>
                 <a class="affinity-button" href="/admin/affinity">管理题库</a>
             </section>
         }
         else
         {
             var creatorName = today.CreatorRole is { } creatorRole
-                ? Model.Site.RoleName(creatorRole)
-                : "系统预置";
+                ? Model.Site.RoleName(creatorRole) + " 出题"
+                : "来自题库";
             <section class="today-card@(today.IsRevealed ? " is-revealed" : today.HasAnswered ? " is-waiting" : null)">
                 <header>
-                    <span class="today-label">@creatorName · @today.Day.Replace("-", ".")</span>
-                    <span class="today-tags">
-                        @if (today.LoveDay > 0)
-                        {
-                            <span class="today-love-day">@Icon("clock")第 @today.LoveDay 天</span>
-                        }
-                        <span class="question-type">@(today.Type switch { AffinityQuestionType.MultipleChoice => "可选多项", AffinityQuestionType.OpenEnded => "自由作答", _ => "单选" })</span>
-                        <span class="category">@today.Category</span>
-                    </span>
+                    <time datetime="@today.Day">@today.Day.Replace("-", ".")</time>
+                    @if (today.LoveDay > 0)
+                    {
+                        <span>在一起第 @today.LoveDay 天</span>
+                    }
                 </header>
-                <p class="today-question-label">TODAY'S QUESTION</p>
-                <h2>@today.Question</h2>
+                <h2 id="today-question">@today.Question</h2>
+                <div class="today-tags">
+                    <span>@(today.Type switch { AffinityQuestionType.MultipleChoice => "可多选", AffinityQuestionType.OpenEnded => "自由回答", _ => "单选" })</span>
+                    <span>@today.Category</span>
+                    <span>@creatorName</span>
+                </div>
 
                 @if (!today.HasAnswered)
                 {
@@ -70,14 +64,14 @@
                         {
                             <label class="open-answer-field">
                                 <span>写下你的回答</span>
-                                <textarea name="textAnswer" rows="5" maxlength="1000" required
-                                          placeholder="把此刻真实的想法告诉 TA……"></textarea>
-                                <small>最多 1000 字；双方提交后才会一起揭晓</small>
+                                <textarea name="textAnswer" rows="4" maxlength="1000" required
+                                          placeholder="我想说……"></textarea>
+                                <small>最多 1000 字</small>
                             </label>
                         }
                         else
                         {
-                            <fieldset>
+                            <fieldset aria-labelledby="today-question">
                                 @for (var index = 0; index < today.Options.Count; index++)
                                 {
                                     var letter = ((char)('A' + index)).ToString();
@@ -91,9 +85,9 @@
                                 }
                             </fieldset>
                         }
-                        <span class="answer-selection-error" data-answer-error hidden>@Icon("circle-alert")请先填写答案</span>
-                        <button class="affinity-button" type="submit">提交我的答案 @Icon("arrow-right")</button>
-                        <small>@Icon("lock")提交后不能修改；在 TA 完成前，彼此都看不到答案</small>
+                        <span class="answer-selection-error" data-answer-error hidden>@Icon("circle-alert")请先回答这个问题</span>
+                        <button class="affinity-button" type="submit">提交答案 @Icon("arrow-right")</button>
+                        <small>@Icon("lock")提交后无法修改。两人都答完后，答案一起揭晓。</small>
                     </form>
                 }
                 else if (!today.IsRevealed)
@@ -102,16 +96,15 @@
                         ? today.MyAnswer!.Text
                         : string.Join("、", today.MyAnswer!.SelectedOptionIndexes.Select(index => today.Options[index]));
                     <div class="waiting-state">
-                        <span class="waiting-hearts">@Icon("heart")@Icon("sparkles")</span>
-                        <h3>你的答案已经提交</h3>
-                        <p>等待 @Model.PartnerName 回答……双方完成后会在这里一起揭晓。</p>
-                        <div class="waiting-answer-meta">
-                            <span class="my-hidden-answer">@Icon("lock")你的选择：@myAnswer</span>
+                        <header>
+                            <strong>@Icon("lock")我的回答</strong>
                             @if (today.MyAnsweredAt is { } answeredAt)
                             {
-                                <span class="my-hidden-answer">@Icon("clock")作答于 @answeredAt.ToString("HH:mm")</span>
+                                <time datetime="@answeredAt.ToString("O")">@answeredAt.ToString("HH:mm")</time>
                             }
-                        </div>
+                        </header>
+                        <p>@myAnswer</p>
+                        <small>等 @Model.PartnerName 答完，就能看到彼此的回答。</small>
                     </div>
                 }
                 else
@@ -123,7 +116,6 @@
                         ? today.PartnerAnswer!.Text
                         : string.Join("、", today.PartnerAnswer!.SelectedOptionIndexes.Select(index => today.Options[index]));
                     <div class="reveal-state">
-                        <p class="reveal-title">答案已揭晓</p>
                         <div class="reveal-answers">
                             <div>
                                 <header>
@@ -133,10 +125,8 @@
                                         <time datetime="@myTime.ToString("O")">@myTime.ToString("HH:mm")</time>
                                     }
                                 </header>
-                                <span class="today-answer-quote">@Icon("quote")</span>
                                 <strong>@myAnswer</strong>
                             </div>
-                            <span class="reveal-link">@Icon("sparkles")</span>
                             <div>
                                 <header>
                                     <span>@Model.PartnerName</span>
@@ -145,25 +135,30 @@
                                         <time datetime="@partnerTime.ToString("O")">@partnerTime.ToString("HH:mm")</time>
                                     }
                                 </header>
-                                <span class="today-answer-quote">@Icon("quote")</span>
                                 <strong>@partnerAnswer</strong>
                             </div>
                         </div>
-                        <p class="reveal-note">@(Icon("sparkles"))<span>每一个答案，都在帮你们更了解彼此</span>@(Icon("sparkles"))</p>
                     </div>
                 }
             </section>
         }
 
+        <dl class="affinity-stats" aria-label="答题统计">
+            <div><dt>累计答题</dt><dd>@stats.TotalAnswers</dd></div>
+            <div><dt>连续天数</dt><dd>@stats.CurrentStreak</dd></div>
+            <div><dt>选择一致</dt><dd>@stats.SameChoiceAnswerDays</dd></div>
+            <div><dt>我的出题</dt><dd>@stats.CreatedQuestions</dd></div>
+        </dl>
+
         <section class="affinity-history" aria-labelledby="history-title">
             <header>
-                <div><p>OUR ANSWERS</p><h2 id="history-title">答题足迹</h2></div>
-                <span>只展示两个人都完成的题目</span>
+                <h2 id="history-title">往期回答</h2>
+                <span>仅显示双方都答过的题目</span>
             </header>
 
             @if (Model.Dashboard.History.Items.Count == 0)
             {
-                <p class="history-empty">第一份共同答案，会从这里开始被好好收藏。</p>
+                <p class="history-empty">两人都答完后，可以随时回来看。</p>
             }
             else
             {
@@ -171,13 +166,13 @@
                     @foreach (var item in Model.Dashboard.History.Items)
                     {
                         var itemCreatorName = item.CreatorRole is { } itemCreatorRole
-                            ? Model.Site.RoleName(itemCreatorRole)
-                            : "系统预置";
+                            ? Model.Site.RoleName(itemCreatorRole) + " 出题"
+                            : "来自题库";
                         <article class="history-card" id="affinity-history-@item.DailyQuestionId">
                             <div class="history-meta">
                                 <div class="history-origin">
                                     <time datetime="@item.Day">@item.Day.Replace("-", ".")</time>
-                                    <span>@Icon("user-round")@itemCreatorName 出题</span>
+                                    <span>@Icon("user-round")@itemCreatorName</span>
                                 </div>
                                 <div class="history-badges">
                                     @if (item.LoveDay > 0)

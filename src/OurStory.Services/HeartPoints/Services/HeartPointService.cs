@@ -216,11 +216,11 @@ internal class HeartPointService(
     };
 
     private static string NoteOf(HeartPointReason reason) => reason switch {
-        HeartPointReason.DailyVisit => "每日赴约",
-        HeartPointReason.DailyHeartbeat => "今天想你了",
-        HeartPointReason.DailyHeartbeatFull => "今天想了你好多次",
-        HeartPointReason.MomentPublished => "写下一条点点滴滴",
-        HeartPointReason.AnniversaryPublished => "记下一个纪念日",
+        HeartPointReason.DailyVisit => "每日访问",
+        HeartPointReason.DailyHeartbeat => "今日首次心动",
+        HeartPointReason.DailyHeartbeatFull => "今日心动已满",
+        HeartPointReason.MomentPublished => "发布点滴",
+        HeartPointReason.AnniversaryPublished => "添加纪念日",
         _ => "心意变动"
     };
 

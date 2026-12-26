@@ -4,24 +4,24 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="format-detection" content="telephone=no" />
-    <meta name="theme-color" content="#101319" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#eeeae2" media="(prefers-color-scheme: light)" />
-    <link rel="icon" href="/favicon.ico" />
+    <meta name="theme-color" content="#10233d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f7fafe" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/coast/icon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/assets/icons/icon-180.png" />
+    <link rel="apple-touch-icon" href="/assets/icons/icon-180.png?v=2" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="description" content="两个人的日记、相册和纪念日" />
     <title>Feor1n</title>
-    <!-- 首帧前先给视口一个符合 V3 基调的底色：深墨空间，避免 React 到达前白屏闪烁。
-         具体配色仍由 CSS token 接管，这里只保证不闪。 -->
-    <style>
-      html,
-      body {
-        margin: 0;
-        min-height: 100%;
-        background: #090b10;
-      }
-    </style>
+    <link rel="stylesheet" href="/coast/shore.css" />
+    <script src="/coast/surf.js" defer></script>
+    <script>
+      try {
+        const mode = localStorage.getItem('cc-color-mode');
+        document.documentElement.dataset.theme = mode === 'light' || mode === 'dark'
+          ? mode : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

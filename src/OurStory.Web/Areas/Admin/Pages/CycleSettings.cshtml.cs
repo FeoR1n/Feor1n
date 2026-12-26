@@ -45,7 +45,7 @@ public class CycleSettingsModel(ActiveConfiguration configuration) : PageModel {
     public void OnGet() => Load();
 
     /// <summary>
-    /// 保存花信小结配置
+    /// 保存周期小结配置
     /// </summary>
     public IActionResult OnPost() {
         if (!ModelState.IsValid) {
@@ -60,7 +60,7 @@ public class CycleSettingsModel(ActiveConfiguration configuration) : PageModel {
             return Page();
         }
 
-        TempData["Flash"] = "花信如期设置已经保存。";
+        TempData["Flash"] = "周期设置已保存。";
         return RedirectToPage();
     }
 
@@ -96,7 +96,7 @@ public class CycleSettingsModel(ActiveConfiguration configuration) : PageModel {
     private static string Trim(string? value) => (value ?? string.Empty).Trim();
 
     /// <summary>
-    /// 花信小结配置输入
+    /// 周期小结配置输入
     /// </summary>
     public sealed class InputModel {
         /// <summary>
@@ -107,43 +107,43 @@ public class CycleSettingsModel(ActiveConfiguration configuration) : PageModel {
         /// <summary>
         /// 获取或设置兼容 Responses 协议的服务地址
         /// </summary>
-        [StringLength(300, ErrorMessage = "花信小结服务地址不能超过 300 个字符")]
+        [StringLength(300, ErrorMessage = "周期小结服务地址不能超过 300 个字符")]
         public string? BaseUrl { get; set; }
 
         /// <summary>
         /// 获取或设置模型名称
         /// </summary>
-        [StringLength(120, ErrorMessage = "花信小结模型名称不能超过 120 个字符")]
+        [StringLength(120, ErrorMessage = "周期小结模型名称不能超过 120 个字符")]
         public string? Model { get; set; }
 
         /// <summary>
         /// 获取或设置新的 API Key；留空表示保持不变
         /// </summary>
-        [StringLength(300, ErrorMessage = "花信小结 API Key 不能超过 300 个字符")]
+        [StringLength(300, ErrorMessage = "周期小结 API Key 不能超过 300 个字符")]
         public string? ApiKey { get; set; }
 
         /// <summary>
         /// 获取或设置附加在站点统一写作要求之后的语气偏好
         /// </summary>
-        [StringLength(500, ErrorMessage = "花信小结语气偏好不能超过 500 个字符")]
+        [StringLength(500, ErrorMessage = "周期小结语气偏好不能超过 500 个字符")]
         public string? Tone { get; set; }
 
         /// <summary>
         /// 获取或设置单次调用超时秒数
         /// </summary>
-        [Range(5, 300, ErrorMessage = "花信小结调用超时必须在 5 到 300 秒之间")]
+        [Range(5, 300, ErrorMessage = "周期小结调用超时必须在 5 到 300 秒之间")]
         public int TimeoutSeconds { get; set; } = 45;
 
         /// <summary>
         /// 获取或设置单次调用允许生成的最大输出 Token 数
         /// </summary>
-        [Range(64, 8192, ErrorMessage = "花信小结输出上限必须在 64 到 8192 Token 之间")]
+        [Range(64, 8192, ErrorMessage = "周期小结输出上限必须在 64 到 8192 Token 之间")]
         public int MaxOutputTokens { get; set; } = 8192;
 
         /// <summary>
         /// 获取或设置后台补写小结的间隔小时数
         /// </summary>
-        [Range(1, 168, ErrorMessage = "花信小结补写间隔必须在 1 到 168 小时之间")]
+        [Range(1, 168, ErrorMessage = "周期小结补写间隔必须在 1 到 168 小时之间")]
         public int RefreshHours { get; set; } = 12;
     }
 }

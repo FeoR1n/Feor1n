@@ -1,26 +1,7 @@
-// 时间工具：相伴计时与日期格式化。
-
-export interface LoveElapsed {
-  days: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
-}
-
-/** 解析后端的本地时间字符串（无时区后缀），按本地时区理解 */
-export function parseLocal(value: string): Date {
-  return new Date(value.replace(' ', 'T'));
-}
-
-export function loveElapsed(startedAt: string, now: Date = new Date()): LoveElapsed {
-  const start = parseLocal(startedAt).getTime();
-  const distance = Math.max(0, now.getTime() - start);
-  return {
-    days: Math.floor(distance / 86400000),
-    hours: Math.floor(distance / 3600000) % 24,
-    minutes: Math.floor(distance / 60000) % 60,
-    seconds: Math.floor(distance / 1000) % 60,
-  };
+/** 与服务端 LoveTimeline.DayNumber 一致，起始日期为第 1 天。 */
+export function dayNumber(start: string, date: string): number {
+  const days = (Date.parse(date.slice(0, 10)) - Date.parse(start.slice(0, 10))) / 86400000;
+  return Math.max(0, days + 1);
 }
 
 /** 2025-02-14 → 2025.02.14 */
@@ -31,7 +12,7 @@ export function formatDate(iso: string): string {
 
 /** 2025-02-14 → 2025 年 2 月 14 日 */
 export function formatDateLong(iso: string): string {
-  const date = parseLocal(iso.slice(0, 10));
+  const date = new Date(iso.slice(0, 10) + 'T00:00:00');
   return `${date.getFullYear()} 年 ${date.getMonth() + 1} 月 ${date.getDate()} 日`;
 }
 

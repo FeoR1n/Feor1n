@@ -16,9 +16,9 @@ public static class ShopDisplay {
     public static string StatusName(ShopItemStatus status) => status switch {
         ShopItemStatus.Listed => "上架中",
         ShopItemStatus.Redeemed => "可使用",
-        ShopItemStatus.PendingConfirm => "待履约",
+        ShopItemStatus.PendingConfirm => "待确认",
         ShopItemStatus.Used => "已使用",
-        ShopItemStatus.ListingExpired => "未兑换且过期",
+        ShopItemStatus.ListingExpired => "已下架",
         ShopItemStatus.Expired => "已过期",
         _ => "未知"
     };
@@ -55,22 +55,22 @@ public static class ShopDisplay {
     /// 获取核销方式的说明
     /// </summary>
     public static string RedeemHint(ShopRedeemMode mode) => mode == ShopRedeemMode.Instant
-        ? "使用后立即核销，无需对方确认"
-        : "提交使用后，由对方确认完成核销";
+        ? "使用后直接完成，无需对方确认"
+        : "申请使用后，由对方确认完成";
 
     /// <summary>
     /// 获取一条心意流水的名称
     /// </summary>
     public static string ReasonName(HeartPointReason reason) => reason switch {
-        HeartPointReason.DailyVisit => "每天都上线，爱你不掉线",
-        HeartPointReason.DailyHeartbeat => "每多想你一次，就多喜欢你一点",
-        HeartPointReason.DailyHeartbeatFull => "今天也没什么特别，只是想了你好多次",
-        HeartPointReason.MomentPublished => "点点滴滴",
-        HeartPointReason.AnniversaryPublished => "纪念日",
+        HeartPointReason.DailyVisit => "每日访问",
+        HeartPointReason.DailyHeartbeat => "今日首次心动",
+        HeartPointReason.DailyHeartbeatFull => "今日心动已满",
+        HeartPointReason.MomentPublished => "发布点滴",
+        HeartPointReason.AnniversaryPublished => "添加纪念日",
         HeartPointReason.Purchase => "兑换心愿",
-        HeartPointReason.AffinityAnswer => "心有灵犀答题",
-        HeartPointReason.AnniversaryDay => "为今天留下一点心意",
-        _ => "藏在心里的爱"
+        HeartPointReason.AffinityAnswer => "回答每日一问",
+        HeartPointReason.AnniversaryDay => "纪念日奖励",
+        _ => "心意变动"
     };
 
     /// <summary>

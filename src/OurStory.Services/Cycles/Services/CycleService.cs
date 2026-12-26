@@ -90,7 +90,7 @@ internal sealed class CycleService(
 
         var facts = await FactsAsync(relationshipId.Value, cancellationToken);
         if (facts.Count == 0) {
-            return "共同记录第一封花信";
+            return "还没有周期记录";
         }
 
         var statistics = analysis.Analyze(facts, clock.Today);
@@ -152,7 +152,7 @@ internal sealed class CycleService(
                 $"cycle-end-{active.Id}"),
             cancellationToken);
 
-        return new(CycleWriteStatus.Saved, "本次花信已完整记录，双方可以随时查看。", active.Id);
+        return new(CycleWriteStatus.Saved, "已保存本次经期，双方均可查看。", active.Id);
     }
 
     public async Task<CycleWriteResult> CreateAsync(
@@ -554,7 +554,7 @@ internal sealed class CycleService(
 
     private async Task<int> RequireRelationshipAsync(int userId, CancellationToken cancellationToken) =>
         await FindRelationshipAsync(userId, cancellationToken)
-        ?? throw new UnauthorizedAccessException("花信如期仅对当前情侣关系中的双方开放。");
+        ?? throw new UnauthorizedAccessException("只有两位成员可以查看周期记录。");
 
     private async Task<int?> FindRelationshipAsync(int userId, CancellationToken cancellationToken) =>
         await db.Users
