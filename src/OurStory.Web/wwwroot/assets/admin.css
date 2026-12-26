@@ -59,7 +59,7 @@ p { margin: 0 }
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 30px 34px 60px;
-    background: var(--hero-bg) fixed;
+    background: var(--hero-bg);
     scrollbar-gutter: stable;
     scrollbar-width: thin;
     scrollbar-color: var(--line-strong) transparent;
@@ -162,6 +162,8 @@ body.admin:has(dialog[open]) .admin-main { overflow: hidden }
 }
 
 .admin-flash { background: var(--card-mint); color: var(--ink) }
+.admin-stamp { flex: none; width: 36px; height: 36px; margin-right: 3px; color: #157b6a; transform: rotate(-9deg) }
+[data-theme="dark"] .admin-stamp { color: #8fdbc9 }
 .admin-error { background: var(--danger-soft); color: var(--danger) }
 
 /* 6. 卡片与统计 ---------------------------------------------------------- */
@@ -914,10 +916,6 @@ h2 > .push-spinner[hidden] { display: none }
 
 @keyframes push-spin { to { transform: rotate(360deg) } }
 
-@media (prefers-reduced-motion: reduce) {
-    .push-spinner { animation-duration: 2.4s }
-}
-
 .device-list { display: grid; gap: 10px }
 
 .device-card {
@@ -1189,9 +1187,19 @@ h2 > .push-spinner[hidden] { display: none }
 .markdown-composer { display: flex; min-height: 0; flex: 1; flex-direction: column }
 .markdown-composer-head { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 9px }
 .markdown-composer-head > label { color: var(--muted); font-size: 13px }
-.markdown-mode { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-muted) }
-.markdown-mode button { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: 11px var(--sans); cursor: pointer }
-.markdown-mode button.is-active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm) }
+.markdown-mode { display: inline-grid; grid-template-columns: 1fr 1fr; position: relative; padding: 3px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-muted) }
+.markdown-mode::before {
+    content: "";
+    position: absolute;
+    inset: 3px auto 3px 3px;
+    width: calc(50% - 3px);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+.markdown-composer[data-view="preview"] .markdown-mode::before { transform: translateX(100%) }
+.markdown-mode button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: 12px var(--sans); cursor: pointer }
+.markdown-mode button.is-active { color: var(--accent-deep) }
 .markdown-mode .icon { font-size: 13px }
 
 .markdown-editor-pane,
@@ -1219,7 +1227,16 @@ h2 > .push-spinner[hidden] { display: none }
 
 .markdown-composer-foot { display: flex; align-items: center; gap: 12px; margin-top: 12px }
 .markdown-composer-foot .upload-drop { flex: none; margin: 0; padding: 10px 13px }
-.markdown-composer-foot > small { color: var(--faint); font-size: 12px }
+.markdown-composer-foot .upload-progress { flex: 1 1 110px; margin: 0 }
+.markdown-composer-foot .upload-progress:not([hidden]) + small { display: none }
+.markdown-composer-foot > small { flex: 1 1 110px; color: var(--faint); font-size: 12px }
+.markdown-composer-foot > [data-state="done"], .field [data-cover-status][data-state="done"] {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--accent-deep);
+}
+.markdown-composer-foot > [data-state="error"], .field [data-cover-status][data-state="error"], .upload-progress[data-state="error"] p { color: var(--danger) }
 .markdown-cover-field { margin: 13px 0 0 }
 .markdown-hint { display: block; margin-top: 7px; color: var(--faint); font-size: 12px; line-height: 1.65 }
 
@@ -1257,20 +1274,32 @@ h2 > .push-spinner[hidden] { display: none }
 .file-picked[hidden] { display: none }
 
 .file-picked li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
     max-width: 210px;
-    overflow: hidden;
     padding: 4px 10px;
-    border-radius: 999px;
+    border-radius: 11px;
     background: var(--surface-muted);
     color: var(--muted);
     font-size: 12px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
+.file-picked li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .file-picked li.is-more { background: var(--accent-soft); color: var(--accent-deep) }
+.admin-file-thumb {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border: 2px solid var(--surface);
+    border-radius: 7px;
+    background: var(--accent-soft);
+    box-shadow: 0 2px 6px #17375f22;
+    transform: rotate(-5deg);
+}
+.file-picked li:nth-child(even) .admin-file-thumb { transform: rotate(5deg) }
 
-/* 单批图片共用一条上传进度，完成后延迟收起。 */
+/* 单批图片共用一条上传进度。 */
 .upload-progress { margin-top: 13px }
 .upload-progress[hidden] { display: none }
 
@@ -1283,13 +1312,15 @@ h2 > .push-spinner[hidden] { display: none }
 
 .upload-progress-track > span {
     display: block;
-    width: 0;
     height: 100%;
     border-radius: inherit;
-    background: var(--accent-deep);
-    transition: width .18s ease;
+    background: linear-gradient(90deg, var(--accent), #57baba);
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform .16s ease-out;
 }
 
+.upload-progress[data-state="error"] .upload-progress-track > span { background: var(--danger) }
 .upload-progress-text { margin-top: 7px; color: var(--faint); font-size: 12px }
 
 /* 10.1 心愿清单 ---------------------------------------------------------- */
@@ -1488,8 +1519,8 @@ h2 > .push-spinner[hidden] { display: none }
     position: absolute;
     inset: 0;
     background: linear-gradient(100deg, var(--surface-muted) 32%, var(--skeleton-sheen) 50%, var(--surface-muted) 68%);
-    background-size: 220% 100%;
-    animation: skeleton-sweep 1.4s linear infinite;
+    transform: translateX(-100%);
+    animation: skeleton-sweep 1.4s ease-in-out 3;
 }
 
 :root.has-js .media-thumb.is-ready:before,
@@ -1522,7 +1553,7 @@ h2 > .push-spinner[hidden] { display: none }
 .media-thumb.is-failed .media-thumb-failed { display: flex }
 .media-thumb-failed .icon { font-size: 20px }
 
-@keyframes skeleton-sweep { from { background-position: 140% 0 } to { background-position: -40% 0 } }
+@keyframes skeleton-sweep { to { transform: translateX(100%) } }
 
 .media-item figcaption { display: grid; gap: 7px; padding: 10px 12px 11px }
 
@@ -1669,7 +1700,6 @@ h2 > .push-spinner[hidden] { display: none }
     border-radius: 24px 24px 0 0;
     background: var(--surface);
     box-shadow: var(--shadow-lg);
-    animation: sheet-rise .24s cubic-bezier(.32, .72, 0, 1);
 }
 .admin-sheet-head, .admin-sheet-head p { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-width: 0 }
 .admin-sheet-head { padding: 0 0 12px 6px; font-size: 15px; font-weight: 600 }
@@ -1680,7 +1710,6 @@ h2 > .push-spinner[hidden] { display: none }
 .admin-sheet-links .icon { font-size: 19px; color: var(--accent) }
 .admin-sheet-links a[aria-current] { background: var(--accent-soft); color: var(--accent-deep) }
 @keyframes sheet-fade { from { opacity: 0 } }
-@keyframes sheet-rise { from { transform: translateY(100%) } }
 
 .admin-settings-links { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px }
 .admin-settings-links a { display: flex; align-items: center; padding: 7px 15px; min-height: 40px; border: 1px solid var(--line); border-radius: 20px; color: var(--accent-deep); background: var(--surface); font-size: 13px }
@@ -1918,14 +1947,6 @@ h2 > .push-spinner[hidden] { display: none }
     .admin-tabs > * { flex-direction: row; justify-content: center; gap: 6px; min-height: 40px }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    * { transition: none !important }
-    .admin-sheet-card, .admin-dialog-mask, .admin-dialog-card { animation: none !important }
-
-    /* 骨架屏不扫光，留一块素色占位就够了 */
-    :root.has-js .media-thumb:before { background: var(--surface-muted); animation: none !important }
-}
-
 .editor-options > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; font-size: 15px; font-weight: 500; min-height: 44px }
 .editor-options > summary::-webkit-details-marker { display: none }
 .editor-options > summary .icon { color: var(--accent-deep) }
@@ -1933,3 +1954,60 @@ h2 > .push-spinner[hidden] { display: none }
 .editor-options[open] > summary { margin-bottom: 16px }
 .editor-options[open] > summary .icon:last-child { transform: rotate(180deg) }
 .editor-options .field:last-child { margin-bottom: 0 }
+
+/* 反馈只在操作发生时播放。过渡结束后无需保留合成层。 */
+@media (prefers-reduced-motion: no-preference) {
+    .admin {
+        --settle: cubic-bezier(.22, .85, .27, 1);
+        --spring: cubic-bezier(.24, 1.42, .42, 1);
+    }
+
+    .admin-flash { animation: admin-arrive .26s var(--settle) }
+    .admin-stamp { animation: admin-imprint .42s var(--settle) }
+    .admin-stamp path { stroke-dasharray: 1; animation: admin-ink .26s .12s var(--settle) backwards }
+    .admin-stamp .stamp-wave { animation-delay: .27s }
+    @keyframes admin-imprint {
+        from { opacity: 0; transform: rotate(-20deg) scale(1.28) }
+        50% { opacity: 1; transform: rotate(-7deg) scale(.92) }
+    }
+    @keyframes admin-ink { from { stroke-dashoffset: 1 } }
+    @keyframes admin-arrive { from { opacity: .3; transform: translateY(7px) } }
+
+    .admin-sheet[open] { animation: sheet-fade .16s ease-out }
+    .admin-sheet[open] .admin-sheet-card { animation: admin-slide-up .29s var(--settle) }
+    .admin-sheet-links a { animation: admin-arrive .19s .045s var(--settle) backwards }
+    .admin-sheet-links a:nth-child(n+5) { animation-delay: .085s }
+    .admin-sheet-links a:nth-child(n+9) { animation-delay: .12s }
+    @keyframes admin-slide-up { from { transform: translateY(45%) } }
+
+    .btn, .admin-shortcuts .icon, .admin-sheet-links a, .admin-tabs .icon, .upload-drop {
+        transition-property: background-color, border-color, color, scale;
+        transition-duration: .18s;
+    }
+    .btn:not(:disabled):active, .admin-sheet-links a:active, .upload-drop:active {
+        scale: .97;
+        transition-duration: .07s;
+    }
+    .admin-shortcuts a:active .icon, .admin-tabs > :active .icon { scale: .88; transition-duration: .07s }
+    .editor-options summary .icon:last-child, .markdown-mode::before { transition: transform .23s var(--settle) }
+    .markdown-composer[data-view] :is(.markdown-preview-pane, .markdown-editor-pane):not([hidden]),
+    .calendar-changed > :is([data-solar-date], [data-lunar-date]):not([hidden]),
+    .editor-options[open] > .field { animation: admin-arrive .21s var(--settle) }
+    .calendar-type-choices span, .visibility-choice > span { transition: background-color .18s, border-color .18s }
+    .visibility-choice > input:checked:focus + span .icon,
+    .admin-to-top:not([hidden]), .media-copy.is-copied .icon { animation: admin-tick .24s var(--spring) }
+    @keyframes admin-tick { from { opacity: .25; scale: .75 } }
+
+    .admin-file-thumb.is-ready { animation: admin-photo .38s var(--spring) }
+    @keyframes admin-photo {
+        from { opacity: .15; translate: -5px 6px; rotate: -9deg; scale: .75 }
+    }
+    .upload-progress[data-state="done"] p { animation: admin-arrive .23s var(--settle) }
+    .markdown-mode [aria-busy="true"] .icon { animation: admin-reading .72s .18s ease-in-out 4 alternate }
+    @keyframes admin-reading { to { opacity: .3 } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important }
+    :root.has-js .media-thumb:before { background: var(--surface-muted) }
+}

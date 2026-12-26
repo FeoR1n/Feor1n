@@ -20,10 +20,9 @@
             @Icon("upload")<span>插入图片</span>
             <input type="file" accept="image/*" multiple data-markdown-upload>
         </label>
+        <partial name="_UploadProgress" />
         <small data-markdown-status aria-live="polite"></small>
     </div>
-
-    <partial name="_UploadProgress" />
 
     <label class="field markdown-cover-field">
         <span>封面链接</span>

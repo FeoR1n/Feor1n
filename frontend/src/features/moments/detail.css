@@ -62,39 +62,3 @@
   .comment__meta { gap: 8px }
   .comment__time { font-size: 11px }
 }
-
-/* 原生对话框让图片覆盖底栏，关闭时回到之前的照片。 */
-.lightbox {
-  position: fixed;
-  inset: 0;
-  margin: 0;
-  width: 100%;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  padding: 0;
-  border: 0;
-  background: #06101f;
-  color: #fff;
-  overscroll-behavior: contain;
-  touch-action: pan-y pinch-zoom;
-}
-.lightbox[open] { display: grid; place-items: center }
-.lightbox img { object-fit: contain; max-width: 100%; max-height: calc(100dvh - 175px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); animation: zoom-in .25s var(--ease-out) }
-@keyframes zoom-in { from { opacity: 0; transform: scale(.985) } }
-.lightbox button { position: absolute; z-index: 1; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #243449a6; color: #fff }
-.lightbox button:hover { background: #375275 }
-.lightbox button svg { width: 21px; height: 21px }
-.lightbox-close,.lightbox-delete { top: calc(16px + env(safe-area-inset-top)) }
-.lightbox-close { right: 16px }
-.lightbox-delete { left: 16px }
-.lightbox-next,.lightbox-prev { top: calc(50% - 23px) }
-.lightbox-prev { left: 16px }
-.lightbox-next { right: 16px }
-.lightbox-count { position: absolute; top: calc(24px + env(safe-area-inset-top)); font-size: 15px; font-variant-numeric: tabular-nums }
-.lightbox-caption { position: absolute; bottom: calc(24px + env(safe-area-inset-bottom)); width: 80%; max-height: 60px; overflow: auto; font-size: 15px; line-height: 1.6; text-align: center; overflow-wrap: anywhere }
-.lightbox-caption span { display: block; font-size: 12px; color: var(--color-light-faint); margin-top: 4px }
-@media (max-width: 740px) {
-  .lightbox-next,.lightbox-prev { top: auto; bottom: calc(24px + env(safe-area-inset-bottom)) }
-  .lightbox-caption { width: calc(100% - 144px) }
-}

@@ -129,3 +129,85 @@
   .site-header__inner, .is-cover .site-header__inner { height: 58px }
   .mobile-nav a { height: 46px; flex-direction: row; gap: 7px }
 }
+
+:root { --film-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace; --ember: #ff723d }
+.site-header .shore-brand,.site-footer .shore-brand {
+  font-family: Arial,var(--font-body);
+  font-weight: 600;
+  letter-spacing: -.065em;
+  gap: 8px;
+}
+.site-header .shore-brand::before { width: 1.4em; height: 1.2em }
+.app-shell .site-header { border-bottom-color: transparent }
+.app-shell .site-header__inner { height: clamp(72px,9.7svh,100px) }
+.app-shell .site-nav { gap: clamp(28px,4vw,62px); counter-reset: chapter -1 }
+.app-shell .site-nav a { display: flex; gap: 5px; font-size: 14px; font-weight: 400 }
+.app-shell .site-nav a::before {
+  counter-increment: chapter;
+  content: counter(chapter,decimal-leading-zero);
+  font: 9px/1 var(--film-mono); translate: 0 -6px; opacity: .65; letter-spacing: .03em;
+}
+.app-shell .site-nav a.active::before { color: var(--ember); opacity: 1 }
+.app-shell .site-nav a::after { background: var(--ember); width: 5px; height: 5px; bottom: 4px; left: calc(50% + 5px) }
+.app-shell .is-cover.site-header { background: transparent }
+.app-shell .site-header .site-header__actions :is(.chrome-btn,.account-link) {
+  background: transparent; color: inherit; backdrop-filter: none; border: none;
+  border-radius: 0; letter-spacing: .06em;
+}
+.app-shell .site-header .site-header__actions .menu-toggle {
+  border: 1px solid color-mix(in srgb,currentColor 48%, transparent);
+  border-radius: 50%;
+}
+.app-shell .site-header__actions .menu-toggle[aria-expanded=false] svg { display: none }
+.app-shell .menu-toggle[aria-expanded=false]::before { content: ''; width: 18px; height: 7px; border-block: 1.4px solid currentColor }
+.app-shell .site-menu { border-radius: 9px }
+.orbit-home:not(.has-scrolled) .site-menu { --color-surface:#111821; --color-ink:#fff; --color-paper-soft:#ffffff15; --color-ink-muted:#bec5d3; --color-accent:#ff9363; --color-line-light-soft:#ffffff22 }
+@media (max-width: 860px) {
+  .app-shell .site-header__inner { height: 74px; width: 89% }
+  .app-shell .site-header__actions { gap: 3px }
+  .app-shell .account-link { padding: 0 10px; margin-right: 6px }
+  .mobile-nav { --pos: 0 }
+  .mobile-nav:has(a.active:nth-child(2)) { --pos: 1 }
+  .mobile-nav:has(a.active:nth-child(3)) { --pos: 2 }
+  .mobile-nav:has(a.active:nth-child(4)) { --pos: 3 }
+  .mobile-nav:has(.active)::after {
+    content: ''; position: absolute; top: -1px; width: 25%; height: 2px;
+    transform: translateX(calc(100% * var(--pos)));
+    transition: transform .36s var(--ease-out);
+    background: linear-gradient(to right,transparent 35%,var(--ember) 35% 65%,transparent 65%);
+  }
+  .orbit-home:not(.has-scrolled) .mobile-nav, .cinema .mobile-nav {
+    background: linear-gradient(transparent,#060a1099 28%,#060a10 99%);
+    backdrop-filter: none; border: 0;
+  }
+  .app-shell .mobile-nav { counter-reset: nav -1 }
+  .app-shell .mobile-nav a { flex-direction: row; gap: 5px; font-size: 14px; letter-spacing: .05em }
+  .app-shell .mobile-nav a::before {
+    counter-increment: nav;
+    content: counter(nav,decimal-leading-zero);
+    color: inherit; font: 9px/1 var(--film-mono); translate: 0 -5px; opacity: .7; letter-spacing: 0;
+  }
+  .app-shell .mobile-nav a.active::before { color: var(--ember); opacity: 1 }
+  .app-shell .mobile-nav a svg { display: none }
+  .orbit-home:not(.has-scrolled) .mobile-nav a, .cinema .mobile-nav a { color: #edf1f4cc }
+  .orbit-home:not(.has-scrolled) .mobile-nav a.active, .cinema .mobile-nav a.active { color: white }
+  .orbit-home:not(.has-scrolled) .mobile-nav::before, .cinema .mobile-nav::before { content:''; position:absolute; inset:0 5% auto; border-top:1px solid #ffffff38 }
+  .site-header:not(.is-cover) { background: var(--color-paper); backdrop-filter: none }
+  .cinema .mobile-nav { background: #080c12f5 }
+  .mobile-nav { background: var(--color-surface); backdrop-filter: none }
+}
+@media (max-height: 700px) {
+  .app-shell .site-header__inner { height: 60px }
+  .app-shell .mobile-nav a { height: 48px }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  .app-shell .site-header__inner { height: 54px }
+  .app-shell .mobile-nav a { height: 36px; font-size: 13px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-intro h1, .comment-form [role=status] { animation: arrive .38s var(--ease-out) }
+  .mobile-nav .active::before { animation: nav-pick .38s var(--ease-out) }
+  [data-reveal]:nth-child(2) { animation-delay: .04s }
+  [data-reveal]:nth-child(3) { animation-delay: .08s }
+  @keyframes nav-pick { 40% { transform: translateY(-3px) scale(1.08) } }
+}

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Antiforgery;
 using OurStory.Core;
+using OurStory.Core.Time;
 using OurStory.Services.Accounts;
 using OurStory.Services.Affinity;
 using OurStory.Services.Anniversaries;
@@ -40,6 +41,8 @@ public static class SpaShellEndpoints {
             });
 
         _ = app.MapGet("/api/bootstrap", async (
+            bool? compact,
+            SiteClock clock,
             HttpContext context,
             ISettingsService settings,
             IMomentService moments,
@@ -57,6 +60,35 @@ public static class SpaShellEndpoints {
                 var isOwner = context.User.IsOwner();
                 var userId = context.User.UserId();
                 var role = context.User.Role();
+
+                var siteInfo = new {
+                    title = site.SiteTitle,
+                    description = site.SiteDescription,
+                    boyName = site.BoyName,
+                    girlName = site.GirlName,
+                    boySentence = site.BoySentence,
+                    girlSentence = site.GirlSentence,
+                    homeSentence = site.HomeSentence,
+                    dailyNote = site.DailyNote,
+                    loveStartedAt = site.LoveStartedAt,
+                    metStartedAt = site.MetStartedAt,
+                    colorMode = site.ColorMode
+                };
+                var me = new {
+                    isOwner,
+                    role = role.ToString().ToLowerInvariant(),
+                    displayName = site.RoleName(role)
+                };
+
+                // 首屏只需要基本身份和站点配置，旧客户端仍可取得完整统计。
+                if (compact == true) {
+                    return Results.Json(new {
+                        site = siteInfo,
+                        me,
+                        today = clock.Today,
+                        antiforgeryToken = antiforgery.GetAndStoreTokens(context).RequestToken
+                    });
+                }
 
                 var who = await visitors.GetAsync(cancellationToken);
                 var heartbeatSummary = await heartbeats.GetSummaryAsync(who, cancellationToken);
@@ -79,24 +111,8 @@ public static class SpaShellEndpoints {
                 var antiforgeryTokens = antiforgery.GetAndStoreTokens(context);
 
                 return Results.Json(new {
-                    site = new {
-                        title = site.SiteTitle,
-                        description = site.SiteDescription,
-                        boyName = site.BoyName,
-                        girlName = site.GirlName,
-                        boySentence = site.BoySentence,
-                        girlSentence = site.GirlSentence,
-                        homeSentence = site.HomeSentence,
-                        dailyNote = site.DailyNote,
-                        loveStartedAt = site.LoveStartedAt,
-                        metStartedAt = site.MetStartedAt,
-                        colorMode = site.ColorMode
-                    },
-                    me = new {
-                        isOwner,
-                        role = role.ToString().ToLowerInvariant(),
-                        displayName = site.RoleName(role)
-                    },
+                    site = siteInfo,
+                    me,
                     antiforgeryToken = antiforgeryTokens.RequestToken,
                     heartbeat = new {
                         token = tokens.Issue(who),
@@ -200,7 +216,7 @@ public static class SpaShellEndpoints {
     public static void MapSpaFallback(this WebApplication app) {
         ArgumentNullException.ThrowIfNull(app);
 
-        app.MapFallback(async (HttpContext context, IWebHostEnvironment environment) => {
+        app.MapFallback(async (HttpContext context, IWebHostEnvironment environment, ISettingsService settings) => {
             var path = context.Request.Path.Value ?? "/";
             if (path.StartsWith("/api", StringComparison.OrdinalIgnoreCase)
                 || path.StartsWith("/admin", StringComparison.OrdinalIgnoreCase)
@@ -219,7 +235,12 @@ public static class SpaShellEndpoints {
             }
 
             context.Response.ContentType = "text/html; charset=utf-8";
-            await context.Response.WriteAsync(await File.ReadAllTextAsync(index));
+            var mode = (await settings.GetAsync(context.RequestAborted)).ColorMode;
+            var html = await File.ReadAllTextAsync(index, context.RequestAborted);
+            if (mode is "light" or "dark") {
+                html = html.Replace("data-color-mode=\"auto\"", $"data-color-mode=\"{mode}\"", StringComparison.Ordinal);
+            }
+            await context.Response.WriteAsync(html, context.RequestAborted);
         });
     }
 

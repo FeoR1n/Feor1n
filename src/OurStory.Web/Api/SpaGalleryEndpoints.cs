@@ -21,20 +21,35 @@ public static partial class SpaGalleryEndpoints {
         ArgumentNullException.ThrowIfNull(app);
 
         _ = app.MapGet("/api/gallery/albums", async (
+            bool? preview,
             OurStoryDbContext db,
             SiteClock clock,
             MediaUrls media,
             CancellationToken cancellationToken) => {
-                var albums = await db.PhotoAlbums
-                    .Include(album => album.Photos)
+                // 用相册、上传时间索引找封面，列表不再加载全部照片实体。
+                var query = db.PhotoAlbums.AsNoTracking()
                     .OrderBy(album => album.SortOrder)
                     .ThenBy(album => album.Id)
-                    .AsNoTracking()
-                    .ToArrayAsync(cancellationToken);
+                    .Select(album => new {
+                        album.Id,
+                        album.Title,
+                        album.Description,
+                        count = album.Photos.Count,
+                        latest = album.Photos.OrderByDescending(p => p.UploadedAt).ThenByDescending(p => p.Id)
+                            .Select(p => new { p.Url, p.UploadedAt }).FirstOrDefault()
+                    });
+                var albums = await (preview == true ? query.Take(3) : query).ToArrayAsync(cancellationToken);
 
                 return Results.Json(new {
-                    albums = albums.Select(album => AlbumCard(album, clock, media)),
-                    total = albums.Sum(album => album.Photos.Count)
+                    albums = albums.Select(album => new {
+                        album.Id,
+                        album.Title,
+                        album.Description,
+                        cover = album.latest is null ? null : AlbumImage(album.latest.Url, media),
+                        photoCount = album.count,
+                        latestUpload = album.latest is null ? null : clock.ToLocal(album.latest.UploadedAt).ToString("yyyy-MM-dd")
+                    }),
+                    total = albums.Sum(album => album.count)
                 });
             });
 
@@ -275,10 +290,10 @@ public static partial class SpaGalleryEndpoints {
             description = album.Description,
             cover = album.Photos.Count == 0
                 ? null
-                : media.Thumb(album.Photos
+                : AlbumImage(album.Photos
                     .OrderByDescending(photo => photo.UploadedAt)
                     .ThenByDescending(photo => photo.Id)
-                    .First().Url),
+                    .First().Url, media),
             photoCount = album.Photos.Count,
             latestUpload = latest is null ? null : clock.ToLocal(latest.Value).ToString("yyyy-MM-dd")
         };
@@ -286,12 +301,23 @@ public static partial class SpaGalleryEndpoints {
 
     private static object PhotoPayload(AlbumPhoto photo, SiteClock clock, MediaUrls media) => new {
         id = photo.Id,
-        url = photo.Url,
-        thumb = media.Thumb(photo.Url),
+        url = AlbumImage(photo.Url),
+        thumb = AlbumImage(photo.Url, media),
         caption = photo.Caption,
         uploadedAt = clock.ToLocal(photo.UploadedAt).ToString("yyyy-MM-dd HH:mm"),
         uploadedOn = clock.ToLocal(photo.UploadedAt).ToString("yyyy-MM-dd")
     };
+
+    // 新旧数据库都保留种子记录的原始路径。只为这 12 个内置示例提供新版图像。
+    private static string AlbumImage(string url, MediaUrls? thumbnail = null) {
+        const string prefix = "/gallery-samples/sample-";
+        if (url.StartsWith(prefix, StringComparison.Ordinal) && url.Length == prefix.Length + 6 &&
+            url.EndsWith(".svg", StringComparison.Ordinal) &&
+            int.TryParse(url.AsSpan(prefix.Length, 2), out var number) && number is >= 1 and <= 12) {
+            return $"{prefix}{number:D2}{(thumbnail is null ? "" : "-thumb")}.webp";
+        }
+        return thumbnail?.Thumb(url) ?? url;
+    }
 
     public sealed record AlbumRequest(string? Title, string? Description);
 }

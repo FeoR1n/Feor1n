@@ -4,11 +4,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#1766bb" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#10233d" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#070d15">
     <title>@ViewData["Title"]</title>
     <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="apple-touch-icon" href="/assets/icons/icon-180.png?v=2">
+    <link rel="apple-touch-icon" href="/assets/icons/icon-180.png?v=3">
     <link rel="icon" href="/spa/coast/icon.svg">
     <script>
         (function () {
@@ -23,9 +22,17 @@
     </script>
     <link rel="stylesheet" href="@Assets.Url("spa/coast/shore.css")">
     <link rel="stylesheet" href="@Assets.Url("assets/entrance.css")">
+    <script defer src="@Assets.Url("spa/coast/motion.js")"></script>
     <script defer src="@Assets.Url("spa/coast/surf.js")"></script>
 </head>
-<body class="shore-scene">
+<body class="entry">
+<picture class="entry-sky" aria-hidden="true">
+    <source media="(max-aspect-ratio: 13/20)" type="image/avif" srcset="/spa/coast/orbit-portrait.avif">
+    <source media="(max-aspect-ratio: 13/20)" type="image/webp" srcset="/spa/coast/orbit-portrait.webp">
+    <source type="image/avif" srcset="/spa/coast/orbit.avif">
+    <img src="/spa/coast/orbit.webp" fetchpriority="high" decoding="async" alt="">
+</picture>
+<shore-lights aria-hidden="true"></shore-lights>
 @Sprite()
 @RenderBody()
 </body>

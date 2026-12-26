@@ -88,6 +88,20 @@
   border-radius: 15px;
 }
 .reveal-answers > div:last-child, .history-answer:last-child { background: var(--card-mint) }
+.reveal-answers > div:first-child { position: relative; z-index: 1 }
+.answer-join {
+  position: absolute;
+  top: calc(50% - 15px);
+  right: -22px;
+  width: 30px;
+  height: 30px;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+  fill: var(--accent-soft);
+  pointer-events: none;
+}
 :is(.reveal-answers,.history-answers,.waiting-state) header { display: flex; gap: 10px; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--muted); margin-bottom: 8px }
 :is(.reveal-answers,.history-answers,.waiting-state) time { font-size: 13px }
 .waiting-state small { display: block; margin-top: 14px }
@@ -125,8 +139,31 @@
   .affinity-stats dd { font-size: 26px }
   .reveal-answers, .history-answers { grid-template-columns: minmax(0,1fr); gap: 10px }
   .reveal-answers > div, .history-answer, .waiting-state { padding: 14px }
+  .answer-join { top: auto; bottom: -20px; right: calc(50% - 15px) }
 }
 @media (max-width: 365px) {
   .today-card::before { display: none }
   .today-card > header { padding-right: 0 }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .answer-option input:checked ~ .answer-check { animation: answer-settle .3s ease-out }
+  .answer-option input:checked ~ .answer-check path {
+    stroke-dasharray: 1;
+    animation: answer-tick .22s .07s ease-out backwards;
+  }
+  .reveal-answers > div { animation: answer-arrive .4s cubic-bezier(.2,.72,.26,1) backwards }
+  .reveal-answers > div:last-child { animation-delay: .11s }
+  .answer-join { animation: answer-meet .44s .28s ease-out backwards }
+
+  @keyframes answer-settle {
+    from { transform: scale(.55) }
+    62% { transform: scale(1.13) }
+  }
+  @keyframes answer-tick { from { stroke-dashoffset: 1 } }
+  @keyframes answer-arrive { from { opacity: .25; transform: translateY(10px) } }
+  @keyframes answer-meet {
+    from { opacity: 0; transform: scale(.5) }
+    55% { opacity: 1; transform: scale(1.12) }
+  }
 }

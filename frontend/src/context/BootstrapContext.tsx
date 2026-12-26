@@ -4,7 +4,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { api, ApiError, setAntiforgeryToken } from '../lib/api';
-import type { BootstrapData, HeartbeatSummary } from '../lib/types';
+import type { BootstrapData } from '../lib/types';
 
 type ThemeMode = 'auto' | 'light' | 'dark';
 
@@ -14,7 +14,6 @@ interface BootstrapContextValue {
   error: string | null;
   themeMode: ThemeMode;
   setThemeMode: (mode: ThemeMode) => void;
-  setHeartbeat: (summary: HeartbeatSummary) => void;
   refresh: () => void;
 }
 
@@ -45,7 +44,7 @@ export function BootstrapProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<BootstrapData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [themeMode, setThemeModeState] = useState<ThemeMode>(() => savedMode() ?? 'auto');
+  const [themeMode, setThemeModeState] = useState<ThemeMode>(() => savedMode() ?? (document.documentElement.dataset.colorMode as ThemeMode) ?? 'auto');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -91,16 +90,13 @@ export function BootstrapProvider({ children }: { children: ReactNode }) {
 
   const setThemeMode = useCallback((mode: ThemeMode) => {
     try { localStorage.setItem(STORAGE_KEY, mode); } catch { /* 仅在当前页面生效 */ }
+    applyTheme(mode);
     setThemeModeState(mode);
   }, []);
 
-  const setHeartbeat = useCallback((summary: HeartbeatSummary) => {
-    setData((prev) => (prev ? { ...prev, heartbeat: { ...prev.heartbeat, summary } } : prev));
-  }, []);
-
   const value = useMemo(
-    () => ({ data, loading, error, themeMode, setThemeMode, setHeartbeat, refresh: load }),
-    [data, loading, error, themeMode, setThemeMode, setHeartbeat, load],
+    () => ({ data, loading, error, themeMode, setThemeMode, refresh: load }),
+    [data, loading, error, themeMode, setThemeMode, load],
   );
 
   return <BootstrapContext.Provider value={value}>{children}</BootstrapContext.Provider>;

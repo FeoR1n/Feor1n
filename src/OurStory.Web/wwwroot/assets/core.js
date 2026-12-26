@@ -29,8 +29,11 @@
   }
 
   applyMode(root.dataset.themeMode);
-  document.querySelector('.theme-button').addEventListener('click', () => {
-    changeMode(root.dataset.theme === 'dark' ? 'light' : 'dark');
+  const themeButton = document.querySelector('.theme-button');
+  themeButton.addEventListener('click', () => {
+    const apply = () => changeMode(root.dataset.theme === 'dark' ? 'light' : 'dark');
+    if (window.shoreTheme) window.shoreTheme(themeButton, apply);
+    else apply();
   });
   selector.addEventListener('change', () => changeMode(selector.value));
   darkQuery.addEventListener('change', () => {

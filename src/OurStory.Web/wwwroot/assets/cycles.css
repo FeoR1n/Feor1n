@@ -421,6 +421,27 @@
 .cycle-calendar .calendar-day-secondary { font-size: 12px }
 .cycle-calendar .calendar-day.is-today:not(.has-intimacy) .calendar-day-number { color: #fff; background: #1768d8 }
 .cycle-calendar .calendar-day.is-selected { box-shadow: 0 0 0 1.5px var(--accent) }
+@media (prefers-reduced-motion: no-preference) {
+    .cycle-calendar .calendar-day.is-selected::before {
+        content: '';
+        position: absolute;
+        width: 28px;
+        height: 28px;
+        border: 1px solid var(--accent);
+        border-radius: 50%;
+        pointer-events: none;
+        opacity: 0;
+        animation: cycle-ripple .38s ease-out;
+    }
+    .cycle-agenda [data-agenda-phase] .cycle-phase { animation: cycle-phase-in .22s ease-out }
+    @keyframes cycle-ripple {
+        from { opacity: .7; transform: scale(.68) }
+        to { opacity: 0; transform: scale(1.8) }
+    }
+    @keyframes cycle-phase-in {
+        from { opacity: .5; transform: translateY(4px) }
+    }
+}
 .cycle-day-marks { padding: 0 }
 .cycle-calendar-legend summary { display: flex; align-items: center; justify-content: space-between; cursor: pointer; min-height: 44px; color: var(--muted); font-size: 14px }
 .cycle-calendar-legend summary::-webkit-details-marker { display: none }

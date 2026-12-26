@@ -1,122 +1,321 @@
+:root {
+  --ink: #fff9ee;
+  --sky: #070d15;
+  --ember: #ff8a55;
+  --muted: #c4c9d1;
+  --hairline: #e4edf454;
+  --action: var(--ink);
+  --arrow: var(--ember);
+  --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  --edge: clamp(22px, 6vw, 72px);
+  color-scheme: dark;
+  background: var(--sky);
+  -webkit-text-size-adjust: 100%;
+}
+:root[data-theme=dark] {
+  --action: var(--ember);
+  --arrow: var(--ink);
+  --hairline: #d4ddeb47;
+  --ink: #f6f4f1;
+}
 * { box-sizing: border-box }
-body {
+body.entry {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
   min-height: 100vh;
   min-height: 100svh;
-  margin: 0;
   display: grid;
-  grid-template-rows: 1fr auto 1fr;
-  color: white;
-  font: 15px/1.6 'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif;
-  padding: max(env(safe-area-inset-top), 30px) 4.6vw max(env(safe-area-inset-bottom), 30px);
+  grid-template-rows: 1fr auto auto;
+  grid-template-columns: minmax(0,1fr);
+  color: var(--ink);
+  font: 15px/1.5 Arial, system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  padding: 0 var(--edge) max(18px, env(safe-area-inset-bottom));
+  -webkit-font-smoothing: antialiased;
 }
 .icon-sprite { display: none }
-.icon { width: 1.2em; height: 1.2em; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; fill: none }
-header { display: flex; align-items: center; justify-content: space-between; align-self: start; gap: 14px; padding-bottom: 30px }
-.shore-brand { min-width: 0; text-shadow: 0 2px 10px #10367530 }
-main { margin-left: 6.6vw }
-.name-chip {
-  padding: 0 10px;
+.icon {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.65;
+  fill: none;
+}
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent }
+button:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px }
+
+/* 画面锚定在第一行，表单高度变化时，岸边的人仍在标题上方。 */
+.entry-sky,body > shore-lights {
+  position: absolute;
+  z-index: -2;
+  grid-row: 1 / 2;
+  inset: 0 0 auto;
+  height: 126%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.entry-sky img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 75% }
+.entry-sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#060d1644, transparent 24%, transparent 70%, #070d15b8 82%, var(--sky) 99%);
+}
+body > shore-lights { --waterline: 10%; z-index: -1 }
+.entry-sky::before {
+  position: absolute;
+  content: '';
+  inset: 0;
+  background:
+    radial-gradient(circle at 16% 17%, #fff9 0 .7px, transparent 1px),
+    radial-gradient(circle at 37% 8%, #fff8 0 .7px, transparent 1px),
+    radial-gradient(circle at 26% 23%, #ffd5bbd9 0 .5px, transparent 1px),
+    radial-gradient(circle at 67% 18%, #fffd 0 .6px, transparent 1px),
+    radial-gradient(circle at 81% 26%, #fff9 0 .6px, transparent 1px),
+    radial-gradient(circle at 56% 10%, #cef2ff99 0 .6px, transparent 1px),
+    radial-gradient(circle at 93% 30%, #fff8 0 .6px, transparent 1px);
+}
+header {
+  align-self: start;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  margin-top: max(16px, env(safe-area-inset-top));
+}
+.shore-brand {
+  min-width: 0;
+  gap: 8px;
+  font: 700 26px/1 Arial, system-ui, sans-serif;
+  letter-spacing: -.055em;
+}
+.shore-brand::before { width: 34px; height: 32px; background: var(--ink) }
+.entry .shore-tools { gap: 8px; flex: none; white-space: nowrap }
+:root .entry .shore-tools button {
+  height: 44px;
+  min-width: 44px;
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+  background: #0f172440;
+  backdrop-filter: none;
+}
+:root .entry .shore-tools .shore-audio { border-color: transparent; background: transparent; padding-inline: 10px; font-size: 13px }
+.entry .shore-tools .shore-audio[aria-pressed=true] { color: var(--ember) }
+.entry .shore-tools .shore-audio i { color: var(--ember) }
+.entry .shore-tools .shore-audio i b { width: 1.5px }
+[data-theme=dark] .moon, [data-theme=light] .sun,
+input[type=password] + .shore-eye .hide, input[type=text] + .shore-eye .show { display: none }
+
+main { justify-self: center; width: min(440px,100%); position: relative }
+.entry-title { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.entry-title h1 {
+  margin: 0;
+  font: 600 clamp(29px, 3.7svh, 36px)/1.24 system-ui, sans-serif;
+  letter-spacing: .015em;
+}
+.entry-title p {
+  margin: 0;
+  font: 10px/1.45 var(--mono);
+  letter-spacing: .15em;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.entry-title p::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ember);
+  box-shadow: 0 0 12px #ff8a558c;
+}
+form { margin-top: 12px; display: grid; gap: 6px }
+.entry-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--hairline);
+  min-width: 0;
+  min-height: clamp(52px, 6.9svh, 64px);
+}
+.entry-field::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--ember);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.entry-field:focus-within::after { transform: scaleX(1) }
+.entry-field label { display: grid; place-items: center; color: var(--muted); height: 44px; cursor: text }
+.entry-field:focus-within label, .entry .shore-eye:hover { color: var(--ember) }
+.entry-field label span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(100%) }
+.entry-field input {
+  -webkit-appearance: none;
+  appearance: none;
   border: 0;
-  background: var(--shore-chip);
-  color: var(--shore-blue);
-  font: 500 12px/28px system-ui,sans-serif;
-  border-radius: 8px;
-  white-space: nowrap;
-  cursor: pointer;
-  max-width: 24%;
+  border-radius: 0;
+  background: none;
+  flex: 1;
+  width: 100%;
+  height: 46px;
+  min-width: 0;
+  padding: 0 4px;
+  font: 16px/1.4 system-ui, sans-serif;
+  color: var(--ink);
+  caret-color: var(--ember);
+  outline: 0;
+}
+.entry-field input::placeholder { color: var(--muted); opacity: .9; font-size: 15px }
+.entry-field input[type=password] { letter-spacing: .15em }
+.entry-field input[type=password]::placeholder { letter-spacing: normal }
+.entry-field .shore-eye { color: var(--muted) }
+.name-chip {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-items: center;
   flex: none;
+  min-width: 44px;
+  max-width: 24%;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+}
+.name-chip span {
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 30px;
+  background: #fff8ef24;
+  font: 500 13px/32px system-ui, sans-serif;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: background .18s, color .18s;
 }
-.name-chip + .name-chip { margin-left: 6px }
-.name-chip:hover, .name-chip[aria-pressed="true"] { background: #1969cf; color: white }
-.shore-error { display: flex; align-items: center; gap: 7px }
-input[type=password] + .shore-eye .hide, input[type=text] + .shore-eye .show,
-[data-theme=dark] .moon, [data-theme=light] .sun { display: none }
-button:focus-visible { outline: 3px solid var(--shore-blue); outline-offset: 3px }
-footer { align-self: end; padding-top: 30px; font: 13px Arial,sans-serif; letter-spacing: .04em; text-shadow: 0 1px 5px #0030619c; overflow-wrap: anywhere }
-@media (max-width: 1020px) {
-  main { margin-left: 1vw }
-  body.shore-scene { background-position: 69% center }
-  .shore-pane { max-width: 45vw; padding: 30px }
+[data-theme=dark] .name-chip span { border-color: var(--hairline); background: transparent }
+.entry .name-chip[aria-pressed=true] span { background: #ff8a5524; border-color: #ff926488; color: #ffae84 }
+:root .entry .shore-error { color: #ffad92; display: flex; align-items: center; gap: 7px; margin-top: 6px }
+.shore-error .icon { flex: none; width: 18px }
+.entry .shore-submit {
+  position: relative;
+  margin-top: 18px;
+  border: 0;
+  padding: 0 58px;
+  min-height: 54px;
+  background: var(--action);
+  color: #0e131d;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  border-radius: 40px;
 }
-@media (max-width: 920px) and (min-width: 701px) {
-  .shore-pane { max-width: max(45vw,345px); padding: 26px }
-  .shore-pane h1 { font-size: 30px }
-  .name-chip { padding-inline: 7px }
+.shore-submit span {
+  position: absolute;
+  inset: 5px 5px 5px auto;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--arrow);
 }
-@media (max-width: 700px), (max-aspect-ratio: 4/5) {
-  body.shore-scene {
-    --picture: max(49svh, 72vw);
-    isolation: isolate;
-    background: var(--shore-base);
-    padding: max(env(safe-area-inset-top), 18px) 5vw max(env(safe-area-inset-bottom), 16px);
-    grid-template-rows: 1fr auto auto;
+.shore-submit .icon { width: 23px; height: 23px; stroke-width: 1.85 }
+.shore-submit:hover svg { transform: translateX(2px) }
+footer {
+  justify-self: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 20px;
+  color: #a8b1bf;
+  font: 11px/1.5 var(--mono);
+  letter-spacing: .06em;
+}
+@media (min-aspect-ratio: 13/20) {
+  .entry-sky,body > shore-lights { height: 120% }
+}
+@media (max-height: 785px) and (orientation: portrait) {
+  body.entry { padding-bottom: max(14px, env(safe-area-inset-bottom)) }
+  form { margin-top: 6px; gap: 3px }
+  .entry .shore-submit { margin-top: 14px; min-height: 50px }
+  footer { margin-top: 15px }
+}
+@media (max-height: 706px) and (orientation: portrait) {
+  .entry-title h1 { font-size: 26px }
+  .entry-field { min-height: 47px }
+  .entry .shore-submit { margin-top: 12px; min-height: 48px }
+  footer { display: none }
+  header { margin-top: max(10px, env(safe-area-inset-top)) }
+}
+@media (max-height: 625px) and (orientation: portrait) {
+  .entry-sky img { object-position: 50% 65% }
+  .entry-sky::after { background: linear-gradient(#070d15d9, #070d155c 12%, transparent 22%,transparent 70%,#070d15b8 83%,var(--sky) 99%) }
+}
+@media (max-width: 358px) {
+  :root { --edge: 16px }
+  .entry-title p { font-size: 9px }
+  .entry-field { gap: 6px }
+  .name-chip span { font-size: 12px; padding-inline: 9px }
+  .shore-brand { font-size: 23px; gap: 5px }
+  .entry .shore-tools { gap: 3px }
+  :root .entry .shore-tools .shore-audio { padding-inline: 6px }
+}
+@media (orientation: landscape) {
+  :root { --edge: clamp(24px, 4.5vw, 92px) }
+  body.entry {
+    grid-template-rows: 1fr auto 1fr;
+    padding-inline: max(var(--edge),env(safe-area-inset-left)) max(var(--edge),env(safe-area-inset-right));
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
   }
-  body::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 0 0 auto;
-    height: calc(var(--picture) * 1.24);
-    background: linear-gradient(transparent 75%,var(--shore-base)), var(--shore-art) 80% 50% / cover;
+  .entry-sky,body > shore-lights { grid-row: auto; height: auto; inset: 0 }
+  .entry-sky img { object-position: calc(50% + 16vw) center }
+  .entry-sky::after {
+    background: linear-gradient(to right,var(--sky) 17%,#070d15cb 30%,transparent 53%),
+      linear-gradient(to top, #070d158a, transparent 34%);
   }
-  header { min-height: calc(var(--picture) - 32px); align-items: start }
-  .shore-brand { padding-top: 3px }
-  .shore-pane { margin: 0 auto; max-width: 424px; padding: 26px }
-  footer { text-align: center; padding-top: 19px; font-size: 12px }
+  header { margin-top: max(28px, env(safe-area-inset-top)) }
+  .shore-brand { font-size: 33px; gap: 11px }
+  .shore-brand::before { width: 42px; height: 38px }
+  main { justify-self: start; width: min(36vw,416px); margin-left: 4vw }
+  .entry-title { align-items: start; flex-direction: column-reverse; gap: 18px }
+  .entry-title h1 { font-size: clamp(35px,4vw,57px) }
+  .entry-title p { font-size: 11px; letter-spacing: .2em }
+  form { margin-top: 26px; gap: 12px }
+  .entry-field { min-height: 62px }
+  .entry .shore-submit { min-height: 58px; margin-top: 22px }
+  footer { justify-self: start; align-self: end }
 }
-@media (max-width: 380px) {
-  .shore-pane { padding: 22px 18px }
-  .name-chip { padding-inline: 6px; font-size: 11px }
-  .shore-field input::placeholder { font-size: 13px }
+@media (orientation: landscape) and (max-width: 1050px) {
+  .entry-sky img { object-position: calc(50% + 20vw) center }
+  .entry-sky::after { background: linear-gradient(to right,var(--sky) 21%,#070d15c9 37%,transparent 54%) }
+  main { margin-left: 1vw; width: min(40vw,380px) }
+  .name-chip span { padding-inline: 9px }
 }
-@media (max-height: 630px) and (min-width: 701px) {
-  body { padding-block: 14px }
-  header, footer { padding-block: 0 10px }
-  .shore-pane { padding: 24px 32px }
-  .shore-pane form { gap: 14px; margin-top: 18px }
-  footer { padding-block: 14px 0 }
+@media (orientation: landscape) and (max-height: 575px) {
+  body.entry { grid-template-rows: auto 1fr; padding-bottom: max(12px,env(safe-area-inset-bottom)) }
+  .entry-sky::after { background: linear-gradient(to right,var(--sky) 21%,#070d15df 35%,transparent 57%) }
+  header { margin: max(8px, env(safe-area-inset-top)) 0 8px }
+  .shore-brand { font-size: 24px; gap: 6px }
+  .shore-brand::before { width: 32px; height: 30px }
+  main { margin-left: 0; width: min(45vw,365px); align-self: center }
+  .entry-title { display: block }
+  .entry-title p,footer { display: none }
+  .entry-title h1 { font-size: 26px }
+  form { margin-top: 7px; gap: 2px }
+  .entry-field { min-height: 48px; gap: 6px }
+  .entry .shore-submit { min-height: 46px; margin-top: 12px }
 }
-@media (min-width: 701px) and (min-aspect-ratio: 4/5) {
-  body.shore-scene { background-image: linear-gradient(0deg,#06294c54, transparent 12%), var(--shore-art) }
+@media (prefers-reduced-motion: no-preference) {
+  .entry-title,form { animation: entry-rise .48s cubic-bezier(.2,.76,.24,1) backwards }
+  form { animation-delay: .05s }
+  .entry-field::after { transition: transform .28s cubic-bezier(.2,.76,.24,1) }
+  .name-chip span,.shore-submit span { transition: background .2s, color .2s, border-color .2s }
 }
-/* 竖屏给口令输入和提交留足高度，横屏与平板保留海岸全景。 */
-@media (max-height: 780px) and (orientation: portrait) and (max-width: 700px) {
-  body.shore-scene { --picture: max(46svh, 70vw); padding-block: max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom)) }
-  .shore-pane { padding-block: 21px }
-  .shore-pane form { margin-top: 15px; gap: 12px }
-  .shore-pane label { margin-bottom: 6px }
-  .shore-pane h1 { font-size: 28px }
-  .shore-pane .shore-submit { margin-top: 2px }
-  footer { padding-top: 14px }
-}
-@media (max-height: 680px) and (orientation: portrait) {
-  body.shore-scene { --picture: max(44svh, 68vw) }
-  .shore-pane { padding: 16px 18px }
-  .shore-pane form { margin-top: 11px; gap: 10px }
-  .shore-pane h1 { font-size: 26px }
-  .shore-field input { height: 44px }
-  .shore-pane .shore-submit { min-height: 46px }
-  .shore-pane .shore-label { margin-bottom: 2px }
-  footer { padding-top: 11px }
-}
-@media (max-height: 500px) and (orientation: landscape) {
-  body.shore-scene { grid-template-rows: auto 1fr; gap: 10px; padding: max(10px,env(safe-area-inset-top)) max(4vw,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(4vw,env(safe-area-inset-left)); background: var(--shore-base) var(--shore-art) 72% 65% / cover }
-  body::before, .shore-pane .shore-label, footer { display: none }
-  header { min-height: 0; padding: 0 }
-  .shore-brand { font-size: 23px }
-  .shore-pane { width: min(53vw,368px); margin: auto 0; max-width: none; padding: 16px 18px; border-radius: 20px }
-  .shore-pane h1 { font-size: 24px }
-  .shore-pane::before { top: 6px; width: 21% }
-  .shore-pane form { gap: 9px; margin-top: 10px }
-  .shore-pane label { font-size: 13px; margin-bottom: 3px }
-  .shore-field input { height: 41px; font-size: 16px }
-  .shore-pane .shore-submit { min-height: 42px; margin: 3px 0 0 }
-  .name-chip { padding-inline: 6px }
-}
-@media (max-height: 350px) and (orientation: landscape) {
-  .shore-pane h1,.shore-pane::before { display: none }
-  .shore-pane form { margin: 0 }
-}
+@keyframes entry-rise { from { opacity: 0; transform: translateY(10px) } }

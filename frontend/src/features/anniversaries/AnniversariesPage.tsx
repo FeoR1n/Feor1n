@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type TouchEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarHeart, ChevronLeft, ChevronRight, LockKeyhole, Plus } from 'lucide-react';
-import { api } from '../../lib/api';
+import { anniversaryList, anniversaryMonth } from '../../lib/api';
 import { useBootstrap } from '../../context/BootstrapContext';
 import { formatDate } from '../../lib/time';
 import { EmptyState, ErrorState, LoadingLine, PageIntro } from '../../components/editorial';
-import type { AnniversariesData, CalendarData, TimelineData } from '../../lib/types';
+import type { AnniversaryCounts, AnniversaryList, AnniversaryMonth } from '../../lib/types';
 import './anniversaries.css';
 
 const views = [
@@ -16,19 +16,15 @@ const views = [
 
 export default function AnniversariesPage() {
   const { data } = useBootstrap();
-  const [overview, setOverview] = useState<AnniversariesData | null>(null);
+  const [counts, setCounts] = useState<AnniversaryCounts | null>(null);
   const [params, setParams] = useSearchParams();
   const tab = views.find(([key]) => key === params.get('view'))?.[0] ?? 'timeline';
-  useEffect(() => {
-    void api.anniversaries().then(setOverview).catch(() => {});
-  }, []);
-
   return (
     <div className="anniversaries-page shell">
       <PageIntro eyebrow="Anniversaries" title="纪念日"
-        meta={overview ? [
-          `${overview.items.length} 个纪念日`,
-          overview.privateCount > 0 && `${overview.privateCount} 个私密`,
+        meta={counts ? [
+          `${counts.totalCount} 个纪念日`,
+          counts.privateCount > 0 && `${counts.privateCount} 个私密`,
         ] : []}
         actions={data?.me.isOwner &&
           <a className="btn btn--solid" href="/admin/anniversaries/edit"><Plus />添加纪念日</a>}
@@ -39,30 +35,38 @@ export default function AnniversariesPage() {
             onClick={() => setParams({ view: key }, { replace: true })}>{label}</button>
         ))}
       </div>
-      {tab === 'calendar' ? <CalendarPanel /> : <DayList key={tab} upcoming={tab === 'upcoming'} />}
+      {tab === 'calendar'
+        ? <CalendarPanel onCounts={setCounts} />
+        : <DayList key={tab} upcoming={tab === 'upcoming'} onCounts={setCounts} />}
     </div>
   );
 }
 
-function DayList({ upcoming }: { upcoming: boolean }) {
-  const [data, setData] = useState<TimelineData | null>(null);
+type PanelProps = { onCounts: (counts: AnniversaryCounts) => void };
+
+function DayList({ upcoming, onCounts }: PanelProps & { upcoming: boolean }) {
+  const [data, setData] = useState<AnniversaryList | null>(null);
   const [skip, setSkip] = useState(0);
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
+    const { signal } = controller;
     setLoading(true);
     setFailed(false);
-    void (upcoming ? api.upcoming(skip) : api.timeline(skip))
+    void anniversaryList(upcoming ? 'upcoming' : 'timeline', skip, signal)
       .then(payload => {
-        if (active) setData(prev => skip && prev ? { ...payload, items: [...prev.items, ...payload.items] } : payload);
+        if (signal.aborted) return;
+        const { totalCount, privateCount } = payload;
+        onCounts({ totalCount, privateCount });
+        setData(prev => skip && prev ? { ...payload, items: [...prev.items, ...payload.items] } : payload);
       })
-      .catch(() => active && setFailed(true))
-      .finally(() => active && setLoading(false));
-    return () => { active = false; };
-  }, [skip, upcoming, retry]);
+      .catch(() => { if (!signal.aborted) setFailed(true); })
+      .finally(() => { if (!signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [skip, upcoming, retry, onCounts]);
 
   return (
     <>
@@ -83,11 +87,11 @@ function DayList({ upcoming }: { upcoming: boolean }) {
                 <div className="day-copy">
                   <h2>{item.title}</h2>
                   <p>{[item.kindName, upcoming ? formatDate(item.nextDate ?? item.originalDate) :
-                    item.lunarDate && `农历${item.lunarDate}`, !upcoming && item.repeatYearly && '每年重复'].filter(Boolean).join(' · ')}
+                    item.lunarDate, !upcoming && item.repeatYearly && '每年重复'].filter(Boolean).join(' · ')}
                     {item.isPrivate && <LockKeyhole aria-label="私密" />}
                   </p>
                 </div>
-                {item.coverThumb && <img src={item.coverThumb} loading="lazy" alt="" />}
+                {item.coverThumb && <img src={item.coverThumb} loading="lazy" decoding="async" alt="" />}
                 <ChevronRight aria-hidden="true" />
               </Link>
             </li>
@@ -103,33 +107,86 @@ function DayList({ upcoming }: { upcoming: boolean }) {
   );
 }
 
-type CalendarQuery = Parameters<typeof api.calendar>[0];
+type CalendarQuery = Parameters<typeof anniversaryMonth>[0];
+type Direction = 'next' | 'previous';
 
-function CalendarPanel() {
-  const [data, setData] = useState<CalendarData | null>(null);
+function CalendarPanel({ onCounts }: PanelProps) {
+  const [data, setData] = useState<AnniversaryMonth | null>(null);
   const [query, setQuery] = useState<CalendarQuery>({ calendar: 'solar' });
   const [selected, setSelected] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const [pending, setPending] = useState(false);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const lastMonth = useRef('');
+  const [direction, setDirection] = useState<Direction | null>(null);
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
+    const { signal } = controller;
     setFailed(false);
-    void api.calendar(query).then(payload => {
-      if (!active) return;
+    setPending(true);
+    void anniversaryMonth(query, signal).then(payload => {
+      if (signal.aborted) return;
+      const { cells, totalCount, privateCount } = payload;
+      const first = cells.find(cell => !cell.outside)!;
+      const day = cells.find(cell => !cell.outside && cell.isToday)
+        ?? cells.find(cell => !cell.outside && cell.records.length > 0) ?? first;
+      const before = lastMonth.current;
+      setDirection(!before || first.solarDate === before ? null : first.solarDate > before ? 'next' : 'previous');
+      lastMonth.current = first.solarDate;
+      setSelected(day.solarDate);
       setData(payload);
-      setSelected(payload.cells.find(c => c.isToday)?.solarDate ?? null);
-    }).catch(() => active && setFailed(true));
-    return () => { active = false; };
-  }, [query]);
+      onCounts({ totalCount, privateCount });
+    }).catch(() => { if (!signal.aborted) setFailed(true); })
+      .finally(() => { if (!signal.aborted) setPending(false); });
+    return () => controller.abort();
+  }, [query, onCounts]);
 
-  if (failed) return <ErrorState description="月历加载失败。" onRetry={() => setQuery({ ...query })} />;
-  if (!data) return <LoadingLine />;
+  const error = failed && <ErrorState description="月历加载失败。" onRetry={() => setQuery({ ...query })} />;
+  if (!data) return error || <LoadingLine />;
 
   const { year, month, leap, calendar } = data;
   const selectedCell = data.cells.find(cell => cell.solarDate === selected);
   const minYear = Math.min(data.minimumYear, year);
+
+  function step(direction: Direction) {
+    if (!data) return;
+    setQuery(previous => {
+      // 连按时从上一次请求的月份继续。闰月和跨年优先沿用服务端给出的顺序。
+      if (previous.calendar === calendar && previous.year && previous.month) {
+        const delta = direction === 'next' ? 1 : -1;
+        if (calendar === 'solar') {
+          const target = new Date(previous.year, previous.month - 1 + delta, 1);
+          return { calendar, year: target.getFullYear(), month: target.getMonth() + 1 };
+        }
+        if (previous.year === year) {
+          const key = `${previous.month}${previous.leap ? '-leap' : ''}`;
+          const index = data.months.findIndex(item => item.value === key);
+          const option = index >= 0 && data.months[index + delta];
+          if (option) return monthQuery(year, option.value);
+        }
+      }
+      return { calendar, ...data[direction] };
+    });
+  }
+
+  function monthQuery(year: number, key: string) {
+    const [value, extra] = key.split('-');
+    return { calendar, year, month: Number(value), leap: extra === 'leap' };
+  }
+
+  function swipe(event: TouchEvent) {
+    const origin = start.current;
+    start.current = null;
+    if (!origin || event.touches.length) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - origin.x;
+    const dy = touch.clientY - origin.y;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 'next' : 'previous');
+  }
+
   return (
-    <section className="calendar" aria-label="月历">
+    <section className="calendar" aria-label="月历" aria-busy={pending}>
       <div className="calendar-toolbar">
         <div className="switch-calendar" role="group" aria-label="历法">
           <button type="button" aria-pressed={calendar === 'solar'} onClick={() => setQuery({ calendar: 'solar' })}>公历</button>
@@ -138,42 +195,42 @@ function CalendarPanel() {
         <button type="button" className="text-link" onClick={() => setQuery({ calendar })}>回到今天</button>
       </div>
       <div className="calendar-nav">
-        <button type="button" className="chrome-btn" aria-label="上一个月"
-          onClick={() => setQuery({ calendar, ...data.previous })}><ChevronLeft /></button>
+        <button type="button" className="chrome-btn" aria-label="上一个月" onClick={() => step('previous')}><ChevronLeft /></button>
         <div>
-          <select aria-label="年份" value={year}
-            onChange={e => setQuery({ calendar, year: Number(e.target.value), month, leap })}>
+          <select aria-label="年份" value={year} onChange={e => setQuery({ calendar, year: Number(e.target.value), month, leap })}>
             {Array.from({ length: data.maximumYear - minYear + 1 }, (_, index) => minYear + index).map(value => (
               <option key={value} value={value}>{value} 年</option>
             ))}
           </select>
-          <select aria-label="月份" value={data.monthKey} onChange={e => {
-            const [value, extra] = e.target.value.split('-');
-            setQuery({ calendar, year, month: Number(value), leap: extra === 'leap' });
-          }}>
+          <select aria-label="月份" value={data.monthKey} onChange={e => setQuery(monthQuery(year, e.target.value))}>
             {data.months.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </div>
-        <button type="button" className="chrome-btn" aria-label="下一个月"
-          onClick={() => setQuery({ calendar, ...data.next })}><ChevronRight /></button>
+        <button type="button" className="chrome-btn" aria-label="下一个月" onClick={() => step('next')}><ChevronRight /></button>
       </div>
-      <div className="calendar-grid">
+      {error}
+      <div className="calendar-grid" onTouchStart={event => {
+        const finger = event.touches[0];
+        start.current = event.touches.length === 1 ? { x: finger.clientX, y: finger.clientY } : null;
+      }} onTouchCancel={() => { start.current = null; }} onTouchEnd={swipe}>
         {['一', '二', '三', '四', '五', '六', '日'].map(day => <span key={day}>{day}</span>)}
-        {data.cells.map(cell => (
-          <button key={cell.solarDate} type="button" className={`calendar-cell${cell.outside ? ' is-outside' : ''}`}
-            aria-label={`${cell.solarLabel} ${cell.lunarLabel}，${cell.records.length} 个纪念日`}
-            aria-current={cell.isToday ? 'date' : undefined} aria-pressed={cell.solarDate === selected}
-            onClick={() => {
-              setSelected(cell.solarDate);
-              requestAnimationFrame(() => {
-                document.querySelector('.calendar-day')?.scrollIntoView({ block: 'nearest' });
-              });
-            }}>
-            {cell.primary}
-            <span>{cell.secondary}</span>
-            {!!cell.records.length && <i aria-hidden="true" />}
-          </button>
-        ))}
+        <div className="calendar-month" key={`${calendar}-${year}-${data.monthKey}`} data-direction={direction}>
+          {data.cells.map(cell => (
+            <button key={cell.solarDate} type="button" className={`calendar-cell${cell.outside ? ' is-outside' : ''}`}
+              aria-label={`${cell.solarLabel} ${cell.lunarLabel}，${cell.records.length} 个纪念日`}
+              aria-current={cell.isToday ? 'date' : undefined} aria-pressed={cell.solarDate === selected}
+              onClick={() => {
+                setSelected(cell.solarDate);
+                requestAnimationFrame(() => {
+                  document.querySelector('.calendar-day')?.scrollIntoView({ block: 'nearest' });
+                });
+              }}>
+              {cell.primary}
+              <span>{cell.secondary}</span>
+              {!!cell.records.length && <i aria-hidden="true" />}
+            </button>
+          ))}
+        </div>
       </div>
       {selectedCell && (
         <div className="calendar-day" aria-live="polite">

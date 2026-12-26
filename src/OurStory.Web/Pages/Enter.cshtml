@@ -16,35 +16,31 @@
     </div>
 </header>
 
-<main class="shore-pane" id="main">
-    <p class="shore-label" lang="en">PRIVATE JOURNAL</p>
-    <h1>欢迎回来</h1>
+<main id="main">
+    <div class="entry-title">
+        <h1>欢迎回来</h1>
+        <p lang="en">PRIVATE JOURNAL</p>
+    </div>
     <form method="post">
         <input type="hidden" asp-for="ReturnUrl" />
-        <div>
-            <label asp-for="Name">名字</label>
-            <div class="shore-field">
-                @Icon("user-round")
-                <input type="text" asp-for="Name" autocomplete="off" required placeholder="输入或选择名字" />
-                @foreach (var name in new[] { Model.BoyName, Model.GirlName }) {
-                    <button type="button" class="name-chip" data-name="@name" title="@name" aria-pressed="false">@name</button>
-                }
-            </div>
+        <div class="entry-field">
+            <label asp-for="Name">@Icon("user-round")<span>名字</span></label>
+            <input type="text" asp-for="Name" autocomplete="off" autocapitalize="off" enterkeyhint="next" required placeholder="你的名字" />
+            @foreach (var name in new[] { Model.BoyName, Model.GirlName }) {
+                <button type="button" class="name-chip" data-name="@name" title="@name" aria-pressed="false"><span>@name</span></button>
+            }
         </div>
-        <div>
-            <label asp-for="Code">访问口令</label>
-            <div class="shore-field">
-                @Icon("lock")
-                <input type="password" asp-for="Code" autocomplete="off" required placeholder="输入口令" />
-                <button class="shore-eye" type="button" aria-label="显示口令">
-                    @Icon("eye", "show")@Icon("eye-off", "hide")
-                </button>
-            </div>
+        <div class="entry-field">
+            <label asp-for="Code">@Icon("lock")<span>访问口令</span></label>
+            <input type="password" asp-for="Code" autocomplete="off" autocapitalize="off" enterkeyhint="go" required placeholder="访问口令" />
+            <button class="shore-eye" type="button" aria-label="显示口令">
+                @Icon("eye", "show")@Icon("eye-off", "hide")
+            </button>
         </div>
         @if (!string.IsNullOrEmpty(Model.Error)) {
             <p class="shore-error" role="alert">@Icon("circle-alert")@Model.Error</p>
         }
-        <button class="shore-submit" type="submit">进入日记 @Icon("arrow-right")</button>
+        <button class="shore-submit" type="submit">进入日记 <span>@Icon("arrow-right")</span></button>
     </form>
 </main>
 <footer>© @DateTime.Now.Year @Model.SiteTitle</footer>
@@ -69,10 +65,17 @@
         codeInput.type = visible ? 'text' : 'password';
         eye.setAttribute('aria-label', visible ? '隐藏口令' : '显示口令');
     });
-    document.querySelector('#theme').addEventListener('click', () => {
+    const themeButton = document.querySelector('#theme');
+    themeButton.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark'));
+    function toggleTheme() {
         const root = document.documentElement;
         const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
         root.dataset.theme = theme;
+        themeButton.setAttribute('aria-pressed', String(theme === 'dark'));
         try { localStorage.setItem('cc-color-mode', theme); } catch {}
+    }
+    themeButton.addEventListener('click', () => {
+        if (window.shoreTheme) window.shoreTheme(themeButton, toggleTheme);
+        else toggleTheme();
     });
 </script>

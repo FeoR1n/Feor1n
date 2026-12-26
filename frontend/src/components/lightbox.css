@@ -1,0 +1,259 @@
+/* 原生全屏对话框置于站点导航之上，所有尺寸含手机安全区。 */
+body:has(.lightbox[open]) { overflow: hidden }
+.lightbox {
+  --lb-paper: #fff8ef;
+  --lb-mist: #cbdff5;
+  --lb-accent: #ff795e;
+  --lb-line: #cbdff538;
+  --lb-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --lb-edge: clamp(20px, 3.4vw, 60px);
+  --lb-top: 94px;
+  --lb-bottom: 111px;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--lb-paper);
+  line-height: 1.4;
+  isolation: isolate;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  color-scheme: dark;
+}
+.lightbox::backdrop { background: transparent }
+.lightbox-shade { position: absolute; inset: 0; background: #0b1021; pointer-events: none }
+.lightbox-shade canvas { width: 100%; height: 100%; opacity: 0 }
+.lightbox-shade canvas[data-ready] { opacity: .7 }
+.lightbox-shade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 14%, #0a0e2066 77%, #080917cc),
+    linear-gradient(#080b19aa, transparent 32%, transparent 58%, #090a18bf 90%, #090b19e8);
+}
+.lightbox-stage { position: absolute; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none }
+.lightbox-stage:focus { outline: none }
+.lightbox-track {
+  position: absolute;
+  inset: calc(var(--lb-top) + env(safe-area-inset-top)) 0 calc(var(--lb-bottom) + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.lightbox-frame {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  place-items: center;
+  padding-inline: calc(12px + env(safe-area-inset-left)) calc(12px + env(safe-area-inset-right));
+}
+.lightbox .lightbox-frame img {
+  grid-area: 1 / 1;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 3px;
+  object-fit: contain;
+  pointer-events: auto;
+  box-shadow: 0 16px 60px -12px #03040daa, 0 0 0 1px #e3edff20;
+  cursor: zoom-in;
+}
+.lightbox-frame[aria-hidden] img { pointer-events: none }
+.lightbox .lightbox-frame .lightbox-preview { width: 100%; height: 100%; box-shadow: none }
+.lightbox-frame [role=alert] {
+  grid-area: 1 / 1;
+  position: relative;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #090a19cc;
+  font-size: 14px;
+}
+.lightbox-loading { grid-area: 1 / 1; color: var(--lb-mist) }
+.lightbox button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: inherit;
+  padding: 0;
+}
+.lightbox button:focus-visible { outline: 2px solid var(--lb-mist); outline-offset: 2px }
+.lightbox button svg { width: 21px; height: 21px; stroke-width: 1.6 }
+.lightbox-head,.lightbox-foot {
+  position: absolute;
+  left: calc(var(--lb-edge) + env(safe-area-inset-left));
+  right: calc(var(--lb-edge) + env(safe-area-inset-right));
+  align-items: center;
+}
+.lightbox-head { top: calc(24px + env(safe-area-inset-top)); display: flex; gap: 4px }
+.lightbox-identity { margin-right: auto; display: flex; align-items: center; gap: 14px; min-width: 0 }
+.lightbox-identity > svg { width: 32px; height: 32px; stroke-width: 1.25; color: var(--lb-accent) }
+.lightbox-identity > div { min-width: 0 }
+.lightbox-identity p {
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 5px;
+}
+.lightbox-count {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font: 400 13px/1.15 var(--lb-mono);
+  letter-spacing: .06em;
+  color: var(--lb-mist);
+}
+.lightbox-count b { font-weight: 600; color: var(--lb-paper) }
+.lightbox-count span { font-size: 10px; letter-spacing: .2em; margin-right: 4px }
+.lightbox-head button { flex: none }
+.lightbox .lightbox-close { order: 3; border: 1px solid var(--lb-line); margin-left: 10px; background: #d5e8ff0b }
+.lightbox .lightbox-delete { color: var(--lb-mist) }
+.lightbox .lightbox-delete svg { width: 17px; height: 17px }
+.lightbox-foot {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  gap: 22px;
+}
+.lightbox-caption {
+  max-height: 62px;
+  overflow: auto;
+  font: 500 clamp(16px, 1.3vw, 20px)/1.5 var(--font-display);
+  letter-spacing: .03em;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.lightbox-caption time { display: block; font: 400 12px/1.7 var(--lb-mono); color: var(--lb-mist); letter-spacing: .03em }
+.lightbox-reel {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 0;
+}
+.lightbox-reel:not(:has(button:nth-child(5)))::before,
+.lightbox-reel:not(:has(button:nth-child(5)))::after {
+  content: '';
+  margin-inline: 8px;
+  width: min(12vw,84px);
+  height: 9px;
+  background: repeating-linear-gradient(90deg, var(--lb-mist) 0 1px, transparent 1px 7px);
+  mask-image: linear-gradient(to left, #0008, transparent);
+}
+.lightbox-reel::after { transform: scaleX(-1) }
+.lightbox-reel button {
+  position: relative;
+  width: clamp(43px,4.5vw,68px);
+  height: clamp(43px,4.5vw,62px);
+  border-radius: 4px;
+  background: #090a1840;
+  color: var(--lb-mist);
+  font: 12px var(--lb-mono);
+  opacity: .55;
+  transform: scale(.92);
+}
+.lightbox-reel button img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; position: absolute; inset: 0 }
+.lightbox-reel button[aria-current=true] { opacity: 1; transform: scale(1); box-shadow: 0 0 0 2px var(--lb-paper) }
+.lightbox-reel button[aria-current=true]::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 8px);
+  bottom: -10px;
+  width: 16px;
+  height: 2px;
+  border-radius: 4px;
+  background: var(--lb-accent);
+}
+.lightbox-transport { display: flex; gap: 18px; align-items: center; justify-self: end }
+.lightbox-transport button svg { width: 24px; height: 24px; stroke-width: 1.5 }
+.lightbox .lightbox-play { background: var(--lb-paper); color: #101429; position: relative; width: 46px; height: 46px }
+.lightbox .lightbox-play svg { fill: currentColor; width: 17px; height: 17px }
+.lightbox .lightbox-play .lucide-play { margin-left: 2px }
+.lightbox .lightbox-play .lightbox-timer {
+  position: absolute;
+  inset: -5px;
+  width: calc(100% + 10px);
+  height: calc(100% + 10px);
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: var(--lb-accent);
+  stroke-width: 1.7px;
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+}
+@media (max-width: 800px) and (orientation: portrait) {
+  .lightbox { --lb-top: 84px; --lb-bottom: 162px }
+  .lightbox[data-caption=text] { --lb-bottom: 218px }
+  .lightbox[data-caption=date] { --lb-bottom: 190px }
+  .lightbox[data-single=true] { --lb-bottom: 83px }
+  .lightbox-head { top: calc(14px + env(safe-area-inset-top)); gap: 0 }
+  .lightbox-identity { gap: 10px }
+  .lightbox-identity > svg { width: 26px; height: 26px }
+  .lightbox-identity p { font-size: 15px }
+  .lightbox-count { font-size: 12px; gap: 6px }
+  .lightbox-count span { font-size: 9px; margin: 0 }
+  .lightbox .lightbox-close { margin-left: 4px }
+  .lightbox-foot { bottom: calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 18px }
+  .lightbox-caption { max-height: 46px; font-size: 16px; text-align: center; width: 100% }
+  .lightbox-caption:empty { display: none }
+  .lightbox-caption time { font-size: 11px }
+  .lightbox-reel { max-width: 100% }
+  .lightbox-reel button { width: min(12vw, 58px); height: min(12vw, 54px); flex: 0 1 auto }
+  .lightbox-transport { gap: 32px }
+}
+@media (max-width: 355px) {
+  .lightbox { --lb-edge: 13px }
+  .lightbox-identity > svg { display: none }
+}
+@media (orientation: landscape) and (max-height: 580px), (orientation: landscape) and (max-width: 855px) {
+  .lightbox { --lb-top: 60px; --lb-bottom: 70px; --lb-edge: 14px }
+  .lightbox-head { top: calc(6px + env(safe-area-inset-top)) }
+  .lightbox-identity { gap: 10px }
+  .lightbox-identity p { font-size: 14px; margin-bottom: 2px }
+  .lightbox-count { font-size: 11px }
+  .lightbox-foot { bottom: calc(10px + env(safe-area-inset-bottom)); gap: 10px }
+  .lightbox-caption { max-height: 48px; font-size: 14px }
+  .lightbox-caption time { font-size: 10px }
+  .lightbox-transport { gap: 3px }
+  .lightbox .lightbox-play { width: 40px; height: 40px }
+  .lightbox-reel button { width: min(5.25vw,42px); height: 38px }
+  .lightbox-reel::before,.lightbox-reel::after { display: none }
+}
+.lightbox:is([data-focus=true],[data-dismissing]) :is(.lightbox-head,.lightbox-foot) { opacity: 0; visibility: hidden; pointer-events: none }
+.lightbox[data-focus=true] .lightbox-track { inset: 0 }
+.lightbox[data-focus=true] .lightbox-frame { padding: 0 }
+.lightbox[data-focus=true] .lightbox-frame img { border-radius: 0; cursor: zoom-out }
+@media (hover: hover) {
+  .lightbox button:hover { background-color: #d5e8ff20; opacity: 1 }
+  .lightbox .lightbox-play:hover { background-color: var(--lb-mist) }
+  .lightbox .lightbox-delete:hover { color: var(--lb-accent) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox[open] { animation: lightbox-fade .23s ease-out }
+  .lightbox-shade canvas { transition: opacity .5s ease }
+  .lightbox-stage { animation: lightbox-arrive .54s var(--ease-out) }
+  .lightbox-caption { animation: lightbox-rise .35s var(--ease-out) }
+  .lightbox-loading { animation: lightbox-spin .95s linear infinite }
+  .lightbox-head,.lightbox-foot { transition: opacity .21s ease, visibility .21s }
+  .lightbox-track { transition: top .34s var(--ease-out), bottom .34s var(--ease-out) }
+  .lightbox button { transition: transform .24s var(--ease-out), opacity .24s, background-color .24s }
+  .lightbox button:active { transform: scale(.91) }
+  .lightbox-timer { animation: lightbox-progress 5s linear }
+}
+@keyframes lightbox-fade { from { opacity: 0 } }
+@keyframes lightbox-arrive { from { opacity: 0; transform: perspective(1300px) translateY(20px) rotateX(7deg) scale(.93) } }
+@keyframes lightbox-rise { from { opacity: 0; transform: translateY(7px) } }
+@keyframes lightbox-spin { to { transform: rotate(1turn) } }
+@keyframes lightbox-progress { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }

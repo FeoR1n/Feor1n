@@ -1,26 +1,30 @@
 # Feor1n
 
-两个人共用的日记、相册和纪念日。手机上可以写点滴、发照片、查看月历。首页和入口有日间、夜间两套海岸插画，外观可跟随系统。点「听海」才会播放海浪声，离开封面页后停止。
+两个人共用的日记、相册和纪念日。打开日记，黑沙滩上的日食里是你们在一起的天数。横滑数字切换到相识那天，点「来信」拆开今天的信。点「听海」才会播放海浪声，离开封面页后停止。
 
 ## 手机预览
 
 以下截图来自独立测试站，照片和文字均为示例。
 
-| 入口 | 首页 | 夜间 |
+| 入口 | 首页 | 来信 |
 | --- | --- | --- |
-| ![入口](screenshots/coast/entry.jpg) | ![首页](screenshots/coast/day.jpg) | ![夜间](screenshots/coast/night.jpg) |
+| ![入口](screenshots/coast/entry.jpg) | ![首页](screenshots/coast/day.jpg) | ![来信](screenshots/coast/letter.jpg) |
+
+| 相册展览 | 照片墙 | 全屏放映 |
+| --- | --- | --- |
+| ![相册展览](screenshots/coast/gallery.jpg) | ![照片墙](screenshots/coast/album.jpg) | ![全屏放映](screenshots/coast/viewer.jpg) |
 
 | 点滴 | 纪念日 | 管理 |
 | --- | --- | --- |
 | ![点滴](screenshots/coast/moments.jpg) | ![纪念日](screenshots/coast/days.jpg) | ![管理](screenshots/coast/admin.jpg) |
 
-[每日一问](screenshots/coast/question.jpg) · [桌面首页](screenshots/coast/desk.jpg) · [插画与生成记录](docs/coast-art.md)
+[每日一问](screenshots/coast/question.jpg) · [夜间首页](screenshots/coast/night.jpg) · [桌面首页](screenshots/coast/desk.jpg) · [封面和相册图片提示词](docs/orbit-art.md) · [其他页面的插画](docs/coast-art.md)
 
 ## 使用
 
 - **首页**显示相识和在一起的日期、最近三篇点滴、下一个纪念日和相册。天数按站点日期计算，开始当天为第 1 天。
 - **点滴**支持图文、草稿、密码保护、留言和回复。在「照片漫游」里可以翻看点滴封面并打开原文。手机默认左右滑动，点「进入 3D」可切换到空间浏览。开启系统减少动态效果时使用静态翻页。
-- **相册**按月整理照片。可批量上传、全屏查看、左右滑动切换。相册编辑和删除按账号权限显示。
+- **相册**横滑切换封面，也可以用索引找相册。打开后可切换照片墙和按月浏览。轻点大图隐藏按钮，横滑换照片，上下滑动退出，也可点底片跳转或自动放映。上传、编辑和删除按账号权限显示。
 - **纪念日**提供时间轴、倒计时和公历、农历月历。选中日期后可打开当天的记录。
 - **更多功能**在右上角菜单里，包括每日一问、心愿清单和周期记录。管理后台可编辑内容、查看图片库、设置账号和通知。
 - **访问方式**沿用站点口令和账号设置。启用入口口令时，校验通过且输入的名字与某位成员一致，会自动登录对应账号。请只把口令提供给可信的人。
@@ -62,7 +66,8 @@ Razor 模板与样式需要一起发布。更新模板后重新启动站点，�
 | 目录 | 用途 |
 | --- | --- |
 | `frontend/src` | React 页面、导航、主题、相册查看器及按需加载的 Three.js 场景 |
-| `frontend/public/coast` | 横版和竖版海岸插画、站点标志、共享样式和本地合成海浪声 |
+| `frontend/public/coast` | 横竖版日食封面、海岸插画、站点标志、共享动效和本地合成海浪声 |
+| `src/OurStory.Web/wwwroot/gallery-samples` | 内置相册示例图和缩略图，沿用原有数据库记录 |
 | `src/OurStory.Web/Pages` | 入口、每日一问、心愿和周期页面 |
 | `src/OurStory.Web/Areas/Admin` | 管理后台 |
 | `src/OurStory.Web/wwwroot/assets` | Razor 页面样式、脚本和主屏幕图标 |

@@ -34,7 +34,7 @@
 	<title>@ViewData["Title"] · @site.SiteTitle 后台</title>
 	<link rel="icon" href="/spa/coast/icon.svg">
 	<link rel="manifest" href="/manifest.webmanifest">
-	<link rel="apple-touch-icon" href="/assets/icons/icon-180.png?v=2">
+	<link rel="apple-touch-icon" href="/assets/icons/icon-180.png?v=3">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-title" content="@site.SiteTitle">
 	<link rel="stylesheet" href="@Assets.Url("assets/variables.css")">
@@ -105,7 +105,22 @@
 
 				@if (!string.IsNullOrEmpty(flash))
 				{
-					<p class="admin-flash" role="status">@Icon("check")@flash</p>
+					<p class="admin-flash" role="status">
+						@if (active is "moments" or "anniversaries" or "media")
+						{
+							<svg class="admin-stamp" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<circle cx="20" cy="20" r="18" stroke-dasharray="1 3.04" stroke-width="1.6" />
+								<circle cx="20" cy="20" r="14.5" stroke-width="1.25" />
+								<path class="stamp-check" pathLength="1" d="m13 18 4.6 4.5 9.5-10" stroke-width="2.6" />
+								<path class="stamp-wave" pathLength="1" d="M12.5 27c3.6 0 4.6-3.2 8.2-.8s5.2.2 6.8-.2" stroke-width="1.6" />
+							</svg>
+						}
+						else
+						{
+							@Icon("check")
+						}
+						<span>@flash</span>
+					</p>
 				}
 
 				@RenderBody()
@@ -142,6 +157,7 @@
 	<script src="@Assets.Url("assets/pwa.js")" defer></script>
 	<script src="@Assets.Url("assets/lightbox.js")" defer></script>
 	<script src="@Assets.Url("assets/datefield.js")" defer></script>
+	<script src="@Assets.Url("spa/coast/motion.js")" defer></script>
 	<script src="@Assets.Url("assets/admin.js")" defer></script>
 	@await RenderSectionAsync("Scripts", required: false)
 </body>

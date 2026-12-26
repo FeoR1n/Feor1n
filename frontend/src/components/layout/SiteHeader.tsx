@@ -41,8 +41,10 @@ export function SiteHeader({ scrolled, cover }: { scrolled: boolean; cover: bool
 
   if (!data) return null;
 
-  function switchTheme() {
-    setThemeMode(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  function switchTheme(event: React.MouseEvent<HTMLButtonElement>) {
+    const apply = () => setThemeMode(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+    if (window.shoreTheme) window.shoreTheme(event.currentTarget, apply);
+    else apply();
   }
 
   return (

@@ -6,7 +6,9 @@
   gap: 20px;
   padding-block: clamp(124px,10vw,160px) 40px;
 }
-.page-intro h1 { margin: 10px 0 }
+.page-intro h1 { margin: 10px 0; font-family: var(--font-body); font-weight: 500; letter-spacing: -.05em }
+.page-intro .eyebrow { font: 11px/1.35 var(--film-mono); color: var(--color-ink-muted); letter-spacing: .14em }
+.page-intro .eyebrow::before { height: 6px; width: 6px; border-radius: 50%; background: var(--ember) }
 .page-intro__actions,.btn-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center }
 .page-intro__actions:empty { display: none }
 .text-link {
@@ -53,7 +55,7 @@
   gap: 9px;
   padding: 10px 20px;
   min-height: 44px;
-  border-radius: 24px;
+  border-radius: 5px;
   border: 1px solid var(--color-line-light);
   font-size: 14px;
   font-weight: 500;
@@ -62,7 +64,7 @@
   transition: border-color .22s,background .22s,color .22s;
 }
 .btn:hover { color: var(--color-accent); border-color: currentColor }
-.btn--solid,.btn--accent { color: #fff; background: #1768d8; border-color: transparent }
+.btn--solid,.btn--accent { color: var(--color-paper); background: var(--color-ink); border-color: transparent }
 .btn--solid:hover,.btn--accent:hover { color: white; background: #1157bf; border-color: transparent }
 .btn--danger,.btn--danger:hover { color: var(--color-danger) }
 .field { display: flex; flex-direction: column; gap: 7px }

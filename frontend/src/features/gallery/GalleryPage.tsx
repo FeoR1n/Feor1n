@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Images, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Images, Pencil, Plus, Trash2, List, GalleryHorizontalEnd, ArrowUpRight } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useBootstrap } from '../../context/BootstrapContext';
-import { EmptyState, ErrorState, LoadingLine, PageIntro } from '../../components/editorial';
+import { EmptyState, ErrorState, LoadingLine } from '../../components/editorial';
 import type { AlbumCard, AlbumListData } from '../../lib/types';
 import { AlbumEditor } from './AlbumEditor';
+import { AlbumStage, serial } from './AlbumStage';
 import './gallery.css';
 
 export default function GalleryPage() {
@@ -14,6 +15,17 @@ export default function GalleryPage() {
   const [data, setData] = useState<AlbumListData | null>(null);
   const [error, setError] = useState(false);
   const [editing, setEditing] = useState<AlbumCard | 'new' | null>(null);
+
+  // Replace the current history entry so returning from an album restores
+  // the exhibition position without adding a browser back step per swipe.
+  const [params, setParams] = useSearchParams();
+  const list = params.get('view') === 'index';
+  const selected = Number(params.get('album'));
+  const index = Math.max(0, data?.albums.findIndex(album => album.id === selected) ?? 0);
+  const setActive = (i: number) => {
+    if (data) setParams({ album: String(data.albums[i].id) }, { replace: true });
+  };
+  const current = data?.albums[index];
 
   const load = useCallback(() => {
     setError(false);
@@ -32,39 +44,52 @@ export default function GalleryPage() {
     }
   }
 
+  function actions(album: AlbumCard) {
+    return isOwner && <div className="album-edit-buttons">
+      <button type="button" aria-label={`编辑相册「${album.title}」`} onClick={() => setEditing(album)}><Pencil /></button>
+      <button type="button" aria-label={`删除相册「${album.title}」`} onClick={() => void remove(album)}><Trash2 /></button>
+    </div>;
+  }
+
   return (
-    <div className="gallery-page shell">
-      <PageIntro eyebrow="Gallery" title="相册"
-        meta={data ? [`${data.albums.length} 本相册`, `${data.total} 张照片`] : []}
-        actions={isOwner &&
-          <button type="button" className="btn btn--solid" onClick={() => setEditing('new')}><Plus />新建相册</button>}
-      />
+    <div className="gallery-page">
+      <header className="film-heading">
+        <div><span className="film-kicker">PHOTO ARCHIVE</span><h1>相册<sup>{data && serial(data.albums.length)}</sup></h1></div>
+        <div className="film-controls">
+          {isOwner && <button type="button" onClick={() => setEditing('new')}><Plus />新建相册</button>}
+          {!!current && <button type="button" onClick={() => {
+            const next = new URLSearchParams(params);
+            if (list) next.delete('view');
+            else next.set('view', 'index');
+            setParams(next, { replace: true });
+          }} aria-label={list ? '切换到展览' : '切换到索引'}>
+            {list ? <GalleryHorizontalEnd /> : <List />}{list ? '展览' : '索引'}
+          </button>}
+        </div>
+      </header>
       {error ? <ErrorState description="暂时无法读取相册。" onRetry={load} /> : !data ? <LoadingLine />
-        : !data.albums.length ? <EmptyState icon={Images} title="还没有相册" description={isOwner ? '新建一本相册，就可以上传照片了。' : undefined} />
-        : (
-          <div className="album-grid">
-            {data.albums.map((album, index) => (
-              <article className="album-cell" key={album.id} data-reveal>
-                <Link to={`/gallery/${album.id}`} className="album-cell__cover">
-                  {album.cover ? <img src={album.cover} alt="" loading={index < 3 ? 'eager' : 'lazy'} decoding="async" />
-                    : <Images aria-hidden="true" />}
-                  <div className="album-cell__overlay">
-                    <h2>{album.title}</h2>
-                    <span>{album.photoCount} 张</span>
-                  </div>
+        : !current ? <EmptyState icon={Images} title="还没有相册" description={isOwner ? '新建一本相册，就可以上传照片了。' : undefined} />
+        : list ? (
+          <div className="album-index">
+            {data.albums.map((album, i) => (
+              <article key={album.id} data-reveal>
+                <Link to={`/gallery/${album.id}`} state={{ fromGallery: true }}>
+                  <span>{serial(i + 1)}</span>
+                  {album.cover ? <img src={album.cover} alt="" loading="lazy" decoding="async" /> : <Images />}
+                  <div><h2>{album.title}</h2><p>{album.photoCount} 张{album.latestUpload && ' / ' + album.latestUpload.replaceAll('-', '.')}</p></div>
+                  <ArrowUpRight />
                 </Link>
-                <div className="album-cell__foot">
-                  <p>{album.description}</p>
-                  {isOwner && (
-                    <div>
-                      <button type="button" aria-label={`编辑相册「${album.title}」`} onClick={() => setEditing(album)}><Pencil /></button>
-                      <button type="button" aria-label={`删除相册「${album.title}」`} onClick={() => void remove(album)}><Trash2 /></button>
-                    </div>
-                  )}
-                </div>
+                {actions(album)}
               </article>
             ))}
           </div>
+        ) : (
+          <>
+            <AlbumStage albums={data.albums} index={index} onIndex={setActive} />
+            <div className="gallery-foot">
+              <span>共 {data.total} 张照片</span><i />{actions(current)}
+            </div>
+          </>
         )}
       {isOwner && editing && <AlbumEditor album={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} onSave={load} />}
     </div>

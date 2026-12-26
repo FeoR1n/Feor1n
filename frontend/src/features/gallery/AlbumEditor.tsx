@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { X } from 'lucide-react';
+import { LoaderCircle, X } from 'lucide-react';
 import { api } from '../../lib/api';
 import type { AlbumCard } from '../../lib/types';
 
@@ -64,7 +64,10 @@ export function AlbumEditor({ album, onClose, onSave }: EditorProps) {
         {error && <p className="form-error" role="alert">{error}</p>}
         <div className="btn-row">
           <button type="button" className="btn" onClick={onClose} disabled={busy}>取消</button>
-          <button className="btn btn--solid" disabled={busy}>{busy ? '保存中…' : album ? '保存' : '创建相册'}</button>
+          <button className="btn btn--solid" disabled={busy}>
+            {busy && <LoaderCircle className="album-busy" aria-hidden="true" />}
+            {busy ? '保存中…' : album ? '保存' : '创建相册'}
+          </button>
         </div>
       </form>
     </dialog>

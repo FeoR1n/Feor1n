@@ -6,6 +6,32 @@
 .shop-stats { gap: 2px 19px; font-size: 14px }
 .shop-balance strong, .shop-balance .icon, .shop-help-link { color: var(--accent) }
 .shop-help-link { min-height: 44px; margin-block: -8px }
+.wish-receipt { display: grid; position: relative; flex: none; font-size: 19px }
+@media (prefers-reduced-motion: no-preference) {
+  .wish-receipt .icon { animation: wish-stamp .42s ease-out }
+  .wish-receipt::before, .wish-receipt::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    border-radius: 50%;
+    opacity: 0;
+    animation: wish-ripple .56s .14s ease-out;
+  }
+  .wish-receipt::before { inset: 0; border: 1px solid currentColor }
+  .wish-receipt::after {
+    inset: calc(50% - 1.5px);
+    box-shadow: -10px -7px, 3px -11px #229cb2, 10px 5px, -5px 10px #229cb2;
+  }
+  @keyframes wish-stamp {
+    from { transform: scale(.6) rotate(-18deg) }
+    55% { transform: scale(1.15) rotate(3deg) }
+  }
+  @keyframes wish-ripple {
+    from { transform: scale(.8); opacity: 0 }
+    25% { opacity: .8 }
+    to { transform: scale(1.65); opacity: 0 }
+  }
+}
 .shop-links { gap: 10px }
 .shop-filter {
   display: flex;

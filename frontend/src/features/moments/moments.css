@@ -11,7 +11,7 @@
   width: clamp(144px,24%,208px);
   aspect-ratio: 1.5;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: 5px;
   display: grid;
   place-items: center;
   color: var(--color-accent);
@@ -37,7 +37,7 @@
   .moments-page .page-intro { padding-top: 96px }
   .archive-date > span { font-size: 11px }
   .archive-row { padding: 18px 0 }
-  .archive-thumb { width: 28%; aspect-ratio: 1; border-radius: 12px }
+  .archive-thumb { width: 28%; aspect-ratio: 1; border-radius: 4px }
   .archive-go { display: none }
   .archive-summary { font-size: 13px; -webkit-line-clamp: 1 }
   .archive-title { font-size: 18px }

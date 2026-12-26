@@ -64,12 +64,21 @@ jobs:
       - name: 检查必要资源都在
         run: |
           set -euxo pipefail
-          for file in variables core home moments admin; do
+          for file in variables core entrance admin; do
             test -f "src/OurStory.Web/wwwroot/assets/${file}.css"
           done
           test -f src/OurStory.Web/wwwroot/favicon.ico
-          test -f screenshot.png
-          file screenshot.png | grep -q 'PNG image data'
+          test -s src/OurStory.Web/wwwroot/spa/index.html
+          for file in orbit orbit-portrait; do
+            for format in avif webp; do
+              test -s "src/OurStory.Web/wwwroot/spa/coast/${file}.${format}"
+            done
+          done
+          for i in {01..12}; do
+            test -s "src/OurStory.Web/wwwroot/gallery-samples/sample-${i}.webp"
+            test -s "src/OurStory.Web/wwwroot/gallery-samples/sample-${i}-thumb.webp"
+          done
+          file screenshots/coast/day.jpg | grep -q 'JPEG image data'
 
   docker:
     name: Docker 构建

@@ -7,7 +7,7 @@
     var boyHearts = Model.Heartbeat.Totals.GetValueOrDefault("boy");
     var girlHearts = Model.Heartbeat.Totals.GetValueOrDefault("girl");
 }
-<section class="admin-cover">
+<section class="admin-cover shore-scene">
     <p>@Model.Site.BoyName &amp; @Model.Site.GirlName</p>
     <h2>@(Model.LoveDays > 0 ? $"在一起第 {Model.LoveDays} 天" : "我们的日记")</h2>
     <a class="btn" href="/admin/moments/edit">@Icon("pen-line")写点滴</a>

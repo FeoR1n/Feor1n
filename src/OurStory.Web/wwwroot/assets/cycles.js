@@ -67,15 +67,16 @@
 
   /* ------------------------------------------------------------ 小结折叠 */
 
-  function measureSummary(box) {
-    var text = box.querySelector('[data-summary-text]');
-    var toggle = box.querySelector('[data-summary-toggle]');
-    if (!text || !toggle || box.classList.contains('is-open')) return;
-    toggle.hidden = text.scrollHeight <= text.clientHeight + 1;
-  }
-
   function measureSummaries(root) {
-    (root || document).querySelectorAll('[data-summary-box]').forEach(measureSummary);
+    var changes = [];
+    (root || document).querySelectorAll('[data-summary-box]:not(.is-open)').forEach(function (box) {
+      var text = box.querySelector('[data-summary-text]');
+      var toggle = box.querySelector('[data-summary-toggle]');
+      if (!text || !toggle) return;
+      var hidden = text.scrollHeight <= text.clientHeight + 1;
+      if (toggle.hidden !== hidden) changes.push({ toggle, hidden });
+    });
+    changes.forEach(function (change) { change.toggle.hidden = change.hidden; });
   }
 
   function summaryBox(className, text) {
@@ -112,7 +113,7 @@
   });
 
   measureSummaries();
-  if (document.fonts && document.fonts.ready) {
+  if (document.fonts && document.fonts.status === 'loading') {
     document.fonts.ready.then(function () { measureSummaries(); });
   }
 
@@ -201,13 +202,17 @@
   }
 
   function renderAgenda(day) {
+    if (selected === day) return;
     if (selected && selected.date !== day.date) closeDayEditor(false);
     selected = day;
-    grid.querySelectorAll('.calendar-day').forEach(function (button) {
-      var isSelected = button.dataset.date === day.date;
-      button.classList.toggle('is-selected', isSelected);
-      button.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-    });
+    var previous = grid.querySelector('.is-selected');
+    if (previous) {
+      previous.classList.remove('is-selected');
+      previous.setAttribute('aria-selected', 'false');
+    }
+    var current = grid.querySelector('[data-date="' + day.date + '"]');
+    current.classList.add('is-selected');
+    current.setAttribute('aria-selected', 'true');
 
     var date = parseDate(day.date);
     agendaDate.textContent = fullDate(day.date);
@@ -378,8 +383,7 @@
     fillYears(data.minimumYear, data.maximumYear, data.year);
     monthSelect.value = data.month;
     grid.style.setProperty('--calendar-rows', data.rows);
-    grid.replaceChildren();
-    data.days.forEach(function (day) { grid.appendChild(renderDay(day)); });
+    grid.replaceChildren(...data.days.map(renderDay));
 
     var pick = data.days.find(function (day) { return day.date === preferred && day.inMonth; })
       || data.days.find(function (day) { return day.date === today && day.inMonth; })
@@ -528,5 +532,11 @@
   yearSelect.addEventListener('change', function () { loadMonth(Number(yearSelect.value), Number(monthSelect.value)); });
   monthSelect.addEventListener('change', function () { loadMonth(Number(yearSelect.value), Number(monthSelect.value)); });
 
-  loadMonth(Number(calendar.dataset.year), Number(calendar.dataset.month), today);
+  var firstMonth = calendar.querySelector('[data-first-month]');
+  if (firstMonth) {
+    render(JSON.parse(firstMonth.textContent), today);
+    firstMonth.remove();
+  } else {
+    loadMonth(Number(calendar.dataset.year), Number(calendar.dataset.month), today);
+  }
 }());

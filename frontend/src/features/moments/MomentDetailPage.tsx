@@ -210,14 +210,17 @@ function Comments({
   const [replyTo, setReplyTo] = useState<number | null>(null);
   const [replyName, setReplyName] = useState('');
   const [error, setError] = useState('');
+  const [posted, setPosted] = useState(false);
   const [sending, setSending] = useState(false);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!text.trim()) {
+      setPosted(false);
       setError('请输入留言。');
       return;
     }
+    setPosted(false);
     setSending(true);
     setError('');
     try {
@@ -228,6 +231,7 @@ function Comments({
         replyTo: replyTo ?? undefined,
       });
       if (result.ok) {
+        setPosted(true);
         setText('');
         setReplyTo(null);
         setReplyName('');
@@ -315,12 +319,13 @@ function Comments({
 
         <label className="field">
           <span>留言内容</span>
-          <textarea required ref={replyField} value={text} onChange={(event) => setText(event.target.value)} rows={3} maxLength={2000} />
+          <textarea required ref={replyField} value={text} onChange={(event) => { setText(event.target.value); setPosted(false); }} rows={3} maxLength={2000} />
         </label>
 
         <button type="submit" className="btn btn--solid" disabled={sending}>
           {sending ? '发送中…' : '发送留言'}
         </button>
+        {posted && <p role="status" className="article__status">留言已送出。</p>}
       </form>}
     </section>
   );

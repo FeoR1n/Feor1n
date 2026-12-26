@@ -29,15 +29,14 @@ document.querySelectorAll('[data-answer-form]').forEach(function (form) {
     });
 });
 
-document.querySelectorAll('.reveal-answers strong, .history-answer > p, .waiting-state > p').forEach(function (answer, index) {
-    answer.classList.add('answer-copy');
-
-    var collapseHeight = parseFloat(getComputedStyle(answer).getPropertyValue('--answer-collapse-height'));
-    if (!collapseHeight || answer.scrollHeight <= collapseHeight + 1) return;
-
+// 先一次性读完所有回答的高度，再插入展开按钮，避免每条回答都重新排版。
+const answers = Array.from(document.querySelectorAll('.reveal-answers strong, .history-answer > p, .waiting-state > p'));
+answers.forEach(answer => answer.classList.add('answer-copy'));
+const collapseHeight = answers.length && parseFloat(getComputedStyle(answers[0]).getPropertyValue('--answer-collapse-height'));
+answers.filter(answer => collapseHeight && answer.scrollHeight > collapseHeight + 1).forEach(function (answer, index) {
     var answerId = answer.id || 'affinity-answer-' + index;
     answer.id = answerId;
-    answer.classList.add('is-collapsible', 'is-collapsed');
+    answer.classList.add('is-collapsed');
 
     var button = document.createElement('button');
     button.type = 'button';

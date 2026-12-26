@@ -1,29 +1,49 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-color-mode="auto">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="format-detection" content="telephone=no" />
-    <meta name="theme-color" content="#10233d" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f7fafe" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#080f17" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#080f17" media="(prefers-color-scheme: light)" />
     <link rel="icon" href="/spa/coast/icon.svg" />
     <link rel="manifest" href="/spa/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/assets/icons/icon-180.png?v=2" />
+    <link rel="apple-touch-icon" href="/assets/icons/icon-180.png?v=3" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="description" content="两个人的日记、相册和纪念日" />
     <title>Feor1n</title>
-    <link rel="stylesheet" href="/spa/coast/shore.css" />
-    <script src="/spa/coast/surf.js" defer></script>
+    <link rel="preload" href="/api/bootstrap?compact=true" as="fetch" crossorigin />
     <script>
-      try {
-        const mode = localStorage.getItem('cc-color-mode');
-        document.documentElement.dataset.theme = mode === 'light' || mode === 'dark'
-          ? mode : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      } catch {}
+      (() => {
+        const root = document.documentElement;
+        let mode;
+        try { mode = localStorage.getItem('cc-color-mode'); } catch {}
+        mode ||= root.dataset.colorMode;
+        const dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        root.dataset.theme = dark ? 'dark' : 'light';
+        if (location.pathname.startsWith('/gallery')) root.classList.add('launch-cinema');
+        if (location.pathname !== '/' && location.pathname !== '/spa/') return;
+        root.classList.add('launch-cinema');
+        const portrait = matchMedia('(max-aspect-ratio: 13/20)').matches;
+        const avif = CSS.supports('background-image', 'image-set(url(x) type("image/avif"))');
+        const art = document.createElement('link');
+        art.rel = 'preload';
+        art.as = 'image';
+        art.fetchPriority = 'high';
+        art.type = avif ? 'image/avif' : 'image/webp';
+        art.href = '/spa/coast/orbit' + (portrait ? '-portrait' : '') + (avif ? '.avif' : '.webp');
+        document.head.append(art);
+      })();
     </script>
-    <script type="module" crossorigin src="/spa/assets/index-CLyjqM84.js"></script>
-    <link rel="stylesheet" crossorigin href="/spa/assets/index-QF0LVjIw.css">
+    <style>
+      .launch-cinema #root:empty, .launch-cinema #root > .boot-loading { min-height: 100svh; background: #080f17; color: #fff9ef }
+    </style>
+    <link rel="stylesheet" href="/spa/coast/shore.css" />
+    <script src="/spa/coast/motion.js" defer></script>
+    <script src="/spa/coast/surf.js" defer></script>
+    <script type="module" crossorigin src="/spa/assets/index-CnRQL4Me.js"></script>
+    <link rel="stylesheet" crossorigin href="/spa/assets/index-VJLJx8Wx.css">
   </head>
   <body>
     <div id="root"></div>

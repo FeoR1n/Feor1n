@@ -1,15 +1,17 @@
+import { lazy } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import SiteLayout from './components/layout/SiteLayout';
-import ReplayPage from './features/home/ReplayPage';
 import HomePage from './features/home/HomePage';
 import MomentsPage from './features/moments/MomentsPage';
-import MomentDetailPage from './features/moments/MomentDetailPage';
 import GalleryPage from './features/gallery/GalleryPage';
-import AlbumPage from './features/gallery/AlbumPage';
 import AnniversariesPage from './features/anniversaries/AnniversariesPage';
-import AnniversaryDetailPage from './features/anniversaries/AnniversaryDetailPage';
-import LoginPage from './pages/LoginPage';
 import NotFoundPage from './pages/NotFoundPage';
+
+const ReplayPage = lazy(() => import('./features/home/ReplayPage'));
+const MomentDetailPage = lazy(() => import('./features/moments/MomentDetailPage'));
+const AlbumPage = lazy(() => import('./features/gallery/AlbumPage'));
+const AnniversaryDetailPage = lazy(() => import('./features/anniversaries/AnniversaryDetailPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
 
 export default function App() {
   return (

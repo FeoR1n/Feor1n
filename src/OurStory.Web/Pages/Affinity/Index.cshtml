@@ -80,7 +80,10 @@
                                                name="optionIndexes" value="@index" required="@(today.Type == AffinityQuestionType.SingleChoice ? "required" : null)">
                                         <span class="answer-letter">@letter</span>
                                         <span>@today.Options[index]</span>
-                                        @Icon("circle-check")
+                                        <svg class="icon answer-check" viewBox="0 0 24 24" aria-hidden="true">
+                                            <circle cx="12" cy="12" r="10" />
+                                            <path d="m7.5 12 3 3 6-6" pathLength="1" />
+                                        </svg>
                                     </label>
                                 }
                             </fieldset>
@@ -126,6 +129,7 @@
                                     }
                                 </header>
                                 <strong>@myAnswer</strong>
+                                @Icon("heart", "answer-join")
                             </div>
                             <div>
                                 <header>

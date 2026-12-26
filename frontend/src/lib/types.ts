@@ -20,29 +20,16 @@ export interface MeInfo {
   displayName: string;
 }
 
-export interface HeartbeatStats {
-  total: number;
-  today: number;
-  streak: number;
-  best: number;
-}
-
-export interface HeartbeatSummary {
-  role: 'boy' | 'girl' | 'guest';
-  today: string;
-  dailyLimit: number;
-  totals: Record<string, number>;
-  self: HeartbeatStats;
-  display: HeartbeatStats;
-}
-
 export interface BootstrapData {
   site: SiteInfo;
   me: MeInfo;
   antiforgeryToken: string;
-  heartbeat: { token: string; summary: HeartbeatSummary };
-  counts: { moments: number; anniversaries: number; shop: number };
-  features: { affinity: string; cycles: string };
+  today: string;
+}
+
+export interface HomeDates {
+  today: string;
+  next: Pick<AnniversaryItem, 'id' | 'title' | 'isToday' | 'daysUntil' | 'nextDate' | 'originalDate'> | null;
 }
 
 export interface MomentCard {
@@ -236,4 +223,20 @@ export interface AlbumListData {
 export interface AlbumDetailData {
   album: AlbumCard;
   photos: AlbumPhoto[];
+}
+
+export interface AnniversaryCounts {
+  totalCount: number;
+  privateCount: number;
+}
+
+export interface AnniversaryList extends AnniversaryCounts {
+  hasMore: boolean;
+  items: Pick<AnniversaryItem, 'id' | 'title' | 'kindName' | 'lunarDate' | 'originalDate' |
+    'nextDate' | 'daysUntil' | 'isToday' | 'repeatYearly' | 'isPrivate' | 'coverThumb'>[];
+}
+
+export interface AnniversaryMonth extends AnniversaryCounts, Omit<CalendarData, 'cells'> {
+  cells: (Pick<CalendarCell, 'solarDate' | 'primary' | 'secondary' | 'solarLabel' | 'lunarLabel' |
+    'outside' | 'isToday'> & { records: { id: number; title: string }[] })[];
 }

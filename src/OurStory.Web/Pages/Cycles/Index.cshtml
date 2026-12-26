@@ -156,6 +156,8 @@
                  data-month="@dashboard.Calendar.Month"
                  data-year="@dashboard.Calendar.Year"
                  aria-labelledby="cycle-calendar-title">
+            @* 首月已随页面查询，切换月份时再向服务器请求。 *@
+            <script type="application/json" data-first-month>@Json.Serialize(CycleCalendarPayload.From(dashboard.Calendar))</script>
             <header class="cycle-calendar-header">
                 <div>
                     <h2 id="cycle-calendar-title">日历</h2>

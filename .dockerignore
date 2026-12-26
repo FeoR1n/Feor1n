@@ -15,3 +15,5 @@ dist/
 ourstory.json
 README.md
 screenshot.png
+frontend/node_modules/
+screenshots/

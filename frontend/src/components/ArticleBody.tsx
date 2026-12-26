@@ -6,6 +6,7 @@ import AlbumLightbox from './AlbumLightbox';
 
 interface LightboxImage {
   url: string;
+  thumbnail: HTMLImageElement | null;
   caption?: string;
 }
 
@@ -21,6 +22,7 @@ export default function ArticleBody({ html, group }: { html: string; group: stri
     const buttons = Array.from(container.querySelectorAll<HTMLElement>(`[data-lightbox="${group}"]`));
     const images = buttons.map((button) => ({
       url: button.dataset.full ?? '',
+      thumbnail: button.querySelector('img'),
       caption: button.dataset.caption,
     }));
     const index = buttons.indexOf(target);
@@ -35,6 +37,7 @@ export default function ArticleBody({ html, group }: { html: string; group: stri
         <AlbumLightbox
           photos={viewer.images}
           index={viewer.index}
+          preview={({ thumbnail }) => thumbnail?.naturalWidth ? thumbnail.currentSrc : undefined}
           onClose={() => setViewer(null)}
           onIndex={(index) => setViewer((state) => (state ? { ...state, index } : state))}
         />

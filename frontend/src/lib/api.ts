@@ -8,6 +8,7 @@ import type {
   AlbumDetailData,
   AlbumListData,
   HomeData,
+  HomeDates,
   MomentDetailData,
   MomentsPageData,
   TimelineData,
@@ -82,7 +83,16 @@ export async function refreshAntiforgery(): Promise<string | null> {
 }
 
 export const api = {
-  bootstrap: () => request<BootstrapData>('/api/bootstrap'),
+  bootstrap: () => request<BootstrapData>('/api/bootstrap?compact=true'),
+  sendHeartbeat: async () => {
+    const { token } = await request<{ token: string }>('/api/heartbeat/token');
+    return request<{ accepted: number; limited: boolean }>('/api/heartbeat', {
+      method: 'POST',
+      body: new URLSearchParams({ _: token, 'taps[]': '0' }),
+    });
+  },
+  homeDates: () => request<HomeDates>('/api/anniversaries?summary=true'),
+  homeAlbums: () => request<AlbumListData>('/api/gallery/albums?preview=true'),
   home: () => request<HomeData>('/api/home'),
   moments: (page: number) => request<MomentsPageData>(`/api/moments?page=${page}`),
   moment: (slug: string) => request<MomentDetailData>(`/api/moments/${encodeURIComponent(slug)}`),
@@ -143,3 +153,16 @@ export const api = {
     }),
   logout: () => request<{ ok: boolean }>('/api/auth/logout', { method: 'POST', body: '{}' }),
 };
+
+export function anniversaryList(view: 'timeline' | 'upcoming', skip: number, signal: AbortSignal) {
+  return request<import('./types').AnniversaryList>(
+    `/api/anniversaries/${view}?compact=true&skip=${skip}`, { signal });
+}
+
+export function anniversaryMonth(params: Parameters<typeof api.calendar>[0], signal: AbortSignal) {
+  const query = new URLSearchParams({ compact: 'true' });
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined) query.set(key, String(value));
+  }
+  return request<import('./types').AnniversaryMonth>(`/api/anniversaries/calendar?${query}`, { signal });
+}

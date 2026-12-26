@@ -74,6 +74,11 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 
 builder.Services.AddAuthorization();
+// 仅压缩静态脚本、样式和图标。带有令牌或个人信息的动态响应不参与。
+builder.Services.AddResponseCompression(options => {
+    options.EnableForHttps = true;
+    options.MimeTypes = ["text/javascript", "application/javascript", "text/css", "image/svg+xml"];
+});
 
 builder.Services.AddRazorPages(options => {
     // 后台区域统一要求登录；登录页位于前台区域，不受该规则影响。
@@ -129,6 +134,13 @@ app.UseStatusCodePagesWithReExecute("/error/{0}");
 // 显式注册 .webmanifest MIME 类型，避免静态文件中间件返回 404。
 var contentTypes = new FileExtensionContentTypeProvider();
 contentTypes.Mappings[".webmanifest"] = "application/manifest+json";
+contentTypes.Mappings[".avif"] = "image/avif";
+
+app.UseWhen(context =>
+    context.Request.Path.StartsWithSegments("/spa") ||
+    context.Request.Path.StartsWithSegments("/assets") ||
+    context.Request.Path.StartsWithSegments("/gallery-samples"),
+    branch => branch.UseResponseCompression());
 
 app.UseStaticFiles(new StaticFileOptions {
     ContentTypeProvider = contentTypes,
@@ -142,7 +154,9 @@ app.UseStaticFiles(new StaticFileOptions {
             return;
         }
 
-        if (path.StartsWith("/assets/", StringComparison.OrdinalIgnoreCase)
+        if (path.StartsWith("/spa/coast/", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("/gallery-samples/", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("/assets/", StringComparison.OrdinalIgnoreCase)
             || path.Equals("/favicon.ico", StringComparison.OrdinalIgnoreCase)
             || path.Equals("/manifest.webmanifest", StringComparison.OrdinalIgnoreCase)) {
             context.Context.Response.Headers.CacheControl = "public, max-age=86400";

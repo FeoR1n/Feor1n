@@ -13,9 +13,13 @@
   syncTheme();
   themeToggles.forEach((toggle) => {
     toggle.addEventListener('click', () => {
-      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      syncTheme();
-      try { localStorage.setItem('cc-color-mode', root.dataset.theme); } catch (e) {}
+      const apply = () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        syncTheme();
+        try { localStorage.setItem('cc-color-mode', root.dataset.theme); } catch (e) {}
+      };
+      if (typeof window.shoreTheme === 'function') window.shoreTheme(toggle, apply);
+      else apply();
     });
   });
 
@@ -38,7 +42,10 @@
   const canvas = document.querySelector('.admin-main');
   const toTop = document.querySelectorAll('.admin-to-top');
   if (canvas && toTop.length) {
-    const onScroll = () => toTop.forEach((button) => { button.hidden = canvas.scrollTop < 400; });
+    const onScroll = () => {
+      const hidden = canvas.scrollTop < 400;
+      if (toTop[0].hidden !== hidden) toTop.forEach((button) => { button.hidden = hidden; });
+    };
 
     onScroll();
     canvas.addEventListener('scroll', onScroll, { passive: true });
@@ -320,7 +327,10 @@
       }
     };
 
-    radios.forEach((radio) => radio.addEventListener('change', setMode));
+    radios.forEach((radio) => radio.addEventListener('change', () => {
+      editor.classList.add('calendar-changed');
+      setMode();
+    }));
     year.addEventListener('change', loadYear);
     month.addEventListener('change', fillDays);
     setMode();
@@ -365,17 +375,22 @@
     const text = host && host.querySelector('[data-upload-text]');
 
     return {
-      start() { if (host) host.hidden = false; },
-      set(ratio, label) {
-        if (bar) bar.style.width = Math.round(Math.min(1, Math.max(0, ratio)) * 100) + '%';
-        if (text) text.textContent = label;
+      start() {
+        if (!host) return;
+        host.dataset.state = 'uploading';
+        host.hidden = false;
       },
-      stop(label) {
-        if (bar) bar.style.width = '100%';
+      set(ratio, label) {
+        if (bar) bar.style.transform = 'scaleX(' + Math.min(1, Math.max(0, ratio)) + ')';
+        if (text && text.textContent !== label) text.textContent = label;
+      },
+      stop(label, failed) {
+        if (bar) bar.style.transform = 'scaleX(1)';
         if (text) text.textContent = label;
         if (!host) return;
-        // 传完了把条子留一小会儿，让人看见它确实走到了头
-        setTimeout(() => { host.hidden = true; if (bar) bar.style.width = '0%'; }, 1200);
+        host.dataset.state = failed ? 'error' : 'done';
+        // 编辑器就地切换为缩略图和结果，图片库保留进度条及其提示。
+        if (!host.closest('[data-media-upload]')) host.hidden = true;
       }
     };
   };
@@ -410,12 +425,41 @@
       ? (uploaded > 0 ? '已上传 ' + uploaded + ' 张，其余上传失败：' + failure : failure)
       : (total > 1 ? '已上传 ' + uploaded + ' 张图片。' : '图片已上传。');
 
-    board.stop(summary);
+    board.stop(summary, failure);
     return { uploaded: uploaded, failure: failure, summary: summary };
   };
 
-  /* 选了哪几张：浏览器自带的那句「7 个文件」等于什么都没说。
-     名字排成一行小标签，长名字交给 CSS 截断，多出来的收成「等 N 张」 */
+  // 仅保留本地缩略图。解码不阻塞上传，失败时仍显示文件名和状态。
+  const addThumbnail = async (host, file) => {
+    if (!window.createImageBitmap || !file.type.startsWith('image/') || file.type === 'image/svg+xml') return;
+    const photo = document.createElement('canvas');
+    photo.width = photo.height = 72;
+    photo.className = 'admin-file-thumb';
+    photo.setAttribute('aria-hidden', 'true');
+    host.prepend(photo);
+    let image;
+    try {
+      image = await createImageBitmap(file, { resizeWidth: 96, resizeQuality: 'low' });
+      if (!photo.isConnected) return;
+      const size = Math.min(image.width, image.height);
+      photo.getContext('2d').drawImage(image, (image.width - size) / 2, (image.height - size) / 2,
+        size, size, 0, 0, photo.width, photo.height);
+      photo.classList.add('is-ready');
+    } catch {
+      photo.remove();
+    } finally {
+      image?.close();
+    }
+  };
+
+  const showPhotoStatus = (status, result, file, message) => {
+    if (!status) return;
+    status.dataset.state = result.failure ? 'error' : 'done';
+    status.textContent = result.failure ? result.summary : message;
+    if (!result.failure) addThumbnail(status, file);
+  };
+
+  /* 图片库只列出前三张照片和本批次总大小。 */
   const sizeText = (bytes) => bytes < 1024 * 1024
     ? (bytes / 1024).toFixed(0) + ' KB'
     : (bytes / 1024 / 1024).toFixed(1) + ' MB';
@@ -432,7 +476,10 @@
 
     shown.forEach((file) => {
       const chip = document.createElement('li');
-      chip.textContent = file.name;
+      const name = document.createElement('span');
+      name.textContent = file.name;
+      chip.appendChild(name);
+      addThumbnail(chip, file);
       chip.title = file.name;
       summary.appendChild(chip);
     });
@@ -490,7 +537,7 @@
         target.dispatchEvent(new Event('input', { bubbles: true }));
       });
 
-      if (status) status.textContent = result.failure ? result.summary : '已设置封面';
+      showPhotoStatus(status, result, files[0], '已设置封面');
       input.value = '';
     });
   });
@@ -604,10 +651,12 @@
     const status = composer.querySelector('[data-markdown-status]');
     const cover = composer.querySelector('.markdown-cover-field input');
     let renderedValue = null;
+    let previewRequest = null;
 
     if (!editor || !editorPane || !previewPane) return;
 
     const setMode = (previewing) => {
+      if (editorPane.hidden !== previewing) composer.dataset.view = previewing ? 'preview' : 'edit';
       editorPane.hidden = previewing;
       previewPane.hidden = !previewing;
       editButton.classList.toggle('is-active', !previewing);
@@ -616,26 +665,43 @@
       previewButton.setAttribute('aria-selected', String(previewing));
     };
 
+    // 切回编辑或继续输入后，过期的预览不能覆盖当前状态。
+    const cancelPreview = () => {
+      if (!previewRequest) return;
+      previewRequest.abort();
+      previewRequest = null;
+      previewButton.removeAttribute('aria-busy');
+      status.textContent = '';
+    };
+
+    editor.addEventListener('input', cancelPreview);
     editButton.addEventListener('click', () => {
+      cancelPreview();
       setMode(false);
       editor.focus();
     });
 
     previewButton.addEventListener('click', async () => {
+      if (previewRequest) return;
       if (renderedValue === editor.value) {
         setMode(true);
         return;
       }
 
+      const request = new AbortController();
+      previewRequest = request;
+      previewButton.setAttribute('aria-busy', 'true');
       const body = new FormData();
       body.append('content', editor.value);
       const verification = antiforgery();
       if (verification) body.append('__RequestVerificationToken', verification.value);
+      delete status.dataset.state;
       status.textContent = '正在生成预览…';
 
       try {
-        const response = await fetch('/admin/media?handler=Preview', { method: 'POST', body: body });
+        const response = await fetch('/admin/media?handler=Preview', { method: 'POST', body, signal: request.signal });
         const data = await response.json();
+        if (request.signal.aborted) return;
         if (!response.ok || !data.ok) throw new Error('preview failed');
 
         previewPane.innerHTML = data.html || '<p class="markdown-preview-empty">输入正文后即可预览。</p>';
@@ -643,7 +709,14 @@
         setMode(true);
         status.textContent = '预览已更新。';
       } catch (error) {
+        if (request.signal.aborted) return;
+        status.dataset.state = 'error';
         status.textContent = '预览失败，请稍后重试。';
+      } finally {
+        if (request === previewRequest) {
+          previewRequest = null;
+          previewButton.removeAttribute('aria-busy');
+        }
       }
     });
 
@@ -686,7 +759,9 @@
       const files = Array.from(uploadInput.files || []);
       if (files.length === 0) return;
 
+      cancelPreview();
       setMode(false);
+      delete status.dataset.state;
       status.textContent = '';
 
       const result = await uploadAll(files, progressHost, insert);
@@ -696,10 +771,8 @@
         editor.focus();
       }
 
-      // 进度条那行说的是传得怎么样，这里说的是正文里发生了什么，两句话不重样
-      status.textContent = result.failure
-        ? result.summary
-        : (result.uploaded > 1 ? '已插入 ' + result.uploaded + ' 张图片。' : '图片已插入正文。');
+      showPhotoStatus(status, result, files[files.length - 1],
+        result.uploaded > 1 ? '已插入 ' + result.uploaded + ' 张图片' : '图片已插入正文');
 
       uploadInput.value = '';
     });

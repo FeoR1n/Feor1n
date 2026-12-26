@@ -33,17 +33,20 @@
   const descBoxes = Array.from(document.querySelectorAll('.shop-desc-box'));
   if (descBoxes.length > 0) {
     const measure = () => {
+      const changes = [];
       descBoxes.forEach((box) => {
         const text = box.querySelector('.shop-desc');
         const toggle = box.querySelector('[data-desc-toggle]');
         if (!text || !toggle || box.classList.contains('is-open')) return;
 
-        toggle.hidden = text.scrollHeight <= text.clientHeight + 1;
+        const hidden = text.scrollHeight <= text.clientHeight + 1;
+        if (toggle.hidden !== hidden) changes.push({ toggle, hidden });
       });
+      changes.forEach(({ toggle, hidden }) => { toggle.hidden = hidden; });
     };
 
     measure();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    if (document.fonts?.status === 'loading') document.fonts.ready.then(measure);
 
     let timer = 0;
     window.addEventListener('resize', () => {

@@ -1,6 +1,9 @@
 /* Shared by the Razor entrance and the journal. */
 :root {
   --shore-art: url('/spa/coast/summer.webp');
+  --shore-portrait: url('/spa/coast/summer-portrait.webp');
+  --orbit-landscape: url('/spa/coast/orbit.webp');
+  --orbit-portrait: url('/spa/coast/orbit-portrait.webp');
   --shore-base: #1466b4;
   --shore-type: #142f51;
   --shore-muted: #62748c;
@@ -14,6 +17,7 @@
 }
 :root[data-theme="dark"] {
   --shore-art: url('/spa/coast/night.webp');
+  --shore-portrait: url('/spa/coast/night-portrait.webp');
   --shore-base: #0b1b3c;
   --shore-type: #f2f6ff;
   --shore-muted: #adbed5;
@@ -24,6 +28,18 @@
   --shore-stroke: #395577;
   --shore-chip: #203f61;
   --shore-shadow: 0 20px 80px #05152c44;
+}
+@supports (background-image: image-set(url(x) type("image/avif"))) {
+  :root {
+    --orbit-landscape: image-set(url('/spa/coast/orbit.avif') type('image/avif'),url('/spa/coast/orbit.webp') type('image/webp'));
+    --orbit-portrait: image-set(url('/spa/coast/orbit-portrait.avif') type('image/avif'),url('/spa/coast/orbit-portrait.webp') type('image/webp'));
+    --shore-art: image-set(url('/spa/coast/summer.avif') type('image/avif'), url('/spa/coast/summer.webp') type('image/webp'));
+    --shore-portrait: image-set(url('/spa/coast/summer-portrait.avif') type('image/avif'), url('/spa/coast/summer-portrait.webp') type('image/webp'));
+  }
+  :root[data-theme=dark] {
+    --shore-art: image-set(url('/spa/coast/night.avif') type('image/avif'), url('/spa/coast/night.webp') type('image/webp'));
+    --shore-portrait: image-set(url('/spa/coast/night-portrait.avif') type('image/avif'), url('/spa/coast/night-portrait.webp') type('image/webp'));
+  }
 }
 .shore-scene {
   background: var(--shore-base) var(--shore-art) 62% 52% / cover no-repeat;
@@ -215,4 +231,76 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .shore-scene *, .shore-tools * { transition: none !important }
+}
+
+/* A handful of glints follow the waterline. Nothing moves behind a form. */
+shore-lights {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+shore-lights i, shore-lights b, shore-lights::after { position: absolute; opacity: 0; display: block }
+shore-lights i {
+  top: calc(var(--waterline, 50%) + var(--wave));
+  aspect-ratio: 1;
+  background: white;
+  clip-path: polygon(50% 0,61% 40%,100% 50%,61% 60%,50% 100%,39% 60%,0 50%,39% 40%);
+}
+shore-lights b {
+  width: 30px; height: 30px; margin: -15px;
+  border: 1px solid #fff;
+  box-shadow: 0 0 9px #fff9, inset 0 0 8px #fff6;
+  border-radius: 50%;
+}
+shore-lights b::before {
+  content: ''; position: absolute; width: 3px; height: 3px;
+  left: 12px; top: 12px; border-radius: 50%; background: #fff;
+  box-shadow: 18px -8px #fff, -9px -22px #fff, -20px 11px #fff, 11px 20px #fff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  shore-lights[data-visible] i { animation: sea-glint 3.8s ease-in-out 3 }
+  shore-lights b { animation: sea-touch .72s ease-out }
+  [data-theme=dark] shore-lights[data-visible]::after {
+    content: ''; width: 90px; height: 1px; top: 8%; right: 2%;
+    background: linear-gradient(90deg,#fff,transparent); box-shadow: -3px 0 4px #fff6;
+    animation: falling-star 1.8s .64s ease-in;
+  }
+  .shore-pane::before { animation: fly-in .68s .1s cubic-bezier(.25,.8,.3,1) backwards }
+  .shore-error { animation: shake-note .35s ease-out }
+  .name-chip[aria-pressed=true] { animation: pick-name .3s ease-out }
+  :is(.shore-submit, .cover-action, .shore-audio, .chrome-btn, .btn, .name-chip, .shore-tools button, .post-open):active {
+    scale: .96; transition: scale .08s ease-out;
+  }
+  .site-menu:not([hidden]) { transform-origin: 95% 0; animation: open-menu .22s cubic-bezier(.2,.8,.35,1) }
+  [data-turning] svg { animation: turn-light .75s ease-out }
+  .changing-light::view-transition-old(root), .changing-light::view-transition-new(root) {
+    animation: none; mix-blend-mode: normal;
+  }
+  .changing-light::view-transition-new(root) { animation: daybreak .48s cubic-bezier(.34,.08,.23,1) }
+}
+@keyframes daybreak {
+  from { clip-path: circle(0 at var(--tide-x) var(--tide-y)) }
+  to { clip-path: circle(145vmax at var(--tide-x) var(--tide-y)) }
+}
+@keyframes turn-light { to { transform: rotate(180deg) } }
+@keyframes open-menu { from { opacity: 0; transform: translateY(-8px) scale(.96) } }
+@keyframes pick-name { 40% { transform: translateY(-2px) scale(1.08) } }
+@keyframes fly-in { from { transform: translate(-20px, 12px) rotate(7deg); opacity: 0 } }
+@keyframes shake-note { 22%,62% { transform: translateX(-3px) } 42%,80% { transform: translateX(3px) } }
+@keyframes sea-glint {
+  0%,38%,100% { opacity: 0; transform: scale(.1) }
+  16% { opacity: 1; transform: scale(1.17) }
+  24% { opacity: .5; transform: scale(.65) }
+}
+@keyframes falling-star {
+  0% { opacity: 0; transform: rotate(-32deg) translateX(100%) }
+  45% { opacity: 1 }
+  100% { transform: rotate(-32deg) translateX(-35vw); opacity: 0 }
+}
+@keyframes sea-touch {
+  from { opacity: .95; transform: scale(.25) }
+  to { opacity: 0; transform: scale(2.3) }
 }
