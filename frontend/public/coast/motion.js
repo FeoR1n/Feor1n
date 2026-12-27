@@ -25,7 +25,7 @@
       const portrait = getComputedStyle(scene).getPropertyValue('--shore-art').includes('-portrait');
       const name = (original === 'dark' ? 'summer' : 'night') + (portrait ? '-portrait' : '');
       const image = new Image();
-      image.src = '/spa/coast/' + name + (CSS.supports('background-image', 'image-set(url(x) type("image/avif"))') ? '.avif' : '.webp');
+      image.src = '/spa/coast/' + name + (CSS.supports('background-image', 'image-set(url(x) type("image/avif"))') ? '.avif' : '.webp') + '?v=2';
       await Promise.race([image.decode().catch(() => {}), new Promise(done => setTimeout(done, 750))]);
       if (switching !== button) return;
       switching = null;

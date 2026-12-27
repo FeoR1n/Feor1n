@@ -7,10 +7,10 @@
   font-display: swap;
 }
 :root {
-  --shore-art: url('/spa/coast/summer.webp');
-  --shore-portrait: url('/spa/coast/summer-portrait.webp');
-  --orbit-landscape: url('/spa/coast/eclipse.webp');
-  --orbit-portrait: url('/spa/coast/eclipse-portrait.webp');
+  --shore-art: url('/spa/coast/summer.webp?v=2');
+  --shore-portrait: url('/spa/coast/summer-portrait.webp?v=2');
+  --orbit-landscape: url('/spa/coast/eclipse.webp?v=2');
+  --orbit-portrait: url('/spa/coast/eclipse-portrait.webp?v=2');
   --shore-base: #1466b4;
   --shore-type: #142f51;
   --shore-muted: #62748c;
@@ -23,8 +23,8 @@
   --shore-shadow: 0 20px 64px #052a611c, inset 0 0 0 1px #ffffff0d;
 }
 :root[data-theme="dark"] {
-  --shore-art: url('/spa/coast/night.webp');
-  --shore-portrait: url('/spa/coast/night-portrait.webp');
+  --shore-art: url('/spa/coast/night.webp?v=2');
+  --shore-portrait: url('/spa/coast/night-portrait.webp?v=2');
   --shore-base: #0b1b3c;
   --shore-type: #f2f6ff;
   --shore-muted: #adbed5;
@@ -38,14 +38,14 @@
 }
 @supports (background-image: image-set(url(x) type("image/avif"))) {
   :root {
-    --orbit-landscape: image-set(url('/spa/coast/eclipse.avif') type('image/avif'),url('/spa/coast/eclipse.webp') type('image/webp'));
-    --orbit-portrait: image-set(url('/spa/coast/eclipse-portrait.avif') type('image/avif'),url('/spa/coast/eclipse-portrait.webp') type('image/webp'));
-    --shore-art: image-set(url('/spa/coast/summer.avif') type('image/avif'), url('/spa/coast/summer.webp') type('image/webp'));
-    --shore-portrait: image-set(url('/spa/coast/summer-portrait.avif') type('image/avif'), url('/spa/coast/summer-portrait.webp') type('image/webp'));
+    --orbit-landscape: image-set(url('/spa/coast/eclipse.avif?v=2') type('image/avif'),url('/spa/coast/eclipse.webp?v=2') type('image/webp'));
+    --orbit-portrait: image-set(url('/spa/coast/eclipse-portrait.avif?v=2') type('image/avif'),url('/spa/coast/eclipse-portrait.webp?v=2') type('image/webp'));
+    --shore-art: image-set(url('/spa/coast/summer.avif?v=2') type('image/avif'), url('/spa/coast/summer.webp?v=2') type('image/webp'));
+    --shore-portrait: image-set(url('/spa/coast/summer-portrait.avif?v=2') type('image/avif'), url('/spa/coast/summer-portrait.webp?v=2') type('image/webp'));
   }
   :root[data-theme=dark] {
-    --shore-art: image-set(url('/spa/coast/night.avif') type('image/avif'), url('/spa/coast/night.webp') type('image/webp'));
-    --shore-portrait: image-set(url('/spa/coast/night-portrait.avif') type('image/avif'), url('/spa/coast/night-portrait.webp') type('image/webp'));
+    --shore-art: image-set(url('/spa/coast/night.avif?v=2') type('image/avif'), url('/spa/coast/night.webp?v=2') type('image/webp'));
+    --shore-portrait: image-set(url('/spa/coast/night-portrait.avif?v=2') type('image/avif'), url('/spa/coast/night-portrait.webp?v=2') type('image/webp'));
   }
 }
 .shore-scene {
