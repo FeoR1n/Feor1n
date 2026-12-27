@@ -1,0 +1,95 @@
+/* Keep the cast, the paper and the turn-over on separate planes. The
+   moving reflection is a small set of fixed gradients on one texture. */
+.photo-tilt {
+  width: 100%; height: 100%;
+  transform-origin: center;
+}
+.photo-glint {
+  position: absolute;
+  inset: -27%;
+  opacity: 0;
+  transform: translate3d(calc(29% * var(--sx,0)),calc(27% * var(--sy,0)),0) rotate(calc(9deg * var(--sy,0) - 5deg * var(--sx,0)));
+  mask-image: radial-gradient(ellipse closest-side,black 57%,transparent);
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 22% 19% at 49% 46%,#fffc,#fff6da52 14%,#ffeecc12 49%,transparent 88%),
+    linear-gradient(117deg,transparent 31%,#bee6ff0d 37%,#e6fbff42 41%,#ffffff48 44%,transparent 44.25% 45%,
+      #fff2 45.3%,#fff9ef66 49%,#fff8dc77 50%,#fffefd12 50.25%,transparent 61%);
+}
+.photo-glint::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 12% .28% at 49% 46%,#fffd,transparent),
+    radial-gradient(ellipse .22% 7% at 49% 46%,#fff9,transparent);
+}
+.lightbox[data-finish=pearl] .photo-glint {
+  background:
+    radial-gradient(ellipse 19% 24% at 49% 46%,#fff9 0%,#e7f2ff33 32%,transparent 80%),
+    linear-gradient(115deg,transparent 25%,#5155ff09 30%,#9d8bff4a 35%,#7bf8ff52 39%,#8bffd537 41%,transparent 42% 44%,
+    #abffff26 44.3%,#ffefb052 47%,#fffdf9a1 49.8%,#ffaa9055 50%,#ff7fb244 52%,#adc3ff33 58%,transparent 67%);
+}
+.lightbox[data-finish=matte] .photo-glint,
+.lightbox:is([data-flip=true],[data-focus=true],[data-closing]) .photo-glint { display: none }
+.photo-mount[data-light] .photo-glint { opacity: .4 }
+.photo-mount[data-light=held] .photo-glint { opacity: .91 }
+.photo-mount[data-light=held] { cursor: grabbing }
+@media (prefers-reduced-motion: no-preference) {
+  .photo-glint { transition: opacity .45s ease-out, transform .4s ease-out }
+  .photo-tilt { transition: transform .57s cubic-bezier(.19,.88,.27,1.17) }
+  .photo-mount[data-light] .photo-glint { transition: transform .145s ease-out, opacity .23s ease-out }
+  .photo-mount[data-light] .photo-tilt {
+    --angle: 4deg;
+    --lift: 1.005;
+    transform: perspective(1280px) rotateX(calc(-1 * var(--angle) * var(--sy,0)))
+      rotateY(calc(var(--angle) * var(--sx,0))) scale(var(--lift));
+    transition: transform .19s ease-out;
+  }
+  .photo-mount[data-light=held] .photo-tilt { --angle: 11deg; --lift: 1.028 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-mount[data-light=hover] .photo-glint { display: none }
+}
+.print-hint { display: none }
+@media (hover:none) and (min-height: 550px) and (orientation:portrait) and (prefers-reduced-motion:no-preference) {
+  .lightbox[data-flip=false]:not([data-finish=matte]) .print-hint {
+    display: flex; align-items: center; gap: 5px; margin-top: 7px;
+    color: var(--haze); font-size: 12px; line-height: 1.35;
+    white-space: nowrap;
+    animation: glint-tip 4.4s both;
+  }
+  .lightbox[data-flip=false]:not([data-finish=matte]) .print-hint + time { display: none }
+  .print-hint svg { width: 14px; height: 14px }
+}
+@media (max-height:720px) {
+  .lightbox[data-flip=false]:not([data-finish=matte]) .print-hint { margin-top: 2px; font-size: 11px }
+}
+@keyframes glint-tip {
+  0%,100% { opacity: 0 }
+  12%,86% { opacity: 1 }
+}
+.print-actions { display: flex; gap: clamp(8px,3vw,22px); align-items: center; flex: none }
+.lightbox .print-finish {
+  font-size: 13px; color: var(--milk); white-space: nowrap;
+  padding-inline: 4px; gap: 7px;
+}
+.print-finish i {
+  height: 17px; width: 17px; border-radius: 50%;
+  border: 1px solid #fff9;
+  background: linear-gradient(131deg,#839496,#fffef3 40%,#fff 44%,#899da2 46%,#252836 87%);
+  box-shadow: 0 0 5px #d1ecff30;
+}
+[data-finish=pearl] .print-finish i { background: conic-gradient(#e8ebff,#9cbbff,#7cf5dc,#ffeaa9,#ff9da4,#ab95f7,#e8ebff) }
+[data-finish=matte] .print-finish i { background: #b9b5ae; box-shadow: none }
+.print-tip { font-size: 13px; line-height: 1.7; color: var(--haze); padding: 8px 0 16px }
+@media (max-width: 360px) {
+  .lightbox-now { gap: 6px }
+  .lightbox .print-finish,.lightbox .lightbox-flip { font-size: 12px; gap: 4px; padding-inline: 0 }
+}
+@media (orientation: landscape) and (min-width: 540px) {
+  .lightbox-now { display: grid; grid-template-columns: minmax(0,1fr); gap: 7px }
+  .print-actions { gap: 18px }
+}
+@media (orientation: landscape) and (min-width: 540px) and (max-height: 450px) {
+  .lightbox-now { gap: 0 }
+  .lightbox-foot { gap: 2px }
+}

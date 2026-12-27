@@ -216,7 +216,8 @@ public static class SpaShellEndpoints {
     public static void MapSpaFallback(this WebApplication app) {
         ArgumentNullException.ThrowIfNull(app);
 
-        app.MapFallback(async (HttpContext context, IWebHostEnvironment environment, ISettingsService settings) => {
+        string[] sharedFiles = ["spa/coast/shore.css", "spa/coast/motion.js", "spa/coast/surf.js"];
+        app.MapFallback(async (HttpContext context, IWebHostEnvironment environment, ISettingsService settings, AssetVersionProvider assets) => {
             var path = context.Request.Path.Value ?? "/";
             if (path.StartsWith("/api", StringComparison.OrdinalIgnoreCase)
                 || path.StartsWith("/admin", StringComparison.OrdinalIgnoreCase)
@@ -237,6 +238,10 @@ public static class SpaShellEndpoints {
             context.Response.ContentType = "text/html; charset=utf-8";
             var mode = (await settings.GetAsync(context.RequestAborted)).ColorMode;
             var html = await File.ReadAllTextAsync(index, context.RequestAborted);
+            // 首页与口令页使用同一版本的共享文件，登录后直接复用浏览器缓存。
+            foreach (var file in sharedFiles) {
+                html = html.Replace($"\"/{file}\"", $"\"{assets.Url(file)}\"", StringComparison.Ordinal);
+            }
             if (mode is "light" or "dark") {
                 html = html.Replace("data-color-mode=\"auto\"", $"data-color-mode=\"{mode}\"", StringComparison.Ordinal);
             }

@@ -1,9 +1,4 @@
 .anniversaries-page { max-width: 1080px; min-height: 86svh; padding-bottom: var(--section-space) }
-.anniversaries-page .page-intro > div:first-child:not(:has(.meta-line))::after {
-  display: block;
-  height: 23px;
-  content: '';
-}
 .anniv-tabs,.switch-calendar {
   display: flex;
   background: var(--color-paper-soft);
@@ -12,7 +7,12 @@
   border-radius: 8px;
   width: fit-content;
 }
-.anniv-tabs { margin-bottom: 25px }
+.anniv-tabs {
+  width: 100%; justify-content: flex-start;
+  margin-bottom: 12px; padding: 0; gap: clamp(14px,4vw,52px);
+  border: 0; border-bottom: 1px solid var(--color-line-light); border-radius: 0;
+  background: transparent;
+}
 .anniv-tabs button,.switch-calendar button {
   color: var(--color-ink-muted);
   font-size: 14px;
@@ -27,6 +27,13 @@
   font-weight: 500;
   box-shadow: 0 2px 8px #16477710;
 }
+.anniv-tabs button { position: relative; padding: 0 4px 8px; height: 46px; letter-spacing: .05em }
+.anniv-tabs [aria-pressed=true] { background: transparent; box-shadow: none; color: var(--color-ink) }
+.anniv-tabs [aria-pressed=true]::before {
+  content: ''; position: absolute; left: 12%; right: 12%; height: 2px; bottom: -1px; background: var(--ember);
+  animation: day-underline .4s var(--ease-out);
+}
+@keyframes day-underline { from { scale: .28 1 } }
 .anniv-tabs button:hover,.switch-calendar button:hover { color: var(--color-accent) }
 .anniv-more { display: flex; margin: 24px auto 0 }
 .day-entry { display: flex; align-items: center; gap: 30px; padding: 26px 0; border-bottom: 1px solid var(--color-line-light-soft) }
@@ -38,7 +45,7 @@
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
-.day-stamp strong { display: block; font-size: 22px; font-weight: 500; color: var(--color-accent); line-height: 1.4 }
+.day-stamp strong { display: block; font: 400 30px/1.3 var(--font-display); color: var(--color-accent); line-height: 1.4 }
 .day-copy { min-width: 0; flex: 1 }
 .day-copy h2 { font-size: clamp(19px,2.2vw,24px); transition: color .22s }
 .day-copy p { color: var(--color-ink-muted); font-size: 14px; margin-top: 5px }
@@ -50,6 +57,7 @@
 .timeline li:first-child .day-copy::before { top: 50% }
 .timeline li:last-child .day-copy::before { bottom: 50% }
 .timeline .day-copy::after {
+  transition: transform .26s var(--ease-out);
   content: '';
   position: absolute;
   left: -4px;
@@ -62,6 +70,11 @@
 }
 .upcoming .day-stamp { padding: 14px 4px; background: var(--color-paper-soft); border-radius: 8px }
 .day-entry:hover h2 { color: var(--color-accent) }
+.timeline .day-entry:hover .day-copy::after { transform: scale(1.45) }
+.timeline li:first-child .day-copy::after { box-shadow: 0 0 0 4px var(--color-paper),0 0 0 5px var(--color-accent),0 0 16px #ff916566 }
+.day-entry .day-stamp { font-family: var(--film-mono); font-size: 12px }
+.day-copy h2 { font-weight: 500 }
+.calendar-toolbar { padding-top: 10px }
 .calendar { max-width: 770px; margin: auto }
 .calendar-toolbar,.calendar-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px }
 .switch-calendar { padding: 3px; border-radius: 8px }
@@ -120,14 +133,13 @@
   @keyframes day-picked { from { transform: scale(.65); opacity: .85 } }
 }
 @media (max-width: 640px) {
-  .anniversaries-page .page-intro { padding-block: 96px 24px; align-items: center; gap: 8px }
   .anniversaries-page .btn { padding-inline: 13px }
   .anniversaries-page .meta-line > span + span::before { margin-inline: 6px }
-  .anniv-tabs { width: 100%; margin-bottom: 20px }
+  .anniv-tabs { margin-bottom: 10px }
   .anniv-tabs button { flex: 1; padding-inline: 0 }
   .day-entry { gap: 13px; padding-block: 21px }
   .day-stamp { width: 60px; font-size: 13px }
-  .day-stamp strong { font-size: 17px }
+  .day-stamp strong { font-size: 21px }
   .timeline .day-copy { padding-left: 20px }
   .day-copy h2 { font-size: 18px }
   .day-copy p { font-size: 12px }

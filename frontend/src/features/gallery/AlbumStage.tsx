@@ -82,6 +82,9 @@ export function AlbumStage({ albums, index, onIndex }: {
       if (rail.current?.contains(event.target as Node)) rail.current.focus({ preventScroll: true });
     }}>
       <canvas className="stage-glow" width="4" height="4" aria-hidden="true" ref={glow} key={current.id} />
+      <div className="stage-logo" aria-hidden="true" key={'type-' + current.id}>
+        <b>STILL</b><span>Frames</span>
+      </div>
       <div className="stage-rail" ref={rail} tabIndex={-1}
         onPointerDown={begin} onPointerMove={slide} onPointerUp={release} onPointerCancel={release}
         onLostPointerCapture={event => {

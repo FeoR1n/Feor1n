@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 270">
+ <defs>
+   <linearGradient id="scarlet" x2=".7" y2="1">
+     <stop stop-color="#ff754c"/><stop offset="1" stop-color="#ee3421"/>
+   </linearGradient>
+   <linearGradient id="carmine" x1=".15" y1=".25" x2=".94" y2=".7">
+     <stop stop-color="#dd321e"/><stop offset=".94" stop-color="#961d17"/>
+   </linearGradient>
+   <linearGradient id="coral" x1=".2" y1=".8" x2=".75" y2=".05">
+     <stop stop-color="#ff6037"/><stop offset=".9" stop-color="#ffac73"/>
+   </linearGradient>
+ </defs>
+ <path d="M8 60 60 9H113L160 56 208 9H260L312 60V119L160 264 8 119Z" fill="#da3a26"/>
+ <path d="M8 60 60 9H113L160 56 8 119Z" fill="url(#coral)"/>
+ <path d="M8 60 160 56 8 119Z" fill="#ff895a"/>
+ <path d="M60 9 113 9 160 56Z" fill="#ffbb8d"/>
+ <path d="M160 56 208 9H260L312 60V119Z" fill="url(#scarlet)"/>
+ <path d="M160 56 260 9 312 60Z" fill="#ff7552"/>
+ <path d="M160 56 208 9H260Z" fill="#ee4e31"/>
+ <path d="M8 119 160 56 160 264Z" fill="url(#scarlet)"/>
+ <path d="M160 56 312 119 160 264Z" fill="url(#carmine)"/>
+ <path d="M8 119 160 264 74 139Z" fill="#f03c21"/>
+ <path d="M312 119 160 264 246 139Z" fill="#af2318"/>
+ <path d="M8 119 160 56 74 139Z" fill="#ff9d61"/>
+ <path d="M312 119 160 56 246 139Z" fill="#b7271b"/>
+ <path d="M160 56V257M8 119 160 56 312 119" stroke="#ffe0ad" stroke-opacity=".45" fill="none"/>
+</svg>

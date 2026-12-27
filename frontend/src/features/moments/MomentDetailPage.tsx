@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, PenLine } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useBootstrap } from '../../context/BootstrapContext';
 import { dayNumber, formatDate, formatDateTime } from '../../lib/time';
@@ -133,14 +133,23 @@ export default function MomentDetailPage() {
   }
 
   return (
-    <article className="article">
+    <article className="article journal-story">
       <div className="shell detail-shell">
-        <Link to="/moments" className="article__back text-link">
-          <ArrowLeft aria-hidden="true" /> 全部点滴
-        </Link>
+        <div className="article__tools">
+          <Link to="/moments" className="article__back text-link"><ArrowLeft /> 全部点滴</Link>
+          {data.me.isOwner && <a className="text-link" href={'/admin/moments/edit/' + item.id}><PenLine /> 编辑</a>}
+        </div>
 
         <header className="article__head">
-          <p className="eyebrow">Journal</p>
+          <div className="story-post">
+            <p className="eyebrow">Field notes</p>
+            <span className="story-stamp" aria-hidden="true">
+              <svg viewBox="0 0 106 54" fill="none" stroke="currentColor">
+                <circle cx="76" cy="26" r="22" /><circle cx="76" cy="26" r="17" />
+                {[16, 23, 30].map(y => <path key={y} d={'M0 ' + y + 'q8-5 16 0t16 0t16 0t16 0'} />)}
+              </svg>
+            </span>
+          </div>
           <h1 className="display-xl" data-reveal>
             {item.title}
           </h1>

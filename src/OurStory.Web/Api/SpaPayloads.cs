@@ -24,7 +24,8 @@ internal static class SpaPayloads {
         card.Slug,
         card.Excerpt,
         coverUrl = card.CoverUrl,
-        coverThumb = media.Cover(card.CoverUrl),
+        // 手记有竖幅和横幅两种版式。等比缩图可避免在服务端先裁成 4:3 后又被页面二次裁切。
+        coverThumb = media.Thumb(card.CoverUrl),
         card.Mood,
         card.Location,
         momentDate = card.MomentDate,

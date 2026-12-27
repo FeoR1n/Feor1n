@@ -22,6 +22,17 @@ public class GalleryTests {
         Assert.Equal(("小册子", description), SpaGalleryEndpoints.AlbumCopy("小册子", description, true));
     }
 
+    [Theory]
+    [InlineData("/gallery-samples/sample-01.svg", "/gallery-samples/sample-01.webp?v=2")]
+    [InlineData("/gallery-samples/sample-12.svg", "/gallery-samples/sample-12.webp?v=2")]
+    [InlineData("/gallery-samples/sample-08.svg", "/gallery-samples/sample-08.webp")]
+    [InlineData("/gallery-samples/sample-13.svg", "/gallery-samples/sample-13.svg")]
+    [InlineData("/gallery-samples/sample-+1.svg", "/gallery-samples/sample-+1.svg")]
+    [InlineData("/uploads/sample-01.svg", "/uploads/sample-01.svg")]
+    [InlineData("/uploads/sample-09.webp?v=4", "/uploads/sample-09.webp?v=4")]
+    public void 仅内置的插画样片更新缓存版本(string url, string expected) =>
+        Assert.Equal(expected, SpaGalleryEndpoints.AlbumImage(url));
+
     [Fact]
     public async Task 题注保留换行且不会覆盖另一人刚保存的内容() {
         await using var harness = await WithPhotoAsync();
@@ -43,6 +54,45 @@ public class GalleryTests {
         Assert.Equal(400, await WriteAsync(harness, "无效请求", valid: false));
         Assert.Equal(404, await WriteAsync(harness, "其他相册", album: 2));
         Assert.Null(await ReadAsync(harness));
+    }
+
+    [Fact]
+    public async Task 夜航只取相册照片并处理空相册和单张相册() {
+        await using var harness = SqliteHarness.Create();
+        var album = new PhotoAlbum { Title = "夜航" };
+        _ = harness.Db.PhotoAlbums.Add(album);
+        _ = await harness.Db.SaveChangesAsync();
+        Assert.Empty(await SpaGalleryEndpoints.DrawFramesAsync(harness.Db, CancellationToken.None));
+        album.Photos.Add(new AlbumPhoto { Url = "/gallery-samples/sample-01.svg", Caption = "自己的题注" });
+        _ = await harness.Db.SaveChangesAsync();
+        var single = Assert.Single(await SpaGalleryEndpoints.DrawFramesAsync(harness.Db, CancellationToken.None));
+        Assert.True(single.HasSamples);
+        Assert.Equal("夜航", single.Title);
+        Assert.Equal("自己的题注", single.Photo.Caption);
+        _ = harness.Db.PhotoAlbums.Remove(album);
+        _ = await harness.Db.SaveChangesAsync();
+        Assert.Empty(await SpaGalleryEndpoints.DrawFramesAsync(harness.Db, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task 夜航每卷限十二张不重复并保留相册归属() {
+        await using var harness = SqliteHarness.Create();
+        foreach (var title in new[] { "海边", "岛上" }) {
+            var album = new PhotoAlbum { Title = title };
+            for (var i = 0; i < 10; i++) {
+                album.Photos.Add(new AlbumPhoto { Url = $"/{title}/{i}.webp", Caption = title });
+            }
+            _ = harness.Db.PhotoAlbums.Add(album);
+        }
+        _ = await harness.Db.SaveChangesAsync();
+        var frames = await SpaGalleryEndpoints.DrawFramesAsync(harness.Db, CancellationToken.None);
+        Assert.Equal(12, frames.Length);
+        Assert.Equal(12, frames.Select(frame => frame.Photo.Id).Distinct().Count());
+        Assert.Equal(2, frames.Select(frame => frame.Title).Distinct().Count());
+        Assert.All(frames, frame => {
+            Assert.False(frame.HasSamples);
+            Assert.Equal(frame.Title, frame.Photo.Caption);
+        });
     }
 
     private static async Task<SqliteHarness> WithPhotoAsync() {

@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { prefersReducedMotion } from '../../features/motion/useReducedMotion';
+import { usePrintLight, type Finish } from './usePrintLight';
 
 interface Point { x: number; y: number }
 interface Lens extends Point { scale: number }
 interface Gesture extends Point {
   t: number; inside: boolean; from: Lens;
-  axis?: 'x' | 'y' | 'pan' | 'pinch';
+  axis?: 'x' | 'y' | 'pan' | 'pinch' | 'light';
   span?: number;
 }
 
@@ -20,8 +21,8 @@ const slide = (x: number, width: number) => {
 
 // Pointer capture keeps a swipe on one surface, including on a diagonal drag.
 // Pan/zoom writes only to the mount, separate from the slide and flip layers.
-export function usePhotoGestures({ index, multiple, flipped, focused, onStep, onTap, onClose, onPause }: {
-  index: number; multiple: boolean; flipped: boolean; focused: boolean;
+export function usePhotoGestures({ index, multiple, flipped, focused, finish, canLight, onStep, onTap, onClose, onPause }: {
+  index: number; multiple: boolean; flipped: boolean; focused: boolean; finish: Finish; canLight: boolean;
   onStep: (delta: number, distance: number) => void;
   onTap: () => void;
   onClose: (dy?: number) => void;
@@ -34,6 +35,7 @@ export function usePhotoGestures({ index, multiple, flipped, focused, onStep, on
   const contacts = useRef(new Map<number, Point>());
   const lens = useRef<Lens>(unit);
   const [zoomed, setZoomed] = useState(false);
+  const light = usePrintLight(mount, canLight && !flipped && !focused && !zoomed, index, finish);
   const tap = useRef<number>();
   const animation = useRef<Animation>();
   const lensAnimation = useRef<Animation>();
@@ -81,6 +83,7 @@ export function usePhotoGestures({ index, multiple, flipped, focused, onStep, on
   }
 
   function toggleZoom(at?: Point) {
+    light.release();
     cancelTap();
     onPause();
     if (lens.current.scale > 1) return zoom(unit, true);
@@ -115,6 +118,7 @@ export function usePhotoGestures({ index, multiple, flipped, focused, onStep, on
   }
 
   function prepareStep(delta: number, distance: number) {
+    light.release();
     cancelTap();
     previousFrame.current = undefined;
     lensAnimation.current?.cancel();
@@ -138,6 +142,7 @@ export function usePhotoGestures({ index, multiple, flipped, focused, onStep, on
     if (e.button !== 0 || contacts.current.size >= 2) return;
     const point = { x: e.clientX, y: e.clientY };
     const touches = contacts.current;
+    light.release();
     touches.set(e.pointerId, point);
     e.currentTarget.setPointerCapture(e.pointerId);
     const from = lens.current;
@@ -149,18 +154,33 @@ export function usePhotoGestures({ index, multiple, flipped, focused, onStep, on
       gesture.current = flipped ? null : { ...pair(), t: e.timeStamp, inside: true, axis: 'pinch', from };
     } else {
       const inside = !!(e.target as HTMLElement).closest('[data-print]');
-      gesture.current = { ...point, t: e.timeStamp, inside, from };
+      const drag: Gesture = { ...point, t: e.timeStamp, inside, from };
+      gesture.current = drag;
+      if (inside && from.scale === 1 && !tap.current) light.arm(point, () => {
+        drag.axis = 'light';
+        cancelTap();
+        onPause();
+      });
     }
   }
 
   function move(e: PointerEvent<HTMLDivElement>) {
     const drag = gesture.current;
-    if (!drag || !contacts.current.has(e.pointerId)) return;
-    contacts.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const point = { x: e.clientX, y: e.clientY };
+    if (!drag || !contacts.current.has(e.pointerId)) {
+      if (!contacts.current.size && !e.buttons && e.pointerType === 'mouse') {
+        if ((e.target as HTMLElement).closest('[data-print]')) light.illuminate(point, false);
+        else light.release();
+      }
+      return;
+    }
+    contacts.current.set(e.pointerId, point);
+    if (drag.axis === 'light') return light.illuminate(point, true);
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     const { from } = drag;
     if (!drag.axis) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
+      light.release();
       drag.axis = from.scale > 1 ? 'pan' : Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
       cancelTap();
       animation.current?.cancel();
@@ -191,7 +211,9 @@ export function usePhotoGestures({ index, multiple, flipped, focused, onStep, on
   function end(e: PointerEvent<HTMLDivElement>) {
     const drag = gesture.current;
     if (!contacts.current.delete(e.pointerId) || !drag) return;
+    light.release();
     gesture.current = null;
+    if (drag.axis === 'light') return;
     if (contacts.current.size) {
       const [p] = contacts.current.values();
       gesture.current = { ...p, t: e.timeStamp, inside: true, axis: 'pan', from: lens.current };
@@ -225,6 +247,9 @@ export function usePhotoGestures({ index, multiple, flipped, focused, onStep, on
 
   return {
     area, track, mount, zoomed, toggleZoom, prepareStep, cancelTap, rememberFrame,
-    handlers: { onPointerDown: begin, onPointerMove: move, onPointerUp: end, onPointerCancel: end, onLostPointerCapture: end },
+    handlers: { onPointerDown: begin, onPointerMove: move, onPointerUp: end, onPointerCancel: end, onLostPointerCapture: end,
+      onPointerLeave: () => { if (!contacts.current.size) light.release(); },
+      onContextMenu: (e: React.MouseEvent) => { if (gesture.current?.inside) e.preventDefault(); },
+    },
   };
 }

@@ -32,7 +32,7 @@ const samples = [
 ];
 
 function inscription(photo: Photo) {
-  const id = /^\/gallery-samples\/sample-(\d\d)\.webp$/.exec(photo.url)?.[1];
+  const id = /^\/gallery-samples\/sample-(\d\d)\.webp(?:\?v=\d+)?$/.exec(photo.url)?.[1];
   const entry = id && samples[Number(id) - 1];
   return entry && entry[0] === photo.caption ? entry[1] : photo.caption;
 }
@@ -50,55 +50,58 @@ export function PhotoPrint({ photo, source, preview, number, title, mount, flipp
   return (
     <div data-print="" className="photo-mount" ref={mount}
       style={{ '--ratio': size ? size.w / size.h : 1 } as CSSProperties}>
-      <div className="photo-paper">
-        <div className="photo-face" aria-hidden={flipped}>
-          {placeholder && <img className="photo-low" src={preview} draggable={false} alt=""
-            onError={() => setBrokenPreview(true)}
-            onLoad={e => {
-              setSize(dimensions(e.currentTarget));
-              onLight(e.currentTarget);
-            }} />}
-          {status !== 'failed' &&
-            <img className="photo-high" src={photo.url} decoding="async" alt={photo.caption || '第 ' + number + ' 张照片'}
-              draggable={false} style={{ opacity: status === 'ready' ? 1 : 0 }}
+      <div className="photo-tilt">
+        <div className="photo-paper">
+          <div className="photo-face" aria-hidden={flipped}>
+            {placeholder && <img className="photo-low" src={preview} draggable={false} alt=""
+              onError={() => setBrokenPreview(true)}
               onLoad={e => {
                 setSize(dimensions(e.currentTarget));
                 onLight(e.currentTarget);
-                setStatus('ready');
-                onReady(true);
-              }}
-              onError={() => { setStatus('failed'); onReady(false); }} />}
-          {status === 'loading' && !placeholder && <LoaderCircle className="photo-loading" aria-label="正在加载照片" />}
-          {status === 'failed' && !flipped && <div role="alert">
-            <span>{placeholder ? '当前显示预览图' : '照片暂时无法显示'}</span>
-            <button type="button" onPointerDown={e => e.stopPropagation()} onClick={() => setStatus('loading')}>
-              <RefreshCw /> 重试
-            </button>
-          </div>}
-        </div>
-        <div className="photo-reverse" aria-hidden={!flipped}>
-          <div className="postmark">
-            <span>{title || '手记'}</span>
-            {preview ? <div className="print-stamp" aria-hidden="true">
-              <img src={preview} alt="" draggable={false} />
-              <svg viewBox="0 0 105 48">
-                <circle cx="79" cy="23" r="20" /><circle cx="79" cy="23" r="16" />
-                {[12, 19, 26].map(y => <path key={y} d={'M0 ' + y + 'q8-5 16 0t16 0t16 0t16 0'} />)}
-              </svg>
-            </div> : <Aperture />}
+              }} />}
+            {status !== 'failed' &&
+              <img className="photo-high" src={photo.url} decoding="async" alt={photo.caption || '第 ' + number + ' 张照片'}
+                draggable={false} style={{ opacity: status === 'ready' ? 1 : 0 }}
+                onLoad={e => {
+                  setSize(dimensions(e.currentTarget));
+                  onLight(e.currentTarget);
+                  setStatus('ready');
+                  onReady(true);
+                }}
+                onError={() => { setStatus('failed'); onReady(false); }} />}
+            {status === 'ready' && <div className="photo-glint" aria-hidden="true" />}
+            {status === 'loading' && !placeholder && <LoaderCircle className="photo-loading" aria-label="正在加载照片" />}
+            {status === 'failed' && !flipped && <div role="alert">
+              <span>{placeholder ? '当前显示预览图' : '照片暂时无法显示'}</span>
+              <button type="button" onPointerDown={e => e.stopPropagation()} onClick={() => setStatus('loading')}>
+                <RefreshCw /> 重试
+              </button>
+            </div>}
           </div>
-          <p data-length={text && text.length > 40 ? 'long' : 'short'} tabIndex={flipped && text && text.length > 40 ? 0 : undefined}
-            onPointerDown={e => {
-              if (e.currentTarget.scrollHeight > e.currentTarget.clientHeight + 1) e.stopPropagation();
-            }}>
-            {text || 'No. ' + frameNumber(number)}
-          </p>
-          {flipped && onEdit && <button type="button" className="edit-inscription" onPointerDown={e => e.stopPropagation()} onClick={onEdit}>
-            <PenLine />{photo.caption ? '改题注' : '写题注'}
-          </button>}
-          <div className="print-meta">
-            <span>{photo.uploadedAt ? '入册  ' + photo.uploadedAt : 'No. ' + frameNumber(number)}</span>
-            {status === 'ready' && size && <span>{size.w} × {size.h} px</span>}
+          <div className="photo-reverse" aria-hidden={!flipped}>
+            <div className="postmark">
+              <span>{title || '手记'}</span>
+              {preview ? <div className="print-stamp" aria-hidden="true">
+                <img src={preview} alt="" draggable={false} />
+                <svg viewBox="0 0 105 48">
+                  <circle cx="79" cy="23" r="20" /><circle cx="79" cy="23" r="16" />
+                  {[12, 19, 26].map(y => <path key={y} d={'M0 ' + y + 'q8-5 16 0t16 0t16 0t16 0'} />)}
+                </svg>
+              </div> : <Aperture />}
+            </div>
+            <p data-length={text && text.length > 40 ? 'long' : 'short'} tabIndex={flipped && text && text.length > 40 ? 0 : undefined}
+              onPointerDown={e => {
+                if (e.currentTarget.scrollHeight > e.currentTarget.clientHeight + 1) e.stopPropagation();
+              }}>
+              {text || 'No. ' + frameNumber(number)}
+            </p>
+            {flipped && onEdit && <button type="button" className="edit-inscription" onPointerDown={e => e.stopPropagation()} onClick={onEdit}>
+              <PenLine />{photo.caption ? '改题注' : '写题注'}
+            </button>}
+            <div className="print-meta">
+              <span>{photo.uploadedAt ? '入册  ' + photo.uploadedAt : 'No. ' + frameNumber(number)}</span>
+              {status === 'ready' && size && <span>{size.w} × {size.h} px</span>}
+            </div>
           </div>
         </div>
       </div>

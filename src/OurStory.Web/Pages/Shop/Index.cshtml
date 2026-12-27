@@ -16,6 +16,7 @@
 }
 
 <main class="content-page shop-page" id="main"@(Model.Focus is { } focus ? Html.Raw($" data-shop-focus=\"{focus}\"") : null)>
+    <partial name="_CoastEdition" model='"shop"' />
     <header class="page-heading shop-heading">
         <div>
             <p class="eyebrow">Wish list</p>

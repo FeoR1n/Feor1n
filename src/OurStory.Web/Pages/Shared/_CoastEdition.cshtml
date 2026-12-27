@@ -1,0 +1,16 @@
+@model string
+@{
+    var (word, script) = Model switch
+    {
+        "affinity" => ("ASK", "Away"),
+        "shop" => ("WISH", "List"),
+        _ => ("MOON", "Phases")
+    };
+}
+<div class="coast-edition edition-@Model" aria-hidden="true">
+    <div>
+        <b>@word</b>
+        <i></i>
+        <span>@script</span>
+    </div>
+</div>

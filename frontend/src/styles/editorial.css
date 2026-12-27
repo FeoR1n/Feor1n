@@ -1,14 +1,3 @@
-.page-intro {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 20px;
-  padding-block: clamp(124px,10vw,160px) 40px;
-}
-.page-intro h1 { margin: 10px 0; font-family: var(--font-body); font-weight: 500; letter-spacing: -.05em }
-.page-intro .eyebrow { font: 11px/1.35 var(--film-mono); color: var(--color-ink-muted); letter-spacing: .14em }
-.page-intro .eyebrow::before { height: 6px; width: 6px; border-radius: 50%; background: var(--ember) }
 .page-intro__actions,.btn-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center }
 .page-intro__actions:empty { display: none }
 .text-link {
@@ -84,8 +73,6 @@
 .field textarea { resize: vertical }
 .field :is(input,textarea,select):focus { outline: 3px solid var(--color-accent-soft); border-color: var(--color-accent) }
 @media (max-width: 680px) {
-  .page-intro { padding-block: 102px 26px; gap: 18px }
-  .page-intro h1 { margin-block: 5px }
   .page-intro__actions { gap: 8px }
   .btn { padding: 9px 16px }
   .page-intro .meta-line { font-size: 13px }

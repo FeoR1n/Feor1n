@@ -5,11 +5,14 @@ import { prefersReducedMotion } from '../features/motion/useReducedMotion';
 import { PhotoPrint, printFlight, type Photo } from './viewer/PhotoPrint';
 import { Controls, ViewerSheet, type Sheet } from './viewer/PhotoControls';
 import { usePhotoGestures } from './viewer/usePhotoGestures';
+import { usePaperFinish } from './viewer/usePrintLight';
 import './lightbox.css';
+import './viewer/printLight.css';
 
 interface LightboxProps<T extends Photo> {
   title?: string;
   photos: T[];
+  autoplay?: boolean;
   index: number;
   thumbnail: (photo: T) => HTMLImageElement | null | undefined;
   onIndex: (index: number) => void;
@@ -21,7 +24,7 @@ interface LightboxProps<T extends Photo> {
 const openFrame = { transform: 'none', clipPath: 'inset(-80px round 0px)', opacity: 1 };
 
 export default function AlbumLightbox<T extends Photo>({
-  title, photos, index, thumbnail, onIndex, onClose, onDelete, onCaption,
+  title, photos, index, thumbnail, autoplay, onIndex, onClose, onDelete, onCaption,
 }: LightboxProps<T>) {
   const dialog = useRef<HTMLDialogElement>(null);
   const shade = useRef<HTMLDivElement>(null);
@@ -29,9 +32,13 @@ export default function AlbumLightbox<T extends Photo>({
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [flipped, setFlipped] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(!!autoplay && photos.length > 1);
   const [seconds, setSeconds] = useState(5);
-  const [ready, setReady] = useState(-1);
+  // -1 while decoding, null after a failed load. A deliberate play after
+  // failure should start at the next photo, never leave a frozen timer.
+  const [ready, setReady] = useState<number | null>(-1);
+  const [hint, setHint] = useState(true);
+  const surface = usePaperFinish();
   const photo = photos[index];
   const multiple = photos.length > 1;
   const advancing = playing && multiple && ready === index;
@@ -45,7 +52,8 @@ export default function AlbumLightbox<T extends Photo>({
   };
 
   const { area, track, mount, zoomed, toggleZoom, prepareStep, cancelTap, rememberFrame, handlers } = usePhotoGestures({
-    index, multiple, flipped, focused, onClose: close, onTap: focus, onStep: navigate, onPause: pause,
+    index, multiple, flipped, focused, finish: surface.finish, canLight: !sheet && ready === index,
+    onClose: close, onTap: focus, onStep: navigate, onPause: pause,
   });
 
   // Two tiny colour fields cross-fade. Sampling the decoded print requires
@@ -103,6 +111,7 @@ export default function AlbumLightbox<T extends Photo>({
     if (!multiple || !delta || closing.current) return;
     setFlipped(false);
     setReady(-1);
+    setHint(false);
     prepareStep(delta, distance);
     onIndex(wrap(index + delta));
   }
@@ -141,6 +150,7 @@ export default function AlbumLightbox<T extends Photo>({
   function play() {
     cancelTap();
     setFlipped(false);
+    if (ready === null) turn(1);
     setPlaying(v => !v);
   }
 
@@ -168,7 +178,7 @@ export default function AlbumLightbox<T extends Photo>({
 
   return createPortal(
     <dialog className="lightbox" ref={dialog} aria-label="照片查看器"
-      data-focus={immersive} data-zoom={zoomed} data-flip={flipped} data-single={!multiple} data-playing={playing}
+      data-finish={surface.finish} data-focus={immersive} data-zoom={zoomed} data-flip={flipped} data-single={!multiple} data-playing={playing}
       onCancel={e => { e.preventDefault(); if (sheet) setSheet(null); else close(); }}
       onKeyDown={e => {
         if (sheet || e.ctrlKey || e.metaKey || e.altKey || closing.current) return;
@@ -177,6 +187,7 @@ export default function AlbumLightbox<T extends Photo>({
           navigate(e.key === 'ArrowLeft' ? -1 : 1);
         }
         if (e.repeat) return;
+        if (!flipped && !immersive && e.key.toLowerCase() === 'g') surface.cycle();
         if (e.key.toLowerCase() === 'f') focus();
         if (e.key.toLowerCase() === 'z') zoom();
         if (multiple && !zoomed && e.key.toLowerCase() === 'p') play();
@@ -185,13 +196,13 @@ export default function AlbumLightbox<T extends Photo>({
         <canvas width="5" height="6" />
         <canvas width="5" height="6" />
       </div>
-      <div ref={area} className="lightbox-stage" tabIndex={-1} {...handlers}>
+      <div ref={area} onPointerDownCapture={() => setHint(false)} className="lightbox-stage" tabIndex={-1} {...handlers}>
         <div className="lightbox-track" ref={track}>
           <div className="lightbox-slide">
             <PhotoPrint key={index} photo={photo} number={index + 1} title={title} mount={mount}
               onEdit={onCaption ? () => show('caption') : undefined}
               flipped={flipped} source={thumbnail(photo)} preview={previewAt(index)} onLight={illuminate}
-              onReady={ok => { setReady(index); if (!ok) pause(); }} />
+              onReady={ok => { setReady(ok ? index : null); if (!ok) { setHint(false); pause(); } }} />
           </div>
           {multiple && [-1, 1].map(delta => {
             const src = previewAt(wrap(index + delta));
@@ -219,8 +230,8 @@ export default function AlbumLightbox<T extends Photo>({
           </button> :
           <button type="button" aria-label="更多操作" aria-haspopup="dialog" onClick={() => show('options')}><Ellipsis /></button>}
       </header>
-      <Controls photo={photo} index={index} total={photos.length} seconds={seconds} previewAt={previewAt}
-        flipped={flipped} playing={playing} advancing={advancing} show={show} onStep={navigate}
+      <Controls hint={hint && ready === index} onHintEnd={() => setHint(false)} surface={surface} photo={photo} index={index} total={photos.length} seconds={seconds} previewAt={previewAt}
+        flipped={flipped} failed={ready === null} playing={playing} advancing={advancing} show={show} onStep={navigate}
         onZoom={zoom} onPlay={play} onFlip={flip} onFocus={focus} onPause={pause} />
       {sheet && <ViewerSheet name={sheet} photo={photo} index={index} total={photos.length} seconds={seconds}
         previewAt={previewAt} onDismiss={() => setSheet(null)} onSelect={n => { setSheet(null); navigate(n - index); }}

@@ -42,10 +42,46 @@
 .album-detail__head { display: grid; grid-template-columns: minmax(0,1fr); overflow-wrap: anywhere; align-items: center; gap: 12px; margin-bottom: 24px }
 .album-detail__head h1[data-long=true] { font-size: clamp(24px,6.7vw,43px); line-height: 1.32; text-wrap: pretty }
 .album-detail__head .film-kicker { margin-bottom: 0 }
+.album-detail__head:has(.album-play) { grid-template-columns: minmax(0,1fr) auto; column-gap: 7% }
+.album-detail__head > :not(.album-play) { grid-column: 1 }
+.album-play {
+  grid-column: 2; grid-row: 1 / 4; align-self: center;
+  display: grid; justify-items: center;
+  gap: 8px; color: var(--color-ink-soft); font-size: 13px;
+  letter-spacing: .09em; padding: 0 14px 0 6px;
+}
+.album-sleeves { display: grid; place-items: center; width: clamp(66px,9vw,114px); aspect-ratio: 1.06; position: relative }
+.album-sleeves img {
+  width: 76%; aspect-ratio: 4 / 5; object-fit: cover;
+  position: absolute; border: 2px solid #fff7e8;
+  box-shadow: 1px 5px 10px #080b14bf;
+  transform: translate(28%,-4%) rotate(11deg);
+}
+.album-sleeves img:first-child { transform: translate(-17%,1%) rotate(-14deg) }
+.album-sleeves img:last-of-type { transform: rotate(-2deg) }
+.album-sleeves i {
+  position: relative; display: grid; place-items: center;
+  border-radius: 50%; width: 32px; height: 32px;
+  color: white; border: 1px solid #fff9; background: #0b0c16a3;
+}
+.album-sleeves i svg { width: 13px; height: 13px; fill: currentColor; margin-left: 2px }
+@media (prefers-reduced-motion:no-preference) {
+  .album-sleeves img { animation: reel-unfold .64s var(--ease-out) backwards; transition: translate .35s var(--ease-out) }
+  .album-play:hover img:first-child { translate: -12% 2% }
+  .album-play:hover img:nth-child(2) { translate: 13% -3% }
+  .album-play:hover img:last-of-type { translate: 0 -6% }
+  @keyframes reel-unfold { from { transform: rotate(-1deg) scale(.92) } }
+}
+@media (max-width:860px) {
+  .album-detail__head .meta-line { grid-column: 1/-1 }
+  .album-detail__head .album-detail__desc { overflow-wrap: anywhere }
+  .album-play { padding-right: 8px; font-size: 12px; gap: 6px }
+  .album-detail__head:has(.album-detail__desc) .album-play { grid-row: 1 / 4 }
+}
 .album-detail__head .meta-line { font: 13px/1.55 var(--film-mono) }
 .album-detail__desc { color: var(--color-ink-soft); font-size: 15px; white-space: pre-wrap }
 .album-toolbar { gap: 12px; margin-bottom: 36px; flex-wrap: wrap }
-.album-toolbar .btn { border-radius: 3px; padding-inline: 16px }
+.album-toolbar .btn { border-radius: 26px; padding-inline: 16px }
 
 .album-month { margin-top: 32px }
 .album-month__head { display: flex; align-items: center; gap: 9px; margin-bottom: 16px; font-size: 18px }

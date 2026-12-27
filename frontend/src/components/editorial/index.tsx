@@ -13,20 +13,22 @@ export function MetaLine({ items }: { items: MetaItems }) {
   ) : null;
 }
 
-export function PageIntro({ eyebrow, title, meta, actions }: {
-  eyebrow: string;
+export function PageIntro({ art, title, meta, actions }: {
+  art: ReactNode;
   title: ReactNode;
   meta?: MetaItems;
   actions?: ReactNode;
 }) {
   return (
     <header className="page-intro">
-      <div>
-        <p className="eyebrow">{eyebrow}</p>
-        <h1 className="display-xl">{title}</h1>
-        {meta && <MetaLine items={meta} />}
+      {art}
+      <div className="edition-line">
+        <div>
+          <h1 className="display-xl">{title}</h1>
+          {meta && <MetaLine items={meta} />}
+        </div>
+        {actions && <div className="page-intro__actions">{actions}</div>}
       </div>
-      {actions && <div className="page-intro__actions">{actions}</div>}
     </header>
   );
 }

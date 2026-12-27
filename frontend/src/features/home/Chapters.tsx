@@ -5,6 +5,7 @@ import { dayNumber, formatDate, formatMonthDay } from '../../lib/time';
 import { ErrorState, LoadingLine } from '../../components/editorial';
 import whale from '../../assets/tides/humpback.webp';
 import smallWhale from '../../assets/tides/humpback-small.webp';
+import companion from '../../assets/tides/companion.svg';
 import ocean from '../../assets/tides/ocean.webp';
 import moon from '../../assets/tides/moon.webp';
 import './chapters.css';
@@ -39,6 +40,7 @@ export function Overture() {
     <section className="overture" data-scene id="tide" aria-labelledby="tide-title">
       <div className="sea-viewport">
         <div className="sea-surface" aria-hidden="true"><img data-src={ocean} alt="" decoding="async" /></div>
+        <img className="companion" data-src={companion} alt="" width="300" height="112" decoding="async" />
         <div className="sea-poster">
           <div className="sea-legend"><span>01 &nbsp; / &nbsp; 手记</span><i /><span lang="en">FIELD NOTES</span></div>
           <h2 className="sr-only" id="tide-title" lang="en">Tidal Notes</h2>

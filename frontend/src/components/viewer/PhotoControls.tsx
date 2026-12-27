@@ -1,12 +1,15 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { Check, ChevronDown, Download, Expand, Pause, Play, SkipBack, SkipForward, Trash2, ZoomIn, Grid2X2, Rotate3d } from 'lucide-react';
+import { Check, ChevronDown, Download, Expand, Hand, Pause, Play, SkipBack, SkipForward, Trash2, ZoomIn, Grid2X2, Rotate3d } from 'lucide-react';
+import type { usePaperFinish } from './usePrintLight';
 import { frameNumber, type Photo } from './PhotoPrint';
 
 export type Sheet = 'options' | 'queue' | 'caption';
 interface ControlsProps {
+  surface: ReturnType<typeof usePaperFinish>;
+  hint: boolean; onHintEnd: () => void;
   photo: Photo;
   index: number; total: number; seconds: number;
-  playing: boolean; advancing: boolean; flipped: boolean;
+  playing: boolean; advancing: boolean; flipped: boolean; failed: boolean;
   show: (sheet: Sheet) => void;
   onPause: () => void;
   onPlay: () => void;
@@ -59,28 +62,39 @@ function Scrubber({ index, total, onStep, onPause, previewAt }: ControlsProps) {
 }
 
 export function Controls(props: ControlsProps) {
-  const { photo, index, total, seconds, playing, advancing, flipped, show, onPlay, onStep, onZoom, onFlip, onFocus } = props;
+  const { surface, photo, index, total, seconds, playing, advancing, flipped, show, onPlay, onStep, onZoom, onFlip, onFocus } = props;
   const many = total > 1;
+  const playLabel = playing ? '暂停放映' : props.failed ? '从下一张放映' : '自动放映';
   return (
     <footer className="lightbox-foot">
       <div className="lightbox-now">
         <div className="lightbox-caption" aria-live="polite" aria-atomic="true">
           <div key={index}>
             <p>{photo.caption || 'Frame ' + frameNumber(index + 1)}</p>
+            {props.hint && <span className="print-hint" aria-hidden="true" onAnimationEnd={props.onHintEnd}>
+              <Hand /> 按住照片，拖动看反光
+            </span>}
             {photo.uploadedAt && <time>{photo.uploadedAt.slice(0, 10).replaceAll('-', '.')}</time>}
             <span className="sr-only">第 {index + 1} 张，共 {total} 张</span>
           </div>
         </div>
-        <button type="button" className="lightbox-flip" aria-pressed={flipped} title="查看照片背面的信息"
-          onClick={onFlip}><Rotate3d /> {flipped ? '正面' : '翻面'}</button>
+        <div className="print-actions">
+          {!flipped && <button type="button" className="print-finish" onClick={surface.cycle}
+            aria-label={'切换相纸，当前' + surface.label} aria-keyshortcuts="g"
+            title="切换相纸 (G) · 按住照片拖动查看反光">
+            <i aria-hidden="true" />{surface.label}
+          </button>}
+          <button type="button" className="lightbox-flip" aria-pressed={flipped} title="查看照片背面的信息"
+            onClick={onFlip}><Rotate3d /> {flipped ? '正面' : '翻面'}</button>
+        </div>
       </div>
       {many && <Scrubber {...props} />}
       <div className="lightbox-transport">
         <button type="button" aria-label="放大照片" title="放大照片 (Z)" onClick={onZoom}><ZoomIn /></button>
         {many ? <>
           <button type="button" className="lightbox-skip" aria-label="上一张" title="上一张 (←)" onClick={() => onStep(-1)}><SkipBack /></button>
-          <button type="button" className="lightbox-play" aria-label={playing ? '暂停放映' : '自动放映'}
-            title={playing ? '暂停放映 (P)' : '自动放映 (P)'} aria-keyshortcuts="p" onClick={onPlay}>
+          <button type="button" className="lightbox-play" aria-label={playLabel}
+            title={playLabel + ' (P)'} aria-keyshortcuts="p" onClick={onPlay}>
             {advancing && <svg key={index} className="lightbox-timer" viewBox="0 0 60 60" aria-hidden="true" style={{ animationDuration: seconds + 's' }}>
               <circle cx="30" cy="30" r="28" pathLength="1" />
             </svg>}
@@ -178,6 +192,7 @@ export function ViewerSheet({ name, index, total, seconds, photo, previewAt, onD
               {seconds === n && <Check />} {n} 秒
             </button>)}
           </div>}
+          <p className="print-tip">点相纸名称切换光面、珠光或哑光。光面和珠光可以按住照片，缓缓拖动看反光。</p>
           <button type="button" onClick={onFocus}><Expand />全屏看图</button>
           <DownloadLink photo={photo} label />
           {onDelete && <button type="button" className="lightbox-delete" onClick={onDelete}><Trash2 />删除这张照片</button>}

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { PenLine, Play } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useBootstrap } from '../../context/BootstrapContext';
+import { Edition } from '../../components/editorial/Edition';
 import { EmptyState, ErrorState, LoadingLine, PageIntro } from '../../components/editorial';
 import { MomentList } from './MomentList';
 import type { MomentsPageData } from '../../lib/types';
@@ -31,7 +32,7 @@ export default function MomentsPage() {
 
   return (
     <div className="moments-page shell">
-      <PageIntro eyebrow="Tidal Notes" title="点滴"
+      <PageIntro art={<Edition motif="tide" />} title="点滴"
         meta={pageData ? [`共 ${pageData.totalCount} 篇`, pageData.loveDays > 0 && `相恋 ${pageData.loveDays} 天`] : []}
         actions={<>
           {!!pageData?.totalCount && <Link to="/replay" className="btn"><Play />照片漫游</Link>}

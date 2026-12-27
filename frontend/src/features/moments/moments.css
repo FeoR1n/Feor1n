@@ -11,21 +11,22 @@
   width: clamp(144px,24%,208px);
   aspect-ratio: 1.5;
   overflow: hidden;
-  border-radius: 5px;
+  border-radius: 2px;
   display: grid;
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
   place-items: center;
   color: var(--color-accent);
   background: var(--color-paper-soft);
   flex: none;
 }
-.archive-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease-out) }
+.archive-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 56% 58%; transition: transform .6s var(--ease-out) }
 .archive-row:hover img { transform: scale(1.055) }
-.archive-text { min-width: 0; display: grid; grid-template-columns: minmax(0,1fr); gap: 6px }
+.archive-text { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0,1fr); gap: 6px }
 .archive-date,.archive-date > span { display: flex; gap: 12px; align-items: center; font-size: 12px; color: var(--color-ink-muted); overflow-wrap: anywhere }
 .archive-date { flex-wrap: nowrap }
 .archive-date > span { gap: 5px }
 .archive-date svg { width: 14px; height: 14px }
-.archive-title { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font: 600 clamp(20px,2vw,26px)/1.5 var(--font-display); transition: color .25s; overflow-wrap: anywhere }
+.archive-title { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font: 500 clamp(20px,2vw,26px)/1.5 var(--font-display); transition: color .25s; overflow-wrap: anywhere }
 .archive-summary { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 14px; color: var(--color-ink-muted); overflow-wrap: anywhere }
 .archive-go { margin-left: auto; color: var(--color-ink-faint); width: 21px }
 .archive-row:hover .archive-title,.archive-row:hover .archive-go { color: var(--color-accent) }
@@ -34,13 +35,27 @@
 .archive-location span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .archive-date time, .archive-date > span:not(.archive-location) { flex: none }
 @media (max-width: 620px) {
-  .moments-page .page-intro { padding-top: 96px }
   .archive-date > span { font-size: 11px }
   .archive-row { padding: 18px 0 }
-  .archive-thumb { width: 28%; aspect-ratio: 1; border-radius: 4px }
+  .archive-thumb { width: 31%; aspect-ratio: 1; border-radius: 2px }
   .archive-go { display: none }
   .archive-summary { font-size: 13px; -webkit-line-clamp: 1 }
-  .archive-title { font-size: 18px }
+  .archive-title { font-size: 19px }
   .archive-date { gap: 8px; font-size: 11px }
   .archive-text { gap: 4px }
+}
+.archive-date time { font: 12px var(--film-mono); letter-spacing: .025em }
+.archive-list > li:first-child .archive-row:has(img) { gap: 5% }
+.archive-list > li:first-child .archive-thumb:has(img) {
+  height: clamp(220px,25vw,318px); width: auto; min-width: 25%; max-width: 46%;
+  aspect-ratio: auto; display: flex;
+}
+.archive-list > li:first-child .archive-thumb img { width: auto; min-width: 100%; max-width: 100%; object-position: center 65% }
+.archive-list > li:first-child:has(img) .archive-title { font-size: clamp(22px,2.75vw,36px) }
+@media (max-width:620px) {
+  .archive-date time { font-size: 11px }
+  .archive-list > li:first-child .archive-thumb:has(img) { width: 45%; aspect-ratio: 3/4; height: auto }
+  .archive-list > li:first-child:has(img) .archive-date { flex-wrap: wrap }
+  .archive-list > li:first-child:has(img) .archive-text { gap: 7px }
+  .archive-list > li:first-child:has(img) .archive-summary { -webkit-line-clamp: 4 }
 }

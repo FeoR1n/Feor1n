@@ -4,7 +4,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlbumEditor } from './AlbumEditor';
 import { Link, useNavigate, useParams, useLocation } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight, LayoutGrid, CalendarDays, Check, ImagePlus, LoaderCircle, Pencil, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, LayoutGrid, CalendarDays, Check, ImagePlus, Play, LoaderCircle, Pencil, Trash2, X } from 'lucide-react';
 import { api, ApiError } from '../../lib/api';
 import { useBootstrap } from '../../context/BootstrapContext';
 import AlbumLightbox from '../../components/AlbumLightbox';
@@ -23,6 +23,7 @@ export default function AlbumPage() {
   const [missing, setMissing] = useState(false);
   const [failed, setFailed] = useState(false);
   const [byMonth, setByMonth] = useState(false);
+  const [autoplay, setAutoplay] = useState(false);
   const [viewer, setViewer] = useState<number | null>(null);
   const previews = useRef(new Map<number, HTMLImageElement>());
   const [editing, setEditing] = useState(false);
@@ -166,6 +167,18 @@ export default function AlbumPage() {
         </div>
         {editing && <AlbumEditor album={album} onClose={() => setEditing(false)} onSave={load} />}
         <header className="album-detail__head">
+          {data.photos.length > 1 && <button type="button" className="album-play"
+            aria-label="从第一张开始放映" onClick={() => {
+              setAutoplay(true);
+              setViewer(data.photos[0].id);
+            }}>
+            <span className="album-sleeves" aria-hidden="true">
+              {data.photos.slice(0, 3).reverse().map(photo => <img key={photo.id}
+                src={photo.thumb || photo.url} loading="lazy" decoding="async" alt="" />)}
+              <i><Play /></i>
+            </span>
+            放映
+          </button>}
           <p className="film-kicker" lang="en">CONTACT SHEET</p>
           <h1 className="display-xl" data-long={album.title.length > 16}>{album.title}</h1>
           {album.description ? <p className="album-detail__desc">{album.description}</p> : null}
@@ -224,7 +237,7 @@ export default function AlbumPage() {
             description={isOwner ? '点「上传照片」，可以一次选多张。' : undefined}
           />
         ) : (
-          <AlbumPhotos byMonth={byMonth} photos={data.photos} previews={previews.current} onOpen={setViewer} />
+          <AlbumPhotos byMonth={byMonth} photos={data.photos} previews={previews.current} onOpen={id => { setAutoplay(false); setViewer(id); }} />
         )}
       </div>
 
@@ -232,6 +245,7 @@ export default function AlbumPage() {
         <AlbumLightbox
           photos={data.photos}
           title={album.title}
+          autoplay={autoplay}
           index={viewerIndex}
           thumbnail={photo => previews.current.get(photo.id)}
           onClose={() => setViewer(null)}

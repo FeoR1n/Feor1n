@@ -24,7 +24,7 @@
         root.dataset.theme = dark ? 'dark' : 'light';
         if (location.pathname.startsWith('/gallery')) root.classList.add('launch-cinema');
         if (location.pathname !== '/' && location.pathname !== '/spa/') return;
-        root.classList.add('launch-cinema');
+        root.classList.add('launch-cinema', 'launch-cover');
         const portrait = matchMedia('(max-aspect-ratio: 13/20)').matches;
         const avif = CSS.supports('background-image', 'image-set(url(x) type("image/avif"))');
         const art = document.createElement('link');
@@ -32,12 +32,30 @@
         art.as = 'image';
         art.fetchPriority = 'high';
         art.type = avif ? 'image/avif' : 'image/webp';
-        art.href = '/spa/coast/orbit' + (portrait ? '-portrait' : '') + (avif ? '.avif' : '.webp');
+        art.href = '/spa/coast/eclipse' + (portrait ? '-portrait' : '') + (avif ? '.avif' : '.webp');
         document.head.append(art);
       })();
     </script>
     <style>
+      body { margin: 0 }
       .launch-cinema #root:empty, .launch-cinema #root > .boot-loading { min-height: 100svh; background: #080f17; color: #fff9ef }
+      .launch-cover #root:empty, .launch-cover #root > .boot-loading {
+        background: #080f17 var(--orbit-landscape) center 35.5% / cover no-repeat;
+      }
+      @media (max-aspect-ratio: 13/20) {
+        .launch-cover #root:empty, .launch-cover #root > .boot-loading {
+          background-image: var(--orbit-portrait); background-position-y: 38.2%;
+        }
+      }
+      @media (min-aspect-ratio: 21/10) {
+        .launch-cover #root:empty, .launch-cover #root > .boot-loading {
+          background-position-y: 53%; background-size: 100% auto;
+        }
+      }
+      .launch-cover #root > .boot-loading .loading-line {
+        color: inherit; animation: wait-for-journal .24s .75s both;
+      }
+      @keyframes wait-for-journal { from { opacity: 0 } }
     </style>
     <link rel="stylesheet" href="/coast/shore.css" />
     <script src="/coast/motion.js" defer></script>

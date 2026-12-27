@@ -11,7 +11,8 @@ export default function SiteLayout() {
   const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const fullScreen = pathname === '/login' || pathname === '/replay';
-  const cover = fullScreen || pathname === '/';
+  const publication = pathname === '/moments' || pathname === '/anniversaries';
+  const cover = fullScreen || pathname === '/' || publication;
 
 
   useEffect(() => {
@@ -45,7 +46,7 @@ export default function SiteLayout() {
   }
 
   return (
-    <div className={`app-shell${pathname === '/' ? ' orbit-home' : ''}${pathname.startsWith('/gallery') ? ' cinema' : ''}${scrolled ? ' has-scrolled' : ''}`}>
+    <div className={`app-shell${pathname === '/' ? ' orbit-home' : ''}${pathname.startsWith('/gallery') ? ' cinema' : ''}${publication ? ' publication' : ''}${scrolled ? ' has-scrolled' : ''}`}>
       <a className="skip-link" href="#main">跳到正文</a>
       <SiteHeader cover={cover} scrolled={scrolled && pathname !== '/replay'} />
       <main className="app-main" id="main" key={pathname}>

@@ -7,6 +7,7 @@ import type {
   CalendarData,
   AlbumDetailData,
   AlbumListData,
+  AlbumPhoto,
   HomeData,
   HomeDates,
   MomentDetailData,
@@ -125,6 +126,8 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ userName, password, rememberMe }),
     }),
+  reel: (signal: AbortSignal) =>
+    request<Array<{ albumId: number; albumTitle: string; photo: AlbumPhoto }>>('/api/gallery/reel', { signal }),
   albums: () => request<AlbumListData>('/api/gallery/albums'),
   album: (id: number) => request<AlbumDetailData>(`/api/gallery/albums/${id}`),
   createAlbum: (body: { title: string; description?: string }) =>

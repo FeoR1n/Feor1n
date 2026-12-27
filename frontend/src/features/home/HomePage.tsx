@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import { useBootstrap } from '../../context/BootstrapContext';
+import { Duet } from './Duet';
+import { NightWatch } from './NightWatch';
 import { Orbit } from './Orbit';
 import { Almanac, Overture, Pages, Prints } from './Chapters';
 import { useScrollLayers } from './useScrollLayers';
@@ -57,6 +59,8 @@ export default function HomePage() {
       <Prints albums={albums?.albums} failed={albumsFailed} />
       <Almanac site={site} today={today} next={dates?.next} owner={me.isOwner}
         notes={notes} signatures={signatures} />
+      <NightWatch />
+      <Duet site={site} today={today} />
     </div>
   );
 }

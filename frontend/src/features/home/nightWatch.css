@@ -1,0 +1,211 @@
+.night-watch { position: relative; isolation: isolate; min-height: 116svh }
+.watch-viewport {
+  height: 100svh; min-height: 475px;
+  position: sticky; top: 0;
+  container-type: size;
+  overflow: clip;
+  --lantern-x: 63.4%;
+  --lantern-y: 41.4%;
+  --watch-width: min(88vw,1300px);
+  background: var(--midnight);
+}
+.watch-sky {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(transparent,#000 17% 82%,transparent);
+  pointer-events: none;
+}
+.watch-sky img {
+  position: absolute; top: var(--lantern-y); left: var(--lantern-x);
+  width: max(100vw,151svh); width: max(100cqw,151cqh);
+  max-width: none;
+  translate: -63.4% -41.4%;
+  transform-origin: 63.4% 41.4%;
+  transform: scale(calc(1.02 + var(--entering) * .27 + var(--leaving) * .15));
+}
+.watch-sky::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to top,#060a10cf,#060a1000 33%);
+}
+.signal-plane,.beacon-source,.beacon-ray,.beacon-flood,.beacon {
+  position: absolute;
+  left: var(--lantern-x); top: var(--lantern-y);
+}
+.beacon-source,.beacon-flood {
+  width: clamp(115px,19vw,340px);
+  aspect-ratio: 1; translate: -50% -50%;
+  background: radial-gradient(closest-side,#fff 0 2%,#ffcd7f 3%,#ff8f3a9c 9%,#ec913137 37%,transparent);
+}
+.beacon-flood {
+  opacity: 0;
+  width: 155vmax;
+  background: radial-gradient(closest-side,#ffe8ad,#ffb8779e 12%,#ff883511 29%,transparent);
+}
+.beacon-ray {
+  width: 87vw;
+  aspect-ratio: 3;
+  background: conic-gradient(from 255deg at 100% 50%,
+    transparent 3deg,#ffb36227 7deg,#ffd0996b 10deg,#ffe5b68a 14deg,#fff7ca72 16deg,#ffcc9459 20deg,transparent 27deg);
+  mask-image: linear-gradient(90deg,transparent 12%,#0008 48%,black);
+  transform-origin: right center;
+  transform: translate(-100%,-50%) rotate(calc(7deg - 45deg * var(--drift)));
+}
+.beacon { width: 64px; height: 64px; translate: -50% -50%; border-radius: 50% }
+.beacon i {
+  position: absolute; inset: 12px; border: 1px solid #ffdbab99; border-radius: 50%;
+  box-shadow: 0 0 20px #ff733653;
+}
+.watch-top,.watch-base {
+  position: absolute;
+  width: var(--watch-width);
+  left: 50%; translate: -50% 0;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px;
+}
+.watch-top {
+  top: max(11%,74px);
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--seam);
+}
+.watch-top h2 { font: 500 15px/1.3 var(--font-body); letter-spacing: .1em }
+.watch-top h2::before {
+  display: inline-block; content: ''; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--ember); vertical-align: .14em; margin-right: 10px;
+}
+.watch-lettering {
+  --span: min(47vw,73svh,780px);
+  position: absolute;
+  width: var(--span);
+  top: 30%;
+  left: max(6%,(100% - 1300px)/2);
+  aspect-ratio: 1.6;
+  font-size: var(--span);
+  pointer-events: none;
+  perspective: 900px;
+}
+.night-block {
+  width: 100%;
+  display: block;
+  transform-origin: 75% 90%;
+  transform: translate3d(calc(-45% * var(--drift)),0,calc(-250px * var(--entering))) rotateY(calc(52deg * var(--entering)));
+}
+.watch-lettering .ink-title {
+  font-size: .26em;
+  color: #ffb27e;
+  top: 26%; right: 3%;
+  text-shadow: 0 5px 18px #08091357;
+  transform: translate3d(calc(70% * var(--drift)), calc(25% * var(--drift)), 0) rotate(-9deg);
+}
+.watch-base { bottom: max(10%,69px); align-items: end }
+.watch-base p { font: 400 clamp(17px,1.76vw,29px)/1.8 var(--font-display); letter-spacing: .075em }
+.watch-base { text-shadow: 0 1px 7px #060a10a6 }
+.watch-base > div { min-width: 0; flex: 1 }
+.caught-in {
+  display: grid; grid-template-columns: minmax(0,auto) 20px;
+  align-items: center; width: fit-content; max-width: 100%; column-gap: 10px;
+  font: 400 clamp(21px,2.1vw,34px)/1.5 var(--font-display);
+}
+.caught-in small { grid-column: 1/-1; font: 12px/1.6 var(--font-body); color: var(--dim); letter-spacing: .1em }
+.caught-in span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.caught-in svg { width: 18px }
+.cast-button {
+  display: flex; flex: none; gap: 10px; align-items: center; justify-content: center;
+  padding: 0 clamp(15px,2vw,26px);
+  border-radius: 60px;
+  border: 1px solid #ffe1cba8;
+  min-height: 48px;
+  background: #211c1a4d;
+  font-size: 14px;
+  letter-spacing: .05em;
+}
+.cast-button svg { width: 18px; height: 18px; stroke-width: 1.5 }
+.cast-print {
+  position: absolute; left: 50%; top: 49%;
+  width: min(65vw,41svh,455px);
+  translate: -50% -50%;
+  perspective: 1150px;
+}
+.cast-paper {
+  display: block;
+  background: #fff9ed; padding: 4% 4% 0;
+  color: #201f1e;
+  box-shadow: 0 2px 7px #0002,0 25px 66px -8px #010611ad;
+  transform: rotate(-5deg);
+}
+.cast-window {
+  position: relative;
+  display: grid; place-items: center;
+  overflow: hidden;
+  aspect-ratio: 4/4.5;
+  background: #d9d4ca;
+}
+.cast-window img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.cast-window span {
+  position: absolute; bottom: 10px; right: 10px;
+  display: grid; place-items: center;
+  color: white; background: #07111b80; width: 36px; height: 36px; border: 1px solid #ffffff80; border-radius: 50%;
+}
+.cast-window span svg { width: 16px }
+.cast-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5% 1% 6% }
+.cast-label span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; font: 500 clamp(14px,1.35vw,20px)/1.4 var(--font-display) }
+.cast-label time { font: clamp(10px,.85vw,13px)/1 var(--film-mono); color: #5d5448 }
+[data-drawn=true] .watch-lettering { opacity: .16 }
+[data-drawn=true] .watch-sky { opacity: .65 }
+.cast-loading { position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 6px 12px; background: #060a10bc; border-radius: 18px }
+@media (max-aspect-ratio: 11/10) {
+  .watch-viewport { --lantern-x: 72%; --lantern-y: 48% }
+  .watch-sky img { width: max(127vw,142svh); width: max(127cqw,142cqh) }
+  .watch-lettering {
+    top: 23%;
+    --span: min(87vw,67svh);
+    left: 50%; translate: -50% 0;
+  }
+  .watch-lettering .ink-title { top: 33%; left: 6%; right: auto; font-size: .31em }
+  .watch-base { bottom: max(14%,95px) }
+  .watch-base p { font-size: clamp(15px,4.3vw,24px); letter-spacing: .04em }
+  .cast-button { min-height: 46px; font-size: 13px; gap: 7px }
+  .watch-top { top: max(9%,65px) }
+}
+@media (max-width: 370px) {
+  .watch-base { gap: 6px }
+  .watch-base p { font-size: 14px; letter-spacing: 0 }
+  .cast-button { padding-inline: 12px; gap: 5px; letter-spacing: 0 }
+  .watch-lettering { top: 24% }
+  .watch-viewport { --lantern-y: 49% }
+}
+@media (max-height: 540px) and (orientation:landscape) {
+  .watch-viewport { min-height: 320px }
+  .watch-top { top: calc(54px + env(safe-area-inset-top)); padding-bottom: 0 }
+  .watch-base { bottom: calc(max(13%,48px) + env(safe-area-inset-bottom)) }
+  .watch-base p { font-size: 14px }
+  .cast-button { min-height: 44px }
+  .cast-print { top: 53%; width: min(39svh,28vw) }
+  .watch-lettering { top: max(28%,105px); --span: min(48vw,67svh) }
+  .watch-lettering .ink-title { right: 17%; top: 38% }
+}
+@media (hover:hover) {
+  .cast-print:hover .cast-paper { rotate: 5deg }
+  .cast-button:hover { background: var(--salt); color: var(--midnight) }
+  .beacon:hover { background: #ffc1414d }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cast-paper { animation: surface-print .86s cubic-bezier(.21,.78,.16,1) backwards; transition: rotate .3s }
+  .watch-lettering,.watch-sky { transition: opacity .35s }
+  .cast-button:disabled svg { animation: wind-film 2s linear infinite }
+  .night-watch[data-visible] .beacon i { animation: signal 2.6s ease-out 3 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .night-watch { min-height: 0 }
+  .watch-viewport { position: relative }
+}
+@keyframes signal {
+  from { scale: .4; opacity: 0 }
+  22% { opacity: 1 }
+  to { scale: 1.8; opacity: 0 }
+}
+@keyframes surface-print {
+  0% { opacity: 0; transform: translate3d(30%,60%,-260px) rotateX(55deg) rotateZ(24deg) }
+  57% { transform: translate3d(0,-4%,50px) rotateX(-8deg) rotateZ(-9deg); opacity: 1 }
+  100% { transform: translate3d(0,0,0) rotateX(0) rotateZ(-5deg) }
+}
+@keyframes wind-film { to { transform: rotate(1turn) } }

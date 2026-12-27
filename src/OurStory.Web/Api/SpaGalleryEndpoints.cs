@@ -57,6 +57,21 @@ public static partial class SpaGalleryEndpoints {
                 });
             });
 
+        _ = app.MapGet("/api/gallery/reel", async (
+            HttpContext context,
+            OurStoryDbContext db,
+            SiteClock clock,
+            MediaUrls media,
+            CancellationToken cancellationToken) => {
+                context.Response.Headers.CacheControl = "private, no-store";
+                var frames = await DrawFramesAsync(db, cancellationToken);
+                return Results.Json(frames.Select(frame => new {
+                    photo = PhotoPayload(frame.Photo, clock, media),
+                    albumId = frame.Photo.AlbumId,
+                    albumTitle = AlbumCopy(frame.Title, frame.Description, frame.HasSamples).Title
+                }));
+            });
+
         _ = app.MapGet("/api/gallery/albums/{id:int}", async (
             int id,
             OurStoryDbContext db,
@@ -286,6 +301,17 @@ public static partial class SpaGalleryEndpoints {
             });
     }
 
+    internal sealed record ReelFrame(AlbumPhoto Photo, string Title, string? Description, bool HasSamples);
+
+    // 夜航只抽取相册中的照片。先在数据库中抽一小卷，再查对应的相册文字，
+    // 不加载相册全集，也不从附件库、点滴或纪念日抽取图片。
+    internal static Task<ReelFrame[]> DrawFramesAsync(OurStoryDbContext db, CancellationToken cancellationToken) =>
+        db.AlbumPhotos.AsNoTracking()
+            .OrderBy(_ => EF.Functions.Random()).Take(12)
+            .Select(p => new ReelFrame(p, p.Album!.Title, p.Album.Description,
+                p.Album.Photos.Any(item => item.Url.StartsWith("/gallery-samples/sample-"))))
+            .ToArrayAsync(cancellationToken);
+
     internal static async Task<IResult> SaveCaptionAsync(
         int id,
         long photoId,
@@ -361,12 +387,14 @@ public static partial class SpaGalleryEndpoints {
     };
 
     // 新旧数据库都保留种子记录的原始路径。只为这 12 个内置示例提供新版图像。
-    private static string AlbumImage(string url, MediaUrls? thumbnail = null) {
+    internal static string AlbumImage(string url, MediaUrls? thumbnail = null) {
         const string prefix = "/gallery-samples/sample-";
         if (url.StartsWith(prefix, StringComparison.Ordinal) && url.Length == prefix.Length + 6 &&
             url.EndsWith(".svg", StringComparison.Ordinal) &&
-            int.TryParse(url.AsSpan(prefix.Length, 2), out var number) && number is >= 1 and <= 12) {
-            return $"{prefix}{number:D2}{(thumbnail is null ? "" : "-thumb")}.webp";
+            int.TryParse(url.AsSpan(prefix.Length, 2), System.Globalization.NumberStyles.None, null, out var number) && number is >= 1 and <= 12) {
+            // 旧示例图可能还在浏览器缓存中，仅让换了插画的六张重新加载。
+            var version = number is 1 or 3 or 4 or 9 or 10 or 12 ? "?v=2" : "";
+            return $"{prefix}{number:D2}{(thumbnail is null ? "" : "-thumb")}.webp{version}";
         }
         return thumbnail?.Thumb(url) ?? url;
     }

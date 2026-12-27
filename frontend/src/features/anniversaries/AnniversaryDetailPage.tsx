@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, CalendarHeart } from 'lucide-react';
+import { ArrowLeft, CalendarHeart, PenLine } from 'lucide-react';
+import { useBootstrap } from '../../context/BootstrapContext';
+import moon from '../../assets/tides/moon.webp';
 import { api } from '../../lib/api';
 import { formatDateLong } from '../../lib/time';
 import type { AnniversaryDetailData } from '../../lib/types';
@@ -11,6 +13,7 @@ import { EmptyState, ErrorState, LoadingLine, MetaLine } from '../../components/
 import '../moments/detail.css';
 
 export default function AnniversaryDetailPage() {
+  const owner = useBootstrap().data?.me.isOwner;
   const { id = '' } = useParams();
   const [data, setData] = useState<AnniversaryDetailData | null>(null);
   const [missing, setMissing] = useState(false);
@@ -65,18 +68,16 @@ export default function AnniversaryDetailPage() {
   }
 
   const item = data.item;
-  const statusLabel = item.isToday
-    ? '就是今天'
-    : item.nextDate === null
-      ? `已过去 ${item.dayNumber - 1} 天`
-      : `还有 ${item.daysUntil} 天`;
+  const future = item.nextDate !== null && item.daysUntil !== null;
+  const days = future ? item.daysUntil : Math.max(0, item.dayNumber - 1);
 
   return (
-    <article className="article">
+    <article className="article calendar-story">
       <div className="shell detail-shell">
-        <Link to="/anniversaries" className="article__back text-link">
-          <ArrowLeft aria-hidden="true" /> 纪念日
-        </Link>
+        <div className="article__tools">
+          <Link to="/anniversaries" className="article__back text-link"><ArrowLeft /> 纪念日</Link>
+          {owner && <a className="text-link" href={'/admin/anniversaries/edit/' + item.id}><PenLine /> 编辑</a>}
+        </div>
 
         <header className="article__head">
           <p className="eyebrow">{item.kindName}</p>
@@ -92,21 +93,25 @@ export default function AnniversaryDetailPage() {
               `${item.authorName}`,
             ]}
           />
-          <p className="article__status">{statusLabel}</p>
+          <div className="day-orbit">
+            <div className="day-eclipse" aria-hidden="true">
+              <img src={moon} width="800" height="800" alt="" decoding="async" />
+              <i /><i />
+            </div>
+            <span aria-hidden="true" className="day-lettering">Orbit</span>
+            <p className="article__status">
+              <span>{item.isToday ? '就是今天' : future ? '还有' : '已过去'}</span>
+              {!item.isToday && <span><strong>{days}</strong> 天</span>}
+            </p>
+          </div>
         </header>
       </div>
 
-      <div className="shell detail-shell article__body-wrap">
-        {data.storyHtml ? (
-          <ArticleBody title={item.title} html={data.storyHtml} group={`anniversary-${item.id}`} />
-        ) : item.note ? (
-          <div className="article-body">
-            <p>{item.note}</p>
-          </div>
-        ) : (
-          <p className="article__empty">暂无备注</p>
-        )}
-      </div>
+      {(data.storyHtml || item.note) && <div className="shell detail-shell article__body-wrap">
+        {data.storyHtml
+          ? <ArticleBody title={item.title} html={data.storyHtml} group={`anniversary-${item.id}`} />
+          : <div className="article-body"><p>{item.note}</p></div>}
+      </div>}
 
       {(data.previous || data.next) && <nav className="shell detail-shell article-nav" aria-label="纪念日导航">
         <div className="article-nav__item">

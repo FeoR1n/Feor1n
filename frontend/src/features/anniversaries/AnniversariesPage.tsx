@@ -4,6 +4,7 @@ import { CalendarHeart, ChevronLeft, ChevronRight, LockKeyhole, Plus } from 'luc
 import { anniversaryList, anniversaryMonth } from '../../lib/api';
 import { useBootstrap } from '../../context/BootstrapContext';
 import { formatDate } from '../../lib/time';
+import { Edition } from '../../components/editorial/Edition';
 import { EmptyState, ErrorState, LoadingLine, PageIntro } from '../../components/editorial';
 import type { AnniversaryCounts, AnniversaryList, AnniversaryMonth } from '../../lib/types';
 import './anniversaries.css';
@@ -21,7 +22,7 @@ export default function AnniversariesPage() {
   const tab = views.find(([key]) => key === params.get('view'))?.[0] ?? 'timeline';
   return (
     <div className="anniversaries-page shell">
-      <PageIntro eyebrow="Orbit" title="纪念日"
+      <PageIntro art={<Edition motif="orbit" />} title="纪念日"
         meta={counts ? [
           `${counts.totalCount} 个纪念日`,
           counts.privateCount > 0 && `${counts.privateCount} 个私密`,

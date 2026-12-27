@@ -1,0 +1,139 @@
+/* Two short covers on the same shelf as the long home chapters. */
+.publication .app-main { overflow: clip }
+.publication .site-header.is-cover { background: linear-gradient(#0209107a,transparent) }
+.publication .site-header.is-cover .site-menu { color: var(--color-ink) }
+.publication .site-header:not(.is-cover) { box-shadow: 0 1px 0 var(--color-line-light-soft) }
+.edition-cover {
+  --page-turn: 0;
+  position: relative;
+  display: grid; place-items: center;
+  margin-left: calc(50% - 50vw); width: 100vw;
+  height: clamp(330px,32vw,475px);
+  padding-block: clamp(76px,10svh,110px) 18px;
+  overflow: clip;
+  background: #080f17;
+  isolation: isolate;
+  color: #fffaf1;
+  pointer-events: none;
+  user-select: none;
+}
+.edition-sky {
+  position: absolute; inset: 0;
+  z-index: -1;
+  transform: translate3d(0,calc(var(--page-turn) * 26%),0) scale(calc(1 + var(--page-turn) * .1));
+}
+.edition-tide .edition-sky {
+  background: linear-gradient(#001732b0,#071b3a26 56%,#10162014),
+    var(--shore-art) center 21% / cover no-repeat;
+}
+.edition-orbit .edition-sky {
+  background: radial-gradient(ellipse at 61% 74%,#77433259,transparent 46%),
+    radial-gradient(ellipse at 38% 40%,#14243b,transparent 64%),
+    #060910;
+}
+.edition-orbit .edition-sky::before {
+  content: ''; position: absolute; inset: 0;
+  background-image: radial-gradient(1px 1px at 66% 20%,#fff9,transparent),
+    radial-gradient(1px 1px at 27% 55%,#ffddbbdb,transparent),
+    radial-gradient(1.6px 1.6px at 76% 79%,#ffffffa1,transparent);
+  background-size: 103px 75px, 65px 83px, 163px 117px;
+  transform: rotate(-6deg) scale(1.2);
+}
+.edition-art {
+  --sleeve: min(60vw, clamp(480px,50vw,763px));
+  width: var(--sleeve);
+  aspect-ratio: 2.23;
+  font-size: var(--sleeve);
+  position: relative;
+  perspective: 1000px;
+  isolation: isolate;
+}
+.edition-block {
+  position: absolute; left: 0; width: 100%; top: 5%;
+  text-align: center;
+  font: 900 .327em/.85 Arial, Helvetica, sans-serif;
+  letter-spacing: -.065em; text-indent: -.065em;
+  transform: translate3d(calc(-32% * var(--page-turn)),calc(49% * var(--page-turn)),0) scaleX(1.14);
+}
+.edition-art img {
+  position: absolute; left: 18%; top: 0;
+  width: 68%; height: auto;
+  transform: translate3d(calc(-86% * var(--page-turn)),calc(-18% * var(--page-turn)),calc(280px * var(--page-turn)))
+    rotate(calc(5deg - 15deg * var(--page-turn)));
+}
+.edition-art span {
+  position: absolute; right: 2%; bottom: 5%;
+  font: italic 400 .225em/.78 'Tide Italic',serif;
+  letter-spacing: -.065em;
+  color: #ffb686;
+  text-shadow: 0 .012em .05em #26150730;
+  transform: translate3d(calc(75% * var(--page-turn)),calc(35% * var(--page-turn)),0) rotate(-10deg);
+}
+.edition-tide .edition-art { color: #fffdf7 }
+[data-theme=light] .edition-tide .edition-art span { color: #0b2642; text-shadow: 0 .012em .08em #fff9 }
+.edition-orbit .edition-art img {
+  width: 52%; left: 23%; top: 18%;
+  mask: url('../../assets/tides/rings.svg') center / 100% 100% no-repeat;
+  transform: translate3d(0,calc(var(--page-turn) * 41%),calc(620px * var(--page-turn))) rotate(calc(-29deg * var(--page-turn)));
+}
+.edition-orbit .edition-block { transform: translate3d(calc(-19% * var(--page-turn)),0,0) scaleX(1.05) }
+.edition-orbit .edition-art span { right: 5%; bottom: 3% }
+.edition-line {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 18px; flex-wrap: wrap;
+  padding-block: clamp(25px,3vw,48px);
+}
+.edition-line h1 {
+  display: flex; align-items: center; gap: 11px; margin-bottom: 7px;
+  font: 500 clamp(32px,3vw,48px)/1.2 var(--font-body);
+  letter-spacing: -.05em;
+}
+.edition-line h1::before { content: ''; height: 7px; width: 7px; border-radius: 50%; background: var(--ember) }
+.edition-line .meta-line { font-size: 13px; line-height: 1.6 }
+.edition-line > div:first-child:not(:has(.meta-line))::after { content: ''; display: block; height: 21px }
+.page-intro__actions .btn { border-radius: 26px; gap: 8px }
+.page-intro__actions a:not(.btn--solid) { background: none }
+.page-intro__actions .btn--solid:hover { background: var(--color-accent); color: var(--color-surface) }
+@media (max-width:860px) {
+  .edition-cover { height: clamp(254px,34svh,345px); padding-block: 76px 18px }
+  .edition-art { --sleeve: min(84vw,42svh,500px) }
+  .edition-tide .edition-sky {
+    background-image: linear-gradient(#001732ac,#071b3a20 56%,#10162005),var(--shore-portrait);
+    background-position: center 37%;
+  }
+  .edition-line { gap: 8px; padding-block: 22px }
+  .edition-line .meta-line { font-size: 12px }
+  .edition-line .meta-line > span + span::before { margin: 0 5px }
+  .page-intro__actions { gap: 6px }
+  .page-intro__actions .btn { padding-inline: 12px; font-size: 13px; gap: 6px }
+  .page-intro__actions svg { width: 15px }
+  .edition-line h1 { font-size: 29px; gap: 9px }
+  .edition-line > div:first-child:not(:has(.meta-line))::after { height: 19px }
+}
+@media (max-width:374px) {
+  .edition-line { gap: 7px }
+  .moments-page .edition-line { display: grid; grid-template-columns: minmax(0,1fr) auto }
+  .moments-page .meta-line { gap: 0; flex-wrap: wrap; font-size: 11px; line-height: 1.5 }
+  .moments-page .meta-line > span + span::before { margin-inline: 3px }
+  .moments-page .page-intro__actions .btn { padding-inline: 8px }
+  .page-intro__actions .btn { padding-inline: 9px; gap: 5px; font-size: 12px }
+  .edition-line .meta-line { font-size: 11px; letter-spacing: 0 }
+  .page-intro__actions { gap: 4px }
+}
+@media (max-height:700px) {
+  .edition-cover { height: 230px; padding-block: 58px 16px }
+  .edition-art { --sleeve: min(81vw,290px) }
+}
+@media (orientation:landscape) and (max-height:540px) {
+  .edition-cover { height: 155px; padding-block: 52px 14px }
+  .edition-line { padding-block: 15px }
+  .edition-art { --sleeve: min(52vw,208px) }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .edition-block { animation: start-title .68s var(--ease-out) both }
+  .edition-art img { animation: lift-cover .84s var(--ease-out) backwards }
+  .edition-art span { animation: write-title .83s .08s var(--ease-out) backwards }
+}
+@keyframes start-title { from { opacity: 0; translate: -24% 0; rotate: x 48deg } }
+@keyframes lift-cover { from { opacity: 0; translate: 45% 24%; rotate: 14deg; scale: .72 } }
+@keyframes write-title { from { opacity: 0; translate: 18% 24% } }

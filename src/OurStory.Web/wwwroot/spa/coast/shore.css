@@ -1,9 +1,16 @@
 /* Shared by the Razor entrance and the journal. */
+@font-face {
+  font-family: 'Tide Italic';
+  src: url('/spa/coast/cormorantgaramond-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
 :root {
   --shore-art: url('/spa/coast/summer.webp');
   --shore-portrait: url('/spa/coast/summer-portrait.webp');
-  --orbit-landscape: url('/spa/coast/orbit.webp');
-  --orbit-portrait: url('/spa/coast/orbit-portrait.webp');
+  --orbit-landscape: url('/spa/coast/eclipse.webp');
+  --orbit-portrait: url('/spa/coast/eclipse-portrait.webp');
   --shore-base: #1466b4;
   --shore-type: #142f51;
   --shore-muted: #62748c;
@@ -31,8 +38,8 @@
 }
 @supports (background-image: image-set(url(x) type("image/avif"))) {
   :root {
-    --orbit-landscape: image-set(url('/spa/coast/orbit.avif') type('image/avif'),url('/spa/coast/orbit.webp') type('image/webp'));
-    --orbit-portrait: image-set(url('/spa/coast/orbit-portrait.avif') type('image/avif'),url('/spa/coast/orbit-portrait.webp') type('image/webp'));
+    --orbit-landscape: image-set(url('/spa/coast/eclipse.avif') type('image/avif'),url('/spa/coast/eclipse.webp') type('image/webp'));
+    --orbit-portrait: image-set(url('/spa/coast/eclipse-portrait.avif') type('image/avif'),url('/spa/coast/eclipse-portrait.webp') type('image/webp'));
     --shore-art: image-set(url('/spa/coast/summer.avif') type('image/avif'), url('/spa/coast/summer.webp') type('image/webp'));
     --shore-portrait: image-set(url('/spa/coast/summer-portrait.avif') type('image/avif'), url('/spa/coast/summer-portrait.webp') type('image/webp'));
   }

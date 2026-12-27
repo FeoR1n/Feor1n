@@ -43,7 +43,7 @@ export function useScrollLayers(journalReady: boolean, albumsReady: boolean) {
     const shell = book.closest<HTMLElement>('.app-shell');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const layers = Array.from(book.querySelectorAll<HTMLElement>('[data-scene]'), node => ({
-      node, top: 0, height: 0, previous: NaN, prepared: false,
+      node, top: 0, height: 0, previous: NaN, prepared: false, visible: false,
     }));
     const print = book.querySelector<HTMLElement>('.print-chapter');
     let paperStart = 0, paperEnd = 0, viewport = 0;
@@ -78,10 +78,16 @@ export function useScrollLayers(journalReady: boolean, albumsReady: boolean) {
       for (const layer of layers) {
         const { node, top, height } = layer;
         const offset = y + viewport - top;
+        const inside = offset > 0 && offset < height + viewport;
+        if (inside !== layer.visible) {
+          node.toggleAttribute('data-visible', inside);
+          layer.visible = inside;
+        }
         // Leave the first screen's bandwidth entirely to the eclipse.
         // The empty album sleeve can already be visible when covers arrive.
         // Recheck newly inserted images whenever a data source settles.
-        if (!layer.prepared && (node.id === 'tide' ? y > 0 && offset > 0 : offset > -180)) {
+        const nearby = offset > -Math.min(viewport * .55, 510) && offset < height + viewport + 180;
+        if (!layer.prepared && nearby && (node.id !== 'tide' || y > 0)) {
           layer.prepared = true;
           node.setAttribute('data-ready', '');
           for (const image of node.querySelectorAll<HTMLImageElement>('img[data-src]:not([src])')) {

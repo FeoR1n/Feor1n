@@ -59,17 +59,20 @@ jobs:
           node-version: '20'
 
       - name: 检查全部 JavaScript 文件
-        run: find src/OurStory.Web/wwwroot/assets -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+        run: find src/OurStory.Web/wwwroot/assets src/OurStory.Web/wwwroot/spa/coast -type f -name '*.js' -print0 | xargs -0 -n1 node --check
 
       - name: 检查必要资源都在
         run: |
           set -euxo pipefail
-          for file in variables core entrance admin; do
+          for file in variables core entrance admin coast-edition; do
             test -f "src/OurStory.Web/wwwroot/assets/${file}.css"
           done
           test -f src/OurStory.Web/wwwroot/favicon.ico
           test -s src/OurStory.Web/wwwroot/spa/index.html
-          for file in orbit orbit-portrait; do
+          for file in shore.css surf.js motion.js airmail.svg folded-heart.svg cormorantgaramond-400-italic.woff2; do
+            cmp "frontend/public/coast/${file}" "src/OurStory.Web/wwwroot/spa/coast/${file}"
+          done
+          for file in orbit orbit-portrait eclipse eclipse-portrait; do
             for format in avif webp; do
               test -s "src/OurStory.Web/wwwroot/spa/coast/${file}.${format}"
             done

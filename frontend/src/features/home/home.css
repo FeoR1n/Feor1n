@@ -16,7 +16,7 @@
 @media (max-aspect-ratio: 13/20) {
   .journal-cover {
     --orbit-image: var(--orbit-portrait);
-    --focus-y: 38.4%;
+    --focus-y: 38.2%;
     --diameter: max(36.3svh,68.9vw);
     --waterline: 70%;
   }

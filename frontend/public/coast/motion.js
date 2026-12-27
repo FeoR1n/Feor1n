@@ -37,6 +37,9 @@
     root.style.setProperty('--tide-y', box.top + box.height / 2 + 'px');
     root.classList.add('changing-light');
     const change = transition = document.startViewTransition(apply);
+    // On rotation the captured viewport is invalid. The browser still runs
+    // apply() and settles finished, but rejects the visual step separately.
+    change.ready.catch(() => {});
     change.finished.finally(() => {
       if (transition !== change) return;
       root.classList.remove('changing-light');
