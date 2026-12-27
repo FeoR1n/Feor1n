@@ -31,6 +31,13 @@ export default function AlbumPage() {
   const uploadRef = useRef<HTMLInputElement>(null);
   const [uploadResult, setUploadResult] = useState<{ saved: number; failures: string[] } | null>(null);
 
+  // Keep AlbumPhotos memoized while the viewer moves between prints. An
+  // inline callback would re-render and reattach every thumbnail each time.
+  const openPhoto = useCallback((photoId: number) => {
+    setAutoplay(false);
+    setViewer(photoId);
+  }, []);
+
   useEffect(() => {
     if (!uploadResult || uploadResult.failures.length) return;
     const timer = window.setTimeout(() => setUploadResult(null), 2600);
@@ -237,7 +244,7 @@ export default function AlbumPage() {
             description={isOwner ? '点「上传照片」，可以一次选多张。' : undefined}
           />
         ) : (
-          <AlbumPhotos byMonth={byMonth} photos={data.photos} previews={previews.current} onOpen={id => { setAutoplay(false); setViewer(id); }} />
+          <AlbumPhotos byMonth={byMonth} photos={data.photos} previews={previews.current} onOpen={openPhoto} />
         )}
       </div>
 

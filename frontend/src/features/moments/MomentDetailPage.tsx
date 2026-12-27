@@ -2,7 +2,7 @@
 // 保留解锁、正文 ArticleBody、评论树与上一篇/下一篇。
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, PenLine } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useBootstrap } from '../../context/BootstrapContext';
@@ -14,6 +14,8 @@ import './detail.css';
 
 export default function MomentDetailPage() {
   const { slug = '' } = useParams();
+  const { state } = useLocation();
+  const navigate = useNavigate();
   const { data } = useBootstrap();
   const [detail, setDetail] = useState<MomentDetailData | null>(null);
   const [missing, setMissing] = useState(false);
@@ -136,7 +138,13 @@ export default function MomentDetailPage() {
     <article className="article journal-story">
       <div className="shell detail-shell">
         <div className="article__tools">
-          <Link to="/moments" className="article__back text-link"><ArrowLeft /> 全部点滴</Link>
+          {state?.fromReplay ? (
+            <button type="button" className="article__back text-link" onClick={() => navigate(-1)}>
+              <ArrowLeft /> 回到照片漫游
+            </button>
+          ) : (
+            <Link to="/moments" className="article__back text-link"><ArrowLeft /> 全部点滴</Link>
+          )}
           {data.me.isOwner && <a className="text-link" href={'/admin/moments/edit/' + item.id}><PenLine /> 编辑</a>}
         </div>
 

@@ -6,6 +6,7 @@ import { api } from '../../lib/api';
 import { formatDate } from '../../lib/time';
 import { LoadingLine, ErrorState } from '../../components/editorial';
 import { ReplayImage, ReplayPlayer, useSettledFrame, link, serial, type Frame } from './ReplayImage';
+import { useReplayFrame, useReplayView } from './useReplayPlace';
 import './replay.css';
 
 const SpatialScene = lazy(() => import('../spatial/SpatialScene'));
@@ -13,8 +14,7 @@ const SpatialScene = lazy(() => import('../spatial/SpatialScene'));
 export default function ReplayPage() {
   const [photos, setPhotos] = useState<Frame[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [spatial, setSpatial] = useState(false);
-  const [position, setPosition] = useState(0);
+  const [spatial, setSpatial] = useReplayView();
   const reduced = useReducedMotion();
   useEffect(() => {
     const loader = new AbortController();
@@ -35,28 +35,27 @@ export default function ReplayPage() {
             <p>点滴的封面会在这里连成一卷。</p>
             <Link to="/moments" className="text-link">回到点滴 <ArrowUpRight /></Link>
           </section>
-        ) : spatial && !reduced ? (
+        ) : spatial && !reduced && photos.length > 1 ? (
           <Suspense fallback={loading}>
-            <SpatialScene photos={photos} start={position} onExit={i => {
+            <SpatialScene photos={photos} onExit={() => {
               window.scrollTo({ top: 0, behavior: 'instant' });
-              setPosition(i);
               setSpatial(false);
             }} />
           </Suspense>
         ) : (
-          <PhotoSlides photos={photos} start={position}
-            onExplore={reduced || photos.length < 2 ? undefined : i => { setPosition(i); setSpatial(true); }} />
+          <PhotoSlides photos={photos}
+            onExplore={reduced || photos.length < 2 ? undefined : () => setSpatial(true)} />
         )}
     </div>
   );
 }
 
-function PhotoSlides({ photos, start, onExplore }: {
-  photos: Frame[]; start: number; onExplore?: (index: number) => void;
+function PhotoSlides({ photos, onExplore }: {
+  photos: Frame[]; onExplore?: () => void;
 }) {
   const strip = useRef<HTMLDivElement>(null);
   const tint = useRef<HTMLCanvasElement>(null);
-  const [current, setCurrent] = useState(start);
+  const { start, current, setCurrent } = useReplayFrame(photos, false);
   const selectedRef = useRef(start);
   const [viewer, setViewer] = useState<'frame' | 'play' | null>(null);
   const settled = useSettledFrame(current);
@@ -135,7 +134,7 @@ function PhotoSlides({ photos, start, onExplore }: {
       <header>
         <Link to="/moments"><ChevronLeft /> 点滴</Link>
         <h1>照片漫游</h1>
-        {onExplore && <button type="button" onClick={() => onExplore(current)}><Box /> 进入 3D</button>}
+        {onExplore && <button type="button" onClick={onExplore}><Box /> 进入 3D</button>}
       </header>
       <div className="film-table">
         <b aria-hidden="true">REPLAY</b>
@@ -154,7 +153,7 @@ function PhotoSlides({ photos, start, onExplore }: {
                 {Math.abs(current - i) <= 1 && <ReplayImage frame={item} sharpen={i === current && settled} />}
                 {i === current && <em aria-hidden="true">on film</em>}
               </button>
-              <Link to={link(item)} className="slide-writing" tabIndex={i === current ? 0 : -1}>
+              <Link to={link(item)} state={{ fromReplay: true }} className="slide-writing" tabIndex={i === current ? 0 : -1}>
                 <time dateTime={item.date}>{formatDate(item.date)}</time>
                 <span>{item.title}</span><ArrowUpRight />
               </Link>

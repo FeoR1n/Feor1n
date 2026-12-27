@@ -3,9 +3,10 @@ import { ArrowDown, ArrowUp, ArrowUpRight, ChevronLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatDate } from '../../lib/time';
 import { link, ReplayImage, ReplayPlayer, serial, useSettledFrame, type Frame } from '../home/ReplayImage';
+import { useReplayFrame } from '../home/useReplayPlace';
 import './spatial.css';
 
-type Props = { photos: Frame[]; start: number; onExit: (index: number) => void };
+type Props = { photos: Frame[]; onExit: () => void };
 
 // The orbit lives in CSS perspective. A small canvas draws just the fine
 // stars and threads. Nothing runs on a timer while the reader is still.
@@ -45,11 +46,11 @@ function starlight(canvas: HTMLCanvasElement) {
   }
 }
 
-export default function SpatialScene({ photos, start, onExit }: Props) {
+export default function SpatialScene({ photos, onExit }: Props) {
   const root = useRef<HTMLElement>(null);
   const lens = useRef<HTMLDivElement>(null);
   const sky = useRef<HTMLCanvasElement>(null);
-  const [current, setCurrent] = useState(start);
+  const { start, current, setCurrent } = useReplayFrame(photos, true);
   const [viewer, setViewer] = useState(false);
   const settled = useSettledFrame(current);
   const count = photos.length;
@@ -131,7 +132,7 @@ export default function SpatialScene({ photos, start, onExit }: Props) {
       style={{ '--steps': last } as CSSProperties}
       onKeyDown={e => {
         if (viewer || e.altKey || e.ctrlKey || e.metaKey) return;
-        if (e.key === 'Escape') return onExit(current);
+        if (e.key === 'Escape') return onExit();
         const step = ['ArrowUp', 'ArrowLeft'].includes(e.key) ? -1 :
           ['ArrowDown', 'ArrowRight'].includes(e.key) ? 1 : 0;
         if (step) {
@@ -143,7 +144,7 @@ export default function SpatialScene({ photos, start, onExit }: Props) {
         <div className="spatial-stage">
           <canvas ref={sky} aria-hidden="true" />
           <div className="spatial-head">
-            <button type="button" className="spatial-return" onClick={() => onExit(current)}>
+            <button type="button" className="spatial-return" onClick={onExit}>
               <ChevronLeft /> 回到胶片
             </button>
             <span className="spatial-hud__count" aria-live="polite">{serial(current + 1)} / {serial(count)}</span>
@@ -163,7 +164,7 @@ export default function SpatialScene({ photos, start, onExit }: Props) {
             ))}
           </div>
           <div className="spatial-info">
-            <Link to={link(photo)} className="spatial-story">
+            <Link to={link(photo)} state={{ fromReplay: true }} className="spatial-story">
               <time dateTime={photo.date}>{formatDate(photo.date)}</time>
               <span>{photo.title}</span><ArrowUpRight />
             </Link>
