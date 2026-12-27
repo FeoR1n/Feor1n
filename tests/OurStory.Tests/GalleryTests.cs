@@ -23,8 +23,13 @@ public class GalleryTests {
     }
 
     [Theory]
-    [InlineData("/gallery-samples/sample-01.svg", "/gallery-samples/sample-01.webp?v=2")]
-    [InlineData("/gallery-samples/sample-12.svg", "/gallery-samples/sample-12.webp?v=2")]
+    [InlineData("/gallery-samples/sample-01.svg", "/gallery-samples/sample-01.webp?v=3")]
+    [InlineData("/gallery-samples/sample-03.svg", "/gallery-samples/sample-03.webp?v=3")]
+    [InlineData("/gallery-samples/sample-04.svg", "/gallery-samples/sample-04.webp?v=3")]
+    [InlineData("/gallery-samples/sample-09.svg", "/gallery-samples/sample-09.webp?v=3")]
+    [InlineData("/gallery-samples/sample-10.svg", "/gallery-samples/sample-10.webp?v=3")]
+    [InlineData("/gallery-samples/sample-12.svg", "/gallery-samples/sample-12.webp?v=3")]
+    [InlineData("/gallery-samples/sample-02.svg", "/gallery-samples/sample-02.webp")]
     [InlineData("/gallery-samples/sample-08.svg", "/gallery-samples/sample-08.webp")]
     [InlineData("/gallery-samples/sample-13.svg", "/gallery-samples/sample-13.svg")]
     [InlineData("/gallery-samples/sample-+1.svg", "/gallery-samples/sample-+1.svg")]

@@ -393,7 +393,7 @@ public static partial class SpaGalleryEndpoints {
             url.EndsWith(".svg", StringComparison.Ordinal) &&
             int.TryParse(url.AsSpan(prefix.Length, 2), System.Globalization.NumberStyles.None, null, out var number) && number is >= 1 and <= 12) {
             // 旧示例图可能还在浏览器缓存中，仅让换了插画的六张重新加载。
-            var version = number is 1 or 3 or 4 or 9 or 10 or 12 ? "?v=2" : "";
+            var version = number is 1 or 3 or 4 or 9 or 10 or 12 ? "?v=3" : "";
             return $"{prefix}{number:D2}{(thumbnail is null ? "" : "-thumb")}.webp{version}";
         }
         return thumbnail?.Thumb(url) ?? url;
