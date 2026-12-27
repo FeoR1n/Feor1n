@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Images } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { JournalCover } from '../../components/JournalCover';
 import type { AlbumCard } from '../../lib/types';
 
 export const serial = (value: number) => String(value).padStart(2, '0');
@@ -99,9 +100,6 @@ export function AlbumStage({ albums, index, onIndex }: {
         {steps.map(step => {
           const at = wrap(index + step);
           const album = albums[at];
-          const image = album.cover
-            ? <img src={album.cover} draggable={false} decoding="async" alt="" />
-            : <Images aria-hidden="true" />;
           const style = { '--slot': step } as React.CSSProperties;
           // Keep the DOM identity of a print as it moves to and from the front.
           const key = position + step;
@@ -111,7 +109,7 @@ export function AlbumStage({ albums, index, onIndex }: {
               tabIndex={step ? -1 : 0} onClick={e => {
                 if (step) { e.preventDefault(); move(step); }
               }}>
-              {image}
+              <JournalCover id={album.id} src={album.cover} load="eager" />
               {!step && <>
                 <span className="stage-tag">NO. {serial(index + 1)}</span>
                 <span className="stage-count">{album.photoCount} 张</span>

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Aperture, ArrowDown, ArrowUpRight, CalendarDays, LockKeyhole, PenLine, Play } from 'lucide-react';
 import type { AlbumCard, HomeDates, MomentCard, SiteInfo } from '../../lib/types';
 import { dayNumber, formatDate, formatMonthDay } from '../../lib/time';
+import { JournalCover } from '../../components/JournalCover';
 import { ErrorState, LoadingLine } from '../../components/editorial';
 import whale from '../../assets/tides/humpback.webp';
 import smallWhale from '../../assets/tides/humpback-small.webp';
@@ -60,13 +61,12 @@ export function Overture() {
 }
 
 function Leaf({ item, number }: { item: MomentCard; number: number }) {
-  const cover = !item.isLocked && (item.coverThumb || item.coverUrl);
   return (
     <article className="journal-leaf" data-scene>
       <Link to={'/moments/' + item.slug} className="leaf-body">
         <div className="leaf-image">
-          {cover ? <img data-src={cover} decoding="async" alt="" />
-            : item.isLocked ? <LockKeyhole /> : <span aria-hidden="true">{item.title.slice(0, 1)}</span>}
+          {item.isLocked ? <LockKeyhole /> :
+            <JournalCover id={item.id} src={item.coverThumb || item.coverUrl} load="scene" />}
           <small>{serial(number)}</small>
         </div>
         <div className="leaf-words">
@@ -123,8 +123,7 @@ export function Prints({ albums, failed }: { albums?: AlbumCard[]; failed: boole
             <Link to={'/gallery/' + album.id} className="print-sleeve" key={album.id}
               aria-label={album.title + '，' + album.photoCount + ' 张照片'}>
               <div className="print-paper">
-                <div>{album.cover ?
-                  <img alt="" data-src={album.cover} decoding="async" /> : <span>{serial(i + 1)}</span>}</div>
+                <div><JournalCover id={album.id} src={album.cover} load="scene" /></div>
                 <small className="plate-label">{serial(i + 1)} <i /> {album.photoCount} FR.</small>
               </div>
             </Link>

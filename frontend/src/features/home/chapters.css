@@ -224,7 +224,11 @@
   transform: translateY(calc(8% * var(--drift)));
   transition: scale .5s var(--ease-out);
 }
-.leaf-image span { font: 400 72px/1 var(--font-display); color: #fff4 }
+.leaf-image img:is([data-art],[src^="/assets/journal/"]) {
+  object-position: 50% 50%;
+  top: -4%; height: 108%;
+  transform: translateY(calc(3.5% * var(--drift)));
+}
 .leaf-image small {
   position: absolute;
   top: 10px; left: 10px;

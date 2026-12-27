@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Html;
 using OurStory.Core;
 using OurStory.Core.Models;
+using OurStory.Services.Storage;
 using OurStory.Web.Infrastructure;
 using System.Text.Encodings.Web;
 
@@ -18,53 +19,59 @@ internal static class SpaPayloads {
     /// <summary>
     /// 组装点滴卡片载荷，封面附带压缩规格地址
     /// </summary>
-    public static object MapMoment(MomentCard card, MediaUrls media) => new {
-        card.Id,
-        card.Title,
-        card.Slug,
-        card.Excerpt,
-        coverUrl = card.CoverUrl,
-        // 手记有竖幅和横幅两种版式。等比缩图可避免在服务端先裁成 4:3 后又被页面二次裁切。
-        coverThumb = media.Thumb(card.CoverUrl),
-        card.Mood,
-        card.Location,
-        momentDate = card.MomentDate,
-        card.IsLocked,
-        card.IsProtected,
-        card.AuthorName,
-        card.CommentCount,
-        card.LoveDay,
-        url = card.Url
-    };
+    public static object MapMoment(MomentCard card, MediaUrls media) {
+        // 竖幅与横幅都用等比缩图，避免服务端和页面先后裁切。
+        var cover = media.Journal(card.CoverUrl, ImageVariant.Thumb);
+        return new {
+            card.Id,
+            card.Title,
+            card.Slug,
+            card.Excerpt,
+            coverUrl = cover.Full,
+            coverThumb = cover.Display,
+            card.Mood,
+            card.Location,
+            momentDate = card.MomentDate,
+            card.IsLocked,
+            card.IsProtected,
+            card.AuthorName,
+            card.CommentCount,
+            card.LoveDay,
+            url = card.Url
+        };
+    }
 
     /// <summary>
     /// 组装纪念日条目载荷，包含时间轴、即将到来与月历都需要的字段
     /// </summary>
-    public static object MapAnniversary(AnniversaryOccurrence item, DateOnly today, MediaUrls media) => new {
-        item.Id,
-        item.Title,
-        item.Note,
-        noteHtml = item.NoteHtml,
-        summary = item.Summary,
-        item.AuthorName,
-        coverUrl = item.CoverUrl,
-        coverThumb = media.Cover(item.CoverUrl),
-        kind = item.Kind.ToString().ToLowerInvariant(),
-        kindName = AnniversaryKinds.Name(item.Kind),
-        kindIcon = AnniversaryKinds.Icon(item.Kind),
-        calendarType = item.CalendarType.ToString().ToLowerInvariant(),
-        calendarName = item.CalendarName,
-        lunarDate = item.CalendarType == AnniversaryCalendarType.Lunar ? item.LunarDate.ShortText : string.Empty,
-        originalDate = item.OriginalDate.ToString("yyyy-MM-dd"),
-        nextDate = item.NextDate?.ToString("yyyy-MM-dd"),
-        item.DaysUntil,
-        dayNumber = Math.Max(1, today.DayNumber - item.OriginalDate.DayNumber + 1),
-        item.RepeatYearly,
-        item.IsPrivate,
-        item.IsArchived,
-        isToday = item.IsToday,
-        url = item.Url
-    };
+    public static object MapAnniversary(AnniversaryOccurrence item, DateOnly today, MediaUrls media) {
+        var cover = media.Journal(item.CoverUrl, ImageVariant.Cover);
+        return new {
+            item.Id,
+            item.Title,
+            item.Note,
+            noteHtml = item.NoteHtml,
+            summary = item.Summary,
+            item.AuthorName,
+            coverUrl = cover.Full,
+            coverThumb = cover.Display,
+            kind = item.Kind.ToString().ToLowerInvariant(),
+            kindName = AnniversaryKinds.Name(item.Kind),
+            kindIcon = AnniversaryKinds.Icon(item.Kind),
+            calendarType = item.CalendarType.ToString().ToLowerInvariant(),
+            calendarName = item.CalendarName,
+            lunarDate = item.CalendarType == AnniversaryCalendarType.Lunar ? item.LunarDate.ShortText : string.Empty,
+            originalDate = item.OriginalDate.ToString("yyyy-MM-dd"),
+            nextDate = item.NextDate?.ToString("yyyy-MM-dd"),
+            item.DaysUntil,
+            dayNumber = Math.Max(1, today.DayNumber - item.OriginalDate.DayNumber + 1),
+            item.RepeatYearly,
+            item.IsPrivate,
+            item.IsArchived,
+            isToday = item.IsToday,
+            url = item.Url
+        };
+    }
 
     /// <summary>
     /// 把 Razor 的 <see cref="IHtmlContent"/> 渲染成字符串，交给前端按 HTML 直接展示

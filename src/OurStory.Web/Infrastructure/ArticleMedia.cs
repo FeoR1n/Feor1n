@@ -60,13 +60,14 @@ public sealed partial class ArticleMedia(MediaUrls media, IThumbnailService thum
             var tag = match.Groups["tag"].Value;
             var source = Attribute(tag, "src");
 
-            if (source.Length == 0 || !media.CanResize(source)) {
+            var image = media.Journal(source, ImageVariant.Preview);
+            if (source.Length == 0 || image.Display == source) {
                 _ = builder.Append(match.Value);
                 continue;
             }
 
             var figure = match.Groups["figure"].Success;
-            _ = builder.Append(await BuildAsync(tag, source, group, index, figure, cancellationToken));
+            _ = builder.Append(await BuildAsync(tag, source, image, group, index, figure, cancellationToken));
             index++;
         }
 
@@ -101,12 +102,13 @@ public sealed partial class ArticleMedia(MediaUrls media, IThumbnailService thum
 
             var source = Attribute(match.Value, "src");
 
-            if (source.Length == 0 || !media.CanResize(source)) {
+            var image = media.Journal(source, ImageVariant.Preview);
+            if (source.Length == 0 || image.Display == source) {
                 _ = builder.Append(match.Value);
                 continue;
             }
 
-            _ = builder.Append(await ShrinkAsync(match.Value, source, cancellationToken));
+            _ = builder.Append(await ShrinkAsync(match.Value, source, image.Display, cancellationToken));
         }
 
         _ = builder.Append(html, cursor, html.Length - cursor);
@@ -116,6 +118,7 @@ public sealed partial class ArticleMedia(MediaUrls media, IThumbnailService thum
     private async Task<string> BuildAsync(
         string tag,
         string source,
+        (string? Full, string Display) image,
         string group,
         int index,
         bool figure,
@@ -138,7 +141,7 @@ public sealed partial class ArticleMedia(MediaUrls media, IThumbnailService thum
             .Append("\" data-index=\"")
             .Append(index)
             .Append("\" data-full=\"")
-            .Append(encoder.Encode(source))
+            .Append(encoder.Encode(image.Full ?? source))
             .Append('"');
 
         if (caption.Length > 0) {
@@ -158,7 +161,7 @@ public sealed partial class ArticleMedia(MediaUrls media, IThumbnailService thum
 
         _ = builder
             .Append("><img src=\"")
-            .Append(encoder.Encode(media.Preview(source)))
+            .Append(encoder.Encode(image.Display))
             .Append("\" alt=\"")
             .Append(encoder.Encode(alternate))
             .Append('"');
@@ -182,7 +185,7 @@ public sealed partial class ArticleMedia(MediaUrls media, IThumbnailService thum
         return builder.ToString();
     }
 
-    private async Task<string> ShrinkAsync(string tag, string source, CancellationToken cancellationToken) {
+    private async Task<string> ShrinkAsync(string tag, string source, string display, CancellationToken cancellationToken) {
         var alternate = Attribute(tag, "alt");
         var caption = Attribute(tag, "title");
         var size = media.LocalKey(source) is { } key
@@ -191,7 +194,7 @@ public sealed partial class ArticleMedia(MediaUrls media, IThumbnailService thum
 
         var builder = new StringBuilder(192)
             .Append("<img src=\"")
-            .Append(encoder.Encode(media.Preview(source)))
+            .Append(encoder.Encode(display))
             .Append("\" alt=\"")
             .Append(encoder.Encode(alternate))
             .Append('"');

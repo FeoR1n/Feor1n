@@ -77,6 +77,10 @@ jobs:
               test -s "src/OurStory.Web/wwwroot/spa/coast/${file}.${format}"
             done
           done
+          for file in first rail supper cake walk ordinary; do
+            test -s "src/OurStory.Web/wwwroot/assets/journal/${file}.webp"
+            test -s "src/OurStory.Web/wwwroot/assets/journal/${file}-thumb.webp"
+          done
           for i in {01..12}; do
             test -s "src/OurStory.Web/wwwroot/gallery-samples/sample-${i}.webp"
             test -s "src/OurStory.Web/wwwroot/gallery-samples/sample-${i}-thumb.webp"

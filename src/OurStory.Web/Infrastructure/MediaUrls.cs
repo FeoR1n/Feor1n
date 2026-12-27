@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 // See LICENSE file in the project root for full license information.
 
+using Microsoft.Extensions.Caching.Memory;
 using OurStory.Core.Configuration;
 using OurStory.Core.Options;
 using OurStory.Services.Storage;
@@ -15,8 +16,20 @@ namespace OurStory.Web.Infrastructure;
 /// 本地存储通过站内媒体接口访问，OSS 存储通过图片处理参数生成，
 /// 两种方式保持相同的尺寸约束和裁剪策略
 /// </summary>
-public sealed class MediaUrls(StoragePaths paths, ActiveConfiguration configuration) {
+public sealed class MediaUrls(StoragePaths paths, ActiveConfiguration configuration, IMemoryCache? cache = null) {
+    private readonly JournalArtwork _artwork = new(paths, cache);
     private readonly string _uploads = $"/{paths.PublicBasePath.Trim('/')}/";
+
+    // 仅对手记和纪念日使用，浏览相册不需要逐张检查文件。两种尺寸保持相同比例。
+    internal (string? Full, string Display) Journal(string? url, ImageVariant variant) {
+        if (url?.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) == true &&
+            LocalKey(url) is { } key && _artwork.Find(key) is { } art) {
+            var path = "/assets/journal/" + art;
+            var full = path + ".webp";
+            return (full, variant == ImageVariant.Preview ? full : path + "-thumb.webp");
+        }
+        return (url, For(url, variant));
+    }
 
     /// <summary>
     /// 获取封面规格图片地址。

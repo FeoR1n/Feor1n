@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Check, ChevronDown, Download, Expand, Hand, Pause, Play, SkipBack, SkipForward, Trash2, ZoomIn, Grid2X2, Rotate3d } from 'lucide-react';
 import type { usePaperFinish } from './usePrintLight';
-import { frameNumber, type Photo } from './PhotoPrint';
+import { frameNumber, printTitle, type Photo } from './PhotoPrint';
 
 export type Sheet = 'options' | 'queue' | 'caption';
 interface ControlsProps {
@@ -70,7 +70,7 @@ export function Controls(props: ControlsProps) {
       <div className="lightbox-now">
         <div className="lightbox-caption" aria-live="polite" aria-atomic="true">
           <div key={index}>
-            <p>{photo.caption || 'Frame ' + frameNumber(index + 1)}</p>
+            <p>{printTitle(photo, index + 1)}</p>
             {props.hint && <span className="print-hint" aria-hidden="true" onAnimationEnd={props.onHintEnd}>
               <Hand /> 按住照片，拖动看反光
             </span>}

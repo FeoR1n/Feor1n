@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, BookOpen, LockKeyhole, MapPin, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, LockKeyhole, MapPin, MessageCircle } from 'lucide-react';
 import { formatDate } from '../../lib/time';
+import { JournalCover } from '../../components/JournalCover';
 import type { MomentCard } from '../../lib/types';
 
 export function MomentList({ moments }: { moments: MomentCard[] }) {
@@ -10,9 +11,8 @@ export function MomentList({ moments }: { moments: MomentCard[] }) {
         <li key={item.id} data-reveal>
           <Link className="archive-row" to={`/moments/${item.slug}`}>
             <span className="archive-thumb">
-              {item.isLocked ? <LockKeyhole /> : item.coverThumb || item.coverUrl
-                ? <img src={item.coverThumb || item.coverUrl} loading="lazy" decoding="async" alt="" />
-                : <BookOpen />}
+              {item.isLocked ? <LockKeyhole /> :
+                <JournalCover id={item.id} src={item.coverThumb || item.coverUrl} />}
             </span>
             <span className="archive-text">
               <span className="archive-date">

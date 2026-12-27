@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { JournalCover } from '../../components/JournalCover';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Images, Pencil, Plus, Trash2, List, GalleryHorizontalEnd, ArrowUpRight } from 'lucide-react';
 import { api } from '../../lib/api';
@@ -75,7 +76,7 @@ export default function GalleryPage() {
               <article key={album.id} data-reveal>
                 <Link to={`/gallery/${album.id}`} state={{ fromGallery: true }}>
                   <span>{serial(i + 1)}</span>
-                  {album.cover ? <img src={album.cover} alt="" loading="lazy" decoding="async" /> : <Images />}
+                  <JournalCover id={album.id} src={album.cover} />
                   <div><h2>{album.title}</h2><p>{album.photoCount} 张{album.latestUpload && ' / ' + album.latestUpload.replaceAll('-', '.')}</p></div>
                   <ArrowUpRight />
                 </Link>

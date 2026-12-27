@@ -132,6 +132,34 @@ public class MediaUrlsTests {
         Assert.Equal($"{OssOrigin}/photo.png", thumbs.Cover($"{OssOrigin}/photo.png"));
     }
 
+    [Theory]
+    [InlineData("/uploads/home/boat.jpg", "/media/thumb/home/boat.jpg")]
+    [InlineData("/uploads/rain.png", "/media/thumb/rain.png")]
+    [InlineData("/assets/journal/cake.webp", "/assets/journal/cake.webp")]
+    [InlineData("https://example.com/a.jpg", "https://example.com/a.jpg")]
+    [InlineData(null, "")]
+    public void 手记未命中旧样图时保留原图和缩略图规则(string? url, string display) =>
+        Assert.Equal((url, display), Local().Journal(url, ImageVariant.Thumb));
+
+    [Fact]
+    public void 同名同体积的真实照片仍按上传图片处理() {
+        var directory = Directory.CreateTempSubdirectory("journal-test-");
+        try {
+            var path = Path.Combine(directory.FullName, "cake.jpg");
+            // 旧蛋糕样图恰好是 64127 字节，单凭文件名或长度不能判断。
+            File.WriteAllBytes(path, new byte[64127]);
+            var paths = new StoragePaths(directory.FullName, directory.FullName, "/uploads");
+            var configuration = new ActiveConfiguration(new ConfigurationStore("."), new OurStoryConfiguration());
+            var urls = new MediaUrls(paths, configuration);
+            Assert.Equal(("/uploads/cake.jpg", "/media/cover/cake.jpg"),
+                urls.Journal("/uploads/cake.jpg", ImageVariant.Cover));
+            Assert.Equal(("/uploads/cake.jpg", "/media/preview/cake.jpg"),
+                urls.Journal("/uploads/cake.jpg", ImageVariant.Preview));
+        } finally {
+            directory.Delete(recursive: true);
+        }
+    }
+
     private static MediaUrls Local() => Build(new OurStoryConfiguration());
 
     private static MediaUrls Oss() {

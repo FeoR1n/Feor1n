@@ -9,6 +9,7 @@ using OurStory.Core.Models;
 using OurStory.Core.Time;
 using OurStory.Data;
 using OurStory.Services.Anniversaries;
+using OurStory.Services.Storage;
 using OurStory.Web.Infrastructure;
 
 namespace OurStory.Web.Api;
@@ -316,7 +317,7 @@ public static class SpaAnniversaryEndpoints {
             item.RepeatYearly,
             kindName = AnniversaryKinds.Name(item.Kind),
             lunarDate = item.CalendarType == AnniversaryCalendarType.Lunar ? item.LunarDate.ShortText : string.Empty,
-            coverThumb = media.Thumb(item.CoverUrl)
+            coverThumb = media.Journal(item.CoverUrl, ImageVariant.Thumb).Display
         }).ToArray();
         return Results.Json(new { items, totalCount, privateCount, hasMore = skip + items.Length < length });
     }

@@ -31,10 +31,29 @@ const samples = [
   ['薰衣草田', '太阳落到花梢，\n风有了颜色。'],
 ];
 
+const journal = new Map([
+  ['first', ['快门响之前', '一共拍了七张。\n我们留下了笑场的那一张。']],
+  ['rail', ['靠窗的座位', '橘子分给你一半，\n窗外的海也是。']],
+  ['supper', ['晚饭', '汤还冒着热气。\n你把碗里的荷包蛋拨给我。']],
+  ['cake', ['两支蜡烛', '你说，\n留一支给明年。']],
+  ['walk', ['潮水来过', '回头一看，\n脚印只剩下近处的几双。']],
+  ['ordinary', ['寻常日子', '衬衫晾在窗外。\n猫把下午睡得很长。']],
+]);
+
+function journalText(photo: Photo) {
+  if (photo.caption) return;
+  const name = /^\/assets\/journal\/([a-z]+)\.webp$/.exec(photo.url)?.[1];
+  return name ? journal.get(name) : undefined;
+}
+
+export function printTitle(photo: Photo, number: number) {
+  return photo.caption || journalText(photo)?.[0] || 'Frame ' + frameNumber(number);
+}
+
 function inscription(photo: Photo) {
   const id = /^\/gallery-samples\/sample-(\d\d)\.webp(?:\?v=\d+)?$/.exec(photo.url)?.[1];
   const entry = id && samples[Number(id) - 1];
-  return entry && entry[0] === photo.caption ? entry[1] : photo.caption;
+  return entry && entry[0] === photo.caption ? entry[1] : journalText(photo)?.[1] ?? photo.caption;
 }
 
 export function PhotoPrint({ photo, source, preview, number, title, mount, flipped, onEdit, onLight, onReady }: {
@@ -60,7 +79,7 @@ export function PhotoPrint({ photo, source, preview, number, title, mount, flipp
                 onLight(e.currentTarget);
               }} />}
             {status !== 'failed' &&
-              <img className="photo-high" src={photo.url} decoding="async" alt={photo.caption || '第 ' + number + ' 张照片'}
+              <img className="photo-high" src={photo.url} decoding="async" alt={photo.caption || journalText(photo)?.[0] || '第 ' + number + ' 张照片'}
                 draggable={false} style={{ opacity: status === 'ready' ? 1 : 0 }}
                 onLoad={e => {
                   setSize(dimensions(e.currentTarget));
