@@ -14,55 +14,14 @@ body:has(dialog[open]) { overflow: hidden }
 .album-editor form { display: grid; gap: 20px }
 .album-editor header { display: flex; justify-content: space-between; align-items: center }
 .album-editor .btn-row { justify-content: end }
-.album-photo__frame.img-frame--fallback::after { content: '照片加载失败'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; color: var(--color-ink-muted) }
-.album-upload-result {
-  position: fixed;
-  z-index: 78;
-  inset: auto 0 calc(32px + env(safe-area-inset-bottom));
-  margin: auto;
-  width: fit-content;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 18px;
-  border-radius: 28px;
-  color: var(--color-surface);
-  background: var(--color-ink);
-  box-shadow: 0 4px 18px #06101f1a;
-  font-size: 14px;
-  pointer-events: none;
-}
-.album-upload-result svg { width: 18px }
-.album-upload-error { display: flex; gap: 12px; align-items: start }
-.album-upload-error details { flex: 1; min-width: 0 }
-.album-upload-error summary { cursor: pointer }
-.album-upload-error p { padding-top: 8px }
-@media (max-width: 860px) {
-  .album-upload-result { bottom: calc(82px + env(safe-area-inset-bottom)) }
-}
 @media (prefers-reduced-motion: no-preference) {
   .album-editor[open] { animation: album-in .26s var(--ease-out) }
   .album-editor[open]::backdrop { animation: album-backdrop .2s ease-out }
   .album-busy { animation: album-spin .9s linear infinite }
-  .album-upload-result { animation: album-in .28s var(--ease-out), album-out .22s ease-in 2.36s forwards }
-  .album-photo__frame { transition: transform .22s var(--ease-out) }
-  .album-photo:active .album-photo__frame { transform: scale(.978) }
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .album-photo:hover img { transform: scale(1.04) }
 }
 @keyframes album-spin { to { transform: rotate(1turn) } }
 @keyframes album-in { from { opacity: 0; transform: translateY(14px) scale(.98) } }
 @keyframes album-backdrop { from { opacity: 0 } }
-@keyframes album-out { to { opacity: 0; transform: translateY(5px) } }
-@media (max-height: 490px) and (orientation: landscape) {
-  .album-editor { padding: 12px 20px; width: min(580px,90vw) }
-  .album-editor form { grid-template-columns: 1fr 1fr; gap: 12px 16px }
-  .album-editor header,.album-editor .form-error,.album-editor .btn-row { grid-column: 1 / -1 }
-  .album-editor .field { min-width: 0 }
-  .album-editor .field textarea { height: 76px }
-}
-
 .cinema {
   --color-paper: #0a0e14; --color-surface: #151a20; --color-paper-soft: #1b2129; --color-paper-deep: #272f36;
   --color-ink: #f5f4ee; --color-ink-soft: #d0d6dd; --color-ink-muted: #abb0b8;
@@ -167,36 +126,8 @@ body:has(dialog[open]) { overflow: hidden }
 .album-index a > span { font: 12px var(--film-mono); color: var(--color-ink-muted) }
 .album-index img { width: 100%; aspect-ratio: 1.48; object-fit: cover }
 .album-index a:hover { color: var(--color-accent) }
-.album-detail { padding-top: 108px }
-.album-location { width: 100%; margin: 0 auto 34px }
-.album-location .album-detail__back { color: var(--color-ink); font-size: 15px }
-.album-detail__head { display: grid; align-items: center; gap: 12px; margin-bottom: 24px }
-.album-detail__head .film-kicker { margin-bottom: 0 }
-.album-detail__head .meta-line { font: 13px/1.55 var(--film-mono) }
-.album-detail__desc { color: var(--color-ink-soft); font-size: 15px; white-space: pre-wrap }
-.album-toolbar { gap: 12px; margin-bottom: 36px; flex-wrap: wrap }
-.album-toolbar .btn { border-radius: 3px; padding-inline: 16px }
 .cinema .btn--solid { background: #f9f6ed; color: #17191d; border-color: transparent }
 .cinema .btn--solid:hover { background: #ff8c59; color: #121212 }
-.album-month { margin-top: 32px }
-.album-month__head { display: flex; align-items: center; gap: 9px; margin-bottom: 16px; font-size: 18px }
-.album-month__head .rule { flex: 1; margin-inline: 8px }
-.album-masonry { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px 18px; align-items: start }
-.album-photo { text-align: left; min-width: 0; align-self: start }
-.album-photo__frame { position: relative; aspect-ratio: 4/5; border-radius: 3px; overflow: hidden; display: block; background: var(--color-paper-soft) }
-.album-photo__frame img { height: 100%; width: 100%; object-fit: cover; transition: transform .6s var(--ease-out) }
-.album-photo__cap { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-top: 9px; font-size: 14px; color: var(--color-ink-soft); overflow-wrap: anywhere }
-.album-photo__cap small { color: var(--color-ink-muted); font: 11px/1.6 var(--film-mono); margin-right: 6px }
-.album-photo__cap svg { width: 17px; height: 17px }
-.album-wall .album-photo:nth-child(6n+1),.album-wall .album-photo:nth-child(6n+4) { grid-column: span 2 }
-.album-wall .album-photo:nth-child(6n+1) .album-photo__frame,.album-wall .album-photo:nth-child(6n+4) .album-photo__frame { aspect-ratio: 1.65 }
-.album-month .album-photo__frame { aspect-ratio: 1.35 }
-@media (min-width: 760px) {
-  .album-months { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 32px }
-  .album-months > * { grid-column: 1/-1 }
-  .album-month:has(.album-photo:only-child) { grid-column: span 1 }
-  .album-month .album-photo:only-child { grid-column: 1/-1 }
-}
 @media (min-width: 861px) and (max-height: 869px) {
   .gallery-page { padding-block: 94px 14px; gap: 10px; --print-width: min(62vw,37svh) }
   .album-stage { gap: 18px }
@@ -209,7 +140,7 @@ body:has(dialog[open]) { overflow: hidden }
   .stage-pager span { white-space: nowrap }
   .film-heading h1 { font-size: 36px }
   .stage-title h2 { font-size: 27px }
-  .stage-title p { font-size: 13px; margin-top: 5px }
+  .stage-title p { font-size: 13px; margin-top: 5px; white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical }
   .stage-pager button { border-color: transparent; width: 42px }
   .stage-pager button:last-child { margin-right: -5px }
   .album-stage { gap: 20px }
@@ -221,20 +152,7 @@ body:has(dialog[open]) { overflow: hidden }
   .album-index .album-edit-buttons { flex: none }
   .album-index .album-edit-buttons button { width: 37px }
   .album-edit-buttons svg { width: 16px }
-  .album-detail { padding-top: 85px }
-  .album-detail__head h1 { font-size: 38px }
-  .album-location { margin-bottom: 24px }
-  .album-detail__desc { font-size: 14px }
-  .album-toolbar { margin-bottom: 24px; gap: 8px }
-  .album-toolbar .btn { padding-inline: 13px }
-  .album-masonry { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px 12px }
-  .album-photo__cap { font-size: 13px }
-  .album-photo__cap svg { width: 15px }
-  .album-wall .album-photo:nth-child(n) { grid-column: auto }
-  .album-wall .album-photo:nth-child(n) .album-photo__frame { aspect-ratio: 4/5 }
-  .album-wall .album-photo:nth-child(3n+1) { grid-column: 1/-1 }
-  .album-wall .album-photo:nth-child(3n+1) .album-photo__frame { aspect-ratio: 1.42 }
-  .album-month .album-photo:only-child { grid-column: 1/-1 }
+
 }
 @media (max-height: 740px) and (max-width: 860px) {
   .gallery-page { padding-block: 72px calc(54px + env(safe-area-inset-bottom)); gap: 8px; --print-width: min(64vw,34svh) }
@@ -262,11 +180,50 @@ body:has(dialog[open]) { overflow: hidden }
   .album-index p { font-size: 10px }
 }
 @media (max-height: 610px) and (orientation: portrait) {
-  .gallery-page { --print-width: min(61vw,32svh) }
+  .gallery-page { --print-width: min(61vw,30svh) }
+  .stage-title p { text-wrap: balance; line-height: 1.45 }
 }
 @media (min-width: 861px) and (max-height: 760px) {
   .gallery-page { --print-width: min(57vw,34svh) }
   .gallery-page .film-heading h1 { font-size: 42px }
+}
+/* In landscape, put the title and the pager beside the exhibition
+   so neither disappears under the bottom navigation. */
+@media (max-height: 540px) and (orientation: landscape) {
+  .gallery-page {
+    --print-width: min(29vw,48svh);
+    padding: calc(62px + env(safe-area-inset-top)) env(safe-area-inset-right) calc(50px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+    gap: 6px;
+  }
+  .gallery-page:has(.album-stage) {
+    position: relative; display: grid;
+    grid-template-columns: minmax(0,1.5fr) minmax(208px,1fr);
+    grid-template-rows: auto minmax(0,1fr) auto;
+    column-gap: 4%;
+    padding-right: calc(4% + env(safe-area-inset-right));
+    align-items: center;
+  }
+  .gallery-page .film-heading h1 { font-size: 23px }
+  .gallery-page .film-kicker { display: none }
+  .gallery-page .film-controls { gap: 11px }
+  .gallery-page .film-controls button { font-size: 13px; gap: 4px }
+  .gallery-page:has(.album-stage) .film-heading,.stage-meta,.gallery-foot { grid-column: 2; width: 100%; align-items: center }
+  .album-stage { display: contents }
+  .stage-glow { top: -25%; left: -22%; width: 100%; height: 150% }
+  .stage-rail { grid-area: 1 / 1 / -1 / 2; height: min(100%,calc(var(--print-width) * 1.36)); min-height: var(--print-width) }
+  .stage-print { aspect-ratio: .88 }
+  .stage-meta { flex-direction: column; align-items: flex-start; gap: 4px }
+  .stage-title { max-width: 100% }
+  .stage-title h2 { font-size: clamp(20px,6svh,30px) }
+  .stage-title p { font-size: 13px }
+  .stage-pager { margin-left: -12px }
+  .gallery-foot { border-top: 1px solid var(--color-line-light); justify-content: space-between }
+  .gallery-foot i { display: none }
+}
+@media (max-height: 365px) and (orientation: landscape) {
+  .gallery-page { --print-width: min(27vw,43svh); gap: 1px }
+  .film-heading h1 sup { display: none }
+  .stage-title p { -webkit-line-clamp: 1 }
 }
 @media (prefers-reduced-motion:no-preference) {
   @starting-style { .stage-print:not(.is-front) { opacity: 0 } }

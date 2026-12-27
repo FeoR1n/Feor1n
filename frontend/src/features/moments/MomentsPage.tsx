@@ -31,15 +31,15 @@ export default function MomentsPage() {
 
   return (
     <div className="moments-page shell">
-      <PageIntro eyebrow="Journal" title="点滴"
-        meta={pageData ? [`共 ${pageData.totalCount} 篇`, pageData.loveDays > 0 && `在一起第 ${pageData.loveDays} 天`] : []}
+      <PageIntro eyebrow="Tidal Notes" title="点滴"
+        meta={pageData ? [`共 ${pageData.totalCount} 篇`, pageData.loveDays > 0 && `相恋 ${pageData.loveDays} 天`] : []}
         actions={<>
           {!!pageData?.totalCount && <Link to="/replay" className="btn"><Play />照片漫游</Link>}
           {data?.me.isOwner && <a className="btn btn--solid" href="/admin/moments/edit"><PenLine />写点滴</a>}
         </>} />
       {pageData && (pageData.items.length
         ? <MomentList moments={pageData.items} />
-        : <EmptyState title="还没有发布的点滴" description={data?.me.isOwner ? '可以从今天的一件小事写起。' : undefined} />)}
+        : <EmptyState title="还没有发布的点滴" description={data?.me.isOwner ? '第一页，留给今天。' : undefined} />)}
       {failed ? <ErrorState description="暂时无法读取点滴。" onRetry={() => void load((pageData?.page ?? 0) + 1)} />
         : !pageData ? <LoadingLine /> : pageData.hasNext && (
           <div className="archive-more">

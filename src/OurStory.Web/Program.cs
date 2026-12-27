@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
@@ -16,6 +17,7 @@ using OurStory.Services;
 using OurStory.Services.Storage;
 using OurStory.Web.Api;
 using OurStory.Web.Infrastructure;
+using System.IO.Compression;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 
@@ -79,6 +81,9 @@ builder.Services.AddResponseCompression(options => {
     options.EnableForHttps = true;
     options.MimeTypes = ["text/javascript", "application/javascript", "text/css", "image/svg+xml"];
 });
+
+builder.Services.Configure<BrotliCompressionProviderOptions>(options => options.Level = CompressionLevel.Optimal);
+builder.Services.Configure<GzipCompressionProviderOptions>(options => options.Level = CompressionLevel.Optimal);
 
 builder.Services.AddRazorPages(options => {
     // 后台区域统一要求登录；登录页位于前台区域，不受该规则影响。

@@ -6,6 +6,7 @@ import { api } from '../../lib/api';
 import { formatDate } from '../../lib/time';
 import { LoadingLine, ErrorState } from '../../components/editorial';
 import type { SpatialPhoto } from '../spatial/spatial.types';
+import './replay.css';
 
 const SpatialScene = lazy(() => import('../spatial/SpatialScene'));
 

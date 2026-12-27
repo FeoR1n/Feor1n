@@ -52,7 +52,7 @@ export function Orbit({ site, me, today, message }: OrbitProps) {
     );
   };
   return (
-    <section className="journal-cover" ref={stage} aria-labelledby="journal-title">
+    <section className="journal-cover" data-scene ref={stage} aria-labelledby="journal-title">
       <div className="orbit-world" aria-hidden="true" />
       <shore-lights aria-hidden="true" />
       <div className="orbital-path" aria-hidden="true">
@@ -76,7 +76,7 @@ export function Orbit({ site, me, today, message }: OrbitProps) {
           <span aria-hidden="true" key={String(met)} className="orbit-digits" data-length={Math.min(count.length, 5)}>
             {count.split('').map((value, i) => <span key={i}>{value}</span>)}
           </span>
-          <span className="orbit-since" aria-live="polite">{met ? '认识' : '在一起'}的第 {days} 天</span>
+          <span className="orbit-since">{met ? '相识' : '相恋'} <small lang="en">{met ? 'Since we met' : 'Days together'}</small></span>
         </button>
         {canSwitch && <div className="orbit-toggle" aria-hidden="true"><i data-active={!met} /><i data-active={met} /></div>}
       </div>
@@ -86,7 +86,7 @@ export function Orbit({ site, me, today, message }: OrbitProps) {
         <button type="button" className="shore-audio" aria-pressed="false" aria-label="海浪声">
           <i aria-hidden="true"><b /><b /><b /><b /><b /></i><span>听海</span>
         </button>
-        <a href="#recent" className="cover-action"><ArrowDown />翻开日记</a>
+        <a href="#tide" className="cover-action"><ArrowDown />往下读</a>
         <SeaLetter today={today} day={loveDay} message={message} partner={partner} />
       </div>
     </section>

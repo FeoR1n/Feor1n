@@ -6,18 +6,22 @@ import { formatDate } from '../../lib/time';
 import './letter.css';
 
 const letters = [
-  '今天也想和你散散步。\n走到哪儿都好。',
-  '下次看海，带一张大一点的毯子。\n我们可以一直坐到天黑。',
-  '想和你去逛一趟超市，\n慢慢选明天早上吃的面包。',
-  '如果今天有点累，\n晚饭就吃楼下那家，回家早点睡。',
-  '我喜欢你叫我名字的时候，\n尤其是隔着一条马路，朝我挥手的时候。',
-  '今天的云很好看。\n要是你在旁边，我就指给你看。',
-  '想把今晚的最后一点时间，\n留给你讲那些没什么要紧的小事。',
-  '买两支不一样的冰淇淋吧。\n这样每个人都有两种味道。',
-  '回家的路上要是有风，\n就把手放进我口袋里。',
-  '看完日落，先别急着走。\n再等一会儿，就能看到第一颗星星。',
-  '有时候，一天里最好的几分钟，\n是等你下班，远远看见你走过来。',
-  '想和你拍张合照。\n这次用倒计时，按完快门就跑向你。',
+  '火车穿过隧道。\n窗外的群山，\n忽然换成了你。',
+  '寄这封信的时候，\n海还在往回走。',
+  '你把伞往我这边移了移。\n雨停以后，\n我才看见你湿了的左肩。',
+  '我把车票夹进书里。\n从此，翻到那一页，\n就到了海边。',
+  '窗帘鼓起来，\n又落下去。\n我们在风里读完了半本书。',
+  '你喊我的名字。\n隔岸的山，\n也学会了。',
+  '相机里多了一张空椅子。\n想起来了，\n那时你正往我这边跑。',
+  '退潮后，\n沙滩上有两行脚印，\n一行总在等另一行。',
+  '你看海的时候，\n我借你的眼镜，\n看了一场小小的日落。',
+  '巷口的灯坏了三天。\n这三天，\n我们都看得见银河。',
+  '你睡着以后，\n书还摊在膝上。\n月光替你读了几行。',
+  '雪下了一夜。\n清早，窗台上只剩下\n你写的半个字。',
+  '那天走得太慢，\n影子先替我们\n拐过了街角。',
+  '关了灯，才发现\n天花板上有一小片海。\n是楼下的水映上来的。',
+  '两只杯子轻轻一碰。\n窗外的雪，\n落得更轻了。',
+  '录下了三分钟海浪。\n第二分十七秒，\n你笑了一声。',
 ];
 
 type Delivery = 'idle' | 'sending' | 'sent' | 'limited' | 'uncertain';
@@ -60,7 +64,7 @@ export function SeaLetter({ today, day, message, partner }: {
             <header>
               <div>
                 <time dateTime={today}>{formatDate(today)}</time>
-                <h2 id="post-heading">给今天的我们</h2>
+                <h2 id="post-heading">寄自海边</h2>
               </div>
               <div className="postage" aria-hidden="true">
                 <svg viewBox="0 0 104 58">
@@ -78,19 +82,19 @@ export function SeaLetter({ today, day, message, partner }: {
               <button className="post-shuffle" type="button" onClick={() => {
                 dialog.current?.querySelector('.letter-lines')?.scrollTo(0, 0);
                 setOffset(n => n + 1);
-              }}><RefreshCw />换一句</button>
-              <span>{day > 0 && `在一起的第 ${day} 天`} <Heart /></span>
+              }}><RefreshCw />再拆一封</button>
+              <span>{day > 0 && `第 ${day} 日`} <Heart /></span>
             </div>
           </div>
           <div className="post-pocket" aria-hidden="true"><span /></div>
           <div className="post-action" aria-live="polite">
             {!partner ? <Link to="/moments">翻开点滴 <ArrowUpRight /></Link> :
-              status === 'limited' ? <span>今天的心动已送完</span> :
+              status === 'limited' ? <span>今天已达上限</span> :
               status === 'uncertain' ? <span>暂时无法确认是否送达</span> :
               <button type="button" onClick={send} disabled={status !== 'idle'} data-state={status}>
                 <Heart aria-hidden="true" />
-                {status === 'sending' ? '正在送出…' : status === 'sent' ? '心动已送出' :
-                  <span>给 <strong>{partner}</strong> 送个心动</span>}
+                {status === 'sending' ? '正在送出…' : status === 'sent' ? '已寄出' :
+                  <span>寄一颗心给 <strong>{partner}</strong></span>}
               </button>}
           </div>
         </div>

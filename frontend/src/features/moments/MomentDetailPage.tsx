@@ -158,7 +158,7 @@ export default function MomentDetailPage() {
 
       <div className="shell detail-shell article__body-wrap">
         {item.storyHtml ? (
-          <ArticleBody html={item.storyHtml} group={`moment-${item.slug}`} />
+          <ArticleBody title={item.title} html={item.storyHtml} group={`moment-${item.slug}`} />
         ) : (
           <p className="article__empty">暂无正文</p>
         )}

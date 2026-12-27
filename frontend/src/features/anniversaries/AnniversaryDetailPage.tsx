@@ -98,7 +98,7 @@ export default function AnniversaryDetailPage() {
 
       <div className="shell detail-shell article__body-wrap">
         {data.storyHtml ? (
-          <ArticleBody html={data.storyHtml} group={`anniversary-${item.id}`} />
+          <ArticleBody title={item.title} html={data.storyHtml} group={`anniversary-${item.id}`} />
         ) : item.note ? (
           <div className="article-body">
             <p>{item.note}</p>

@@ -2,7 +2,7 @@
 @model EnterModel
 @{
     Layout = "_AuthLayout";
-    ViewData["Title"] = $"欢迎回来 · {Model.SiteTitle}";
+    ViewData["Title"] = $"潮汐手记 · {Model.SiteTitle}";
 }
 <header>
     <div class="shore-brand"><span>@Model.SiteTitle</span></div>
@@ -18,8 +18,8 @@
 
 <main id="main">
     <div class="entry-title">
-        <h1>欢迎回来</h1>
-        <p lang="en">PRIVATE JOURNAL</p>
+        <h1>潮汐手记</h1>
+        <p lang="en">A JOURNAL FOR TWO</p>
     </div>
     <form method="post">
         <input type="hidden" asp-for="ReturnUrl" />
@@ -40,7 +40,7 @@
         @if (!string.IsNullOrEmpty(Model.Error)) {
             <p class="shore-error" role="alert">@Icon("circle-alert")@Model.Error</p>
         }
-        <button class="shore-submit" type="submit">进入日记 <span>@Icon("arrow-right")</span></button>
+        <button class="shore-submit" type="submit">翻开日记 <span>@Icon("arrow-right")</span></button>
     </form>
 </main>
 <footer>© @DateTime.Now.Year @Model.SiteTitle</footer>

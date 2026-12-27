@@ -54,7 +54,7 @@ export default function GalleryPage() {
   return (
     <div className="gallery-page">
       <header className="film-heading">
-        <div><span className="film-kicker">PHOTO ARCHIVE</span><h1>相册<sup>{data && serial(data.albums.length)}</sup></h1></div>
+        <div><span className="film-kicker" lang="en">STILL FRAMES</span><h1>相册<sup>{data && serial(data.albums.length)}</sup></h1></div>
         <div className="film-controls">
           {isOwner && <button type="button" onClick={() => setEditing('new')}><Plus />新建相册</button>}
           {!!current && <button type="button" onClick={() => {

@@ -11,6 +11,7 @@ import AlbumLightbox from '../../components/AlbumLightbox';
 import { EmptyState, ErrorState, LoadingLine } from '../../components/editorial';
 import type { AlbumDetailData, AlbumPhoto } from '../../lib/types';
 import './gallery.css';
+import './album.css';
 
 export default function AlbumPage() {
   const { id = '' } = useParams();
@@ -23,7 +24,7 @@ export default function AlbumPage() {
   const [failed, setFailed] = useState(false);
   const [byMonth, setByMonth] = useState(false);
   const [viewer, setViewer] = useState<number | null>(null);
-  const previews = useRef(new Map<number, string>());
+  const previews = useRef(new Map<number, HTMLImageElement>());
   const [editing, setEditing] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
@@ -124,6 +125,14 @@ export default function AlbumPage() {
     }
   };
 
+  const onCaption = async (photo: AlbumPhoto, value: string) => {
+    const { caption } = await api.updateCaption(album.id, photo.id, value, photo.caption);
+    setData(current => current && ({
+      ...current,
+      photos: current.photos.map(p => p.id === photo.id ? { ...p, caption } : p),
+    }));
+  };
+
   const onDeletePhoto = async (photo: AlbumPhoto) => {
     if (!window.confirm('删除这张照片？')) return;
     try {
@@ -157,11 +166,11 @@ export default function AlbumPage() {
         </div>
         {editing && <AlbumEditor album={album} onClose={() => setEditing(false)} onSave={load} />}
         <header className="album-detail__head">
-          <p className="film-kicker">PHOTO SERIES</p>
-          <h1 className="display-xl">{album.title}</h1>
+          <p className="film-kicker" lang="en">CONTACT SHEET</p>
+          <h1 className="display-xl" data-long={album.title.length > 16}>{album.title}</h1>
           {album.description ? <p className="album-detail__desc">{album.description}</p> : null}
           <p className="meta-line">
-            <span>{data.photos.length} 张照片</span>
+            <span>{data.photos.length} 帧</span>
             {dateRange ? <span>{dateRange}</span> : null}
           </p>
         </header>
@@ -224,9 +233,10 @@ export default function AlbumPage() {
           photos={data.photos}
           title={album.title}
           index={viewerIndex}
-          preview={photo => previews.current.get(photo.id)}
+          thumbnail={photo => previews.current.get(photo.id)}
           onClose={() => setViewer(null)}
           onIndex={index => setViewer(data.photos[index].id)}
+          onCaption={isOwner ? onCaption : undefined}
           onDelete={isOwner ? onDeletePhoto : undefined}
         />
       ) : null}
@@ -238,7 +248,7 @@ export default function AlbumPage() {
 const AlbumPhotos = memo(function AlbumPhotos({ photos, previews, onOpen, byMonth }: {
   byMonth: boolean;
   photos: AlbumPhoto[];
-  previews: Map<number, string>;
+  previews: Map<number, HTMLImageElement>;
   onOpen: (id: number) => void;
 }) {
   const first = photos[0];
@@ -279,7 +289,10 @@ const AlbumPhotos = memo(function AlbumPhotos({ photos, previews, onOpen, byMont
                   src={photo.thumb}
                   alt={photo.caption ?? photo.uploadedOn}
                   loading={photo === first ? 'eager' : 'lazy'}
-                  onLoad={e => previews.set(photo.id, e.currentTarget.currentSrc)}
+                  ref={node => {
+                    if (node) previews.set(photo.id, node);
+                    else previews.delete(photo.id);
+                  }}
                   decoding="async"
                   onError={(event) => {
                     event.currentTarget.style.visibility = 'hidden';

@@ -35,19 +35,23 @@ public static partial class SpaGalleryEndpoints {
                         album.Title,
                         album.Description,
                         count = album.Photos.Count,
+                        hasSamples = album.Photos.Any(p => p.Url.StartsWith("/gallery-samples/sample-")),
                         latest = album.Photos.OrderByDescending(p => p.UploadedAt).ThenByDescending(p => p.Id)
                             .Select(p => new { p.Url, p.UploadedAt }).FirstOrDefault()
                     });
                 var albums = await (preview == true ? query.Take(3) : query).ToArrayAsync(cancellationToken);
 
                 return Results.Json(new {
-                    albums = albums.Select(album => new {
-                        album.Id,
-                        album.Title,
-                        album.Description,
-                        cover = album.latest is null ? null : AlbumImage(album.latest.Url, media),
-                        photoCount = album.count,
-                        latestUpload = album.latest is null ? null : clock.ToLocal(album.latest.UploadedAt).ToString("yyyy-MM-dd")
+                    albums = albums.Select(album => {
+                        var copy = AlbumCopy(album.Title, album.Description, album.hasSamples);
+                        return new {
+                            album.Id,
+                            copy.Title,
+                            copy.Description,
+                            cover = album.latest is null ? null : AlbumImage(album.latest.Url, media),
+                            photoCount = album.count,
+                            latestUpload = album.latest is null ? null : clock.ToLocal(album.latest.UploadedAt).ToString("yyyy-MM-dd")
+                        };
                     }),
                     total = albums.Sum(album => album.count)
                 });
@@ -243,6 +247,8 @@ public static partial class SpaGalleryEndpoints {
                 return Results.Json(new { ok = true, count = added });
             });
 
+        _ = app.MapPatch("/api/gallery/albums/{id:int}/photos/{photoId:long}", SaveCaptionAsync);
+
         _ = app.MapDelete("/api/gallery/albums/{id:int}/photos/{photoId:long}", async (
             int id,
             long photoId,
@@ -280,14 +286,51 @@ public static partial class SpaGalleryEndpoints {
             });
     }
 
+    internal static async Task<IResult> SaveCaptionAsync(
+        int id,
+        long photoId,
+        CaptionRequest? body,
+        HttpContext context,
+        OurStoryDbContext db,
+        IAntiforgery antiforgery,
+        CancellationToken cancellationToken) {
+        if (await SpaPayloads.ValidateAntiforgeryAsync(context, antiforgery) is { } invalid) {
+            return invalid;
+        }
+
+        if (!context.User.IsOwner()) {
+            return Results.Json(new { ok = false, error = "只有主人可以编辑题注。" }, statusCode: StatusCodes.Status403Forbidden);
+        }
+
+        if (body?.Caption is null || body.Caption.Length > 120) {
+            return Results.Json(new { ok = false, error = "题注最多 120 个字符。" }, statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        // 同时核对原文，避免两个人同时写字时覆盖对方刚保存的内容。
+        var caption = string.IsNullOrWhiteSpace(body.Caption) ? null : body.Caption.Trim();
+        var target = db.AlbumPhotos.Where(p => p.AlbumId == id && p.Id == photoId);
+        var changed = await target.Where(p => p.Caption == body.OriginalCaption)
+            .ExecuteUpdateAsync(update => update.SetProperty(p => p.Caption, caption), cancellationToken);
+        if (changed == 0) {
+            if (!await target.AnyAsync(cancellationToken)) {
+                return Results.Json(new { ok = false, error = "照片已不在这本相册里。" }, statusCode: StatusCodes.Status404NotFound);
+            }
+            return Results.Json(new { ok = false, error = "题注刚有更新。请先复制这段话，重新打开相册再编辑。" },
+                statusCode: StatusCodes.Status409Conflict);
+        }
+        return Results.Json(new { ok = true, caption });
+    }
+
     private static object AlbumCard(PhotoAlbum album, SiteClock clock, MediaUrls media) {
+        var copy = AlbumCopy(album.Title, album.Description,
+            album.Photos.Any(photo => photo.Url.StartsWith("/gallery-samples/sample-", StringComparison.Ordinal)));
         DateTimeOffset? latest = album.Photos.Count == 0
             ? null
             : album.Photos.Max(photo => photo.UploadedAt);
         return new {
             id = album.Id,
-            title = album.Title,
-            description = album.Description,
+            copy.Title,
+            copy.Description,
             cover = album.Photos.Count == 0
                 ? null
                 : AlbumImage(album.Photos
@@ -298,6 +341,15 @@ public static partial class SpaGalleryEndpoints {
             latestUpload = latest is null ? null : clock.ToLocal(latest.Value).ToString("yyyy-MM-dd")
         };
     }
+
+    // 仅替换带内置样片且标题、简介都保留出厂值的相册文案。不改写用户的记录。
+    internal static (string Title, string? Description) AlbumCopy(string title, string? description, bool hasSamples) =>
+        (hasSamples, title, description) switch {
+            (true, "旅行随笔", "走过的路，看过的海。") => ("沿途", "再拐一个弯，海就来了。"),
+            (true, "四季光影", "春樱、夏夜、秋叶、冬雪。") => ("岁时记", "从一瓣樱花，读到第一场雪。"),
+            (true, "日常碎片", "不需要理由的随手一拍。") => ("幕间", "咖啡还热，街灯已经亮了。"),
+            _ => (title, description)
+        };
 
     private static object PhotoPayload(AlbumPhoto photo, SiteClock clock, MediaUrls media) => new {
         id = photo.Id,
@@ -320,4 +372,5 @@ public static partial class SpaGalleryEndpoints {
     }
 
     public sealed record AlbumRequest(string? Title, string? Description);
+    public sealed record CaptionRequest(string Caption, string? OriginalCaption);
 }

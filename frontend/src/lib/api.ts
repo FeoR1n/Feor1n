@@ -147,6 +147,11 @@ export const api = {
       body: form,
     });
   },
+  updateCaption: (albumId: number, photoId: number, caption: string, originalCaption: string | null) =>
+    request<{ caption: string | null }>(`/api/gallery/albums/${albumId}/photos/${photoId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ caption, originalCaption }),
+    }),
   deletePhoto: (albumId: number, photoId: number) =>
     request<{ ok: boolean; error?: string }>(`/api/gallery/albums/${albumId}/photos/${photoId}`, {
       method: 'DELETE',

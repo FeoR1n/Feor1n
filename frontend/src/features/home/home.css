@@ -1,90 +1,3 @@
-.home-pages { display: grid }
-.home-latest { display: grid; grid-template-columns: minmax(0,2fr) minmax(305px,1fr); gap: clamp(38px,6vw,96px) }
-.home-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px }
-.home-heading h2 { font-size: clamp(24px, 2.5vw, 32px) }
-.home-heading .text-link svg { width: 17px; height: 17px }
-.day-sheet {
-  background: var(--color-paper-soft);
-  border: 1px solid var(--color-line-light-soft);
-  border-radius: 20px;
-  display: grid;
-  padding: clamp(20px, 2vw, 30px);
-  gap: 18px;
-  overflow-wrap: anywhere;
-}
-.day-next { display: grid; padding-bottom: 20px; gap: 7px; border-bottom: 1px solid var(--color-line-light) }
-.day-next span { display: flex; justify-content: space-between; align-items: center; color: var(--color-ink-muted); font-size: 14px }
-.day-next strong { font-size: 25px; color: var(--color-accent-deep); font-family: var(--font-display) }
-.day-next svg { width: 18px }
-.day-line { font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px }
-.day-line svg { width: 19px; height: 19px; color: var(--color-accent) }
-.day-line time { margin-left: auto; color: var(--color-ink-muted); font-size: 13px }
-.day-sheet .text-link { border-top: 1px solid var(--color-line-light); padding-top: 17px }
-.home-days blockquote { margin-block: 22px 0; padding-left: 20px; color: var(--color-ink-soft); border-left: 2px solid var(--color-line-light); white-space: pre-wrap }
-.home-days cite { font-size: 13px; color: var(--color-ink-muted); font-style: normal }
-.home-days blockquote p + p { margin-top: 12px }
-.home-albums { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 26px }
-.home-albums a { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; min-width: 0 }
-.home-albums a div {
-  aspect-ratio: 1.48;
-  border-radius: 18px;
-  overflow: hidden;
-  grid-column: 1/-1;
-  display: grid;
-  place-items: center;
-  background: var(--color-paper-soft);
-}
-.home-albums img { height: 100%; width: 100%; object-fit: cover; transition: transform .45s var(--ease-out) }
-.home-albums a:hover img { transform: scale(1.05) }
-.home-albums h3 { font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.home-albums span { color: var(--color-ink-muted); font-size: 13px }
-.start-journal { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 42px 16px; border: 1px dashed var(--color-line-light); border-radius: 20px }
-.start-journal > svg { color: var(--color-accent); width: 30px; height: 30px }
-.start-journal h3 { font-size: 19px; color: var(--color-ink-muted); font-weight: 400 }
-.replay-link { margin-top: 22px }
-.replay-page { background: var(--color-void); min-height: 100svh; color: white; --color-accent: #a5ceff; --color-ink-muted: #a5ceff }
-.replay-page > .shell { padding-top: 130px }
-.replay-empty { display: grid; gap: 18px; align-content: center; justify-items: center; min-height: 80svh }
-.photo-slides { padding: calc(90px + env(safe-area-inset-top)) 0 calc(22px + env(safe-area-inset-bottom)) }
-.photo-slides header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: 86%; margin: auto }
-.photo-slides header button { justify-self: end }
-.photo-slides h1 { font-size: 20px }
-.slide-strip {
-  display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding: 20px max(9vw,50% - 300px);
-  gap: clamp(14px,4vw,36px);
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-}
-.slide-strip a { min-width: 100%; scroll-snap-align: center; transition: opacity .25s }
-.slide-strip a:not([aria-current=true]) { opacity: .47 }
-.slide-frame { position: relative; overflow: hidden; height: clamp(200px,100svh - 350px,820px); border-radius: 16px; background: #051427 }
-.slide-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain }
-.slide-frame img:first-child { object-fit: cover; filter: blur(24px); transform: scale(1.15); opacity: .4 }
-.slide-strip a:not([aria-current=true]) :is(span,time) { visibility: hidden }
-.slide-strip time { margin-top: 20px; display: block; font-size: 13px; letter-spacing: .1em; color: var(--color-light-faint) }
-.slide-strip span { display: flex; justify-content: space-between; gap: 12px; align-items: center; font: 500 22px/1.45 var(--font-display); overflow-wrap: anywhere }
-.slide-strip svg { width: 20px }
-.slide-pager { display: flex; align-items: center; justify-content: center; gap: 26px; font-size: 14px; font-variant-numeric: tabular-nums }
-.slide-pager button { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #ffffff17 }
-.slide-pager button:disabled { opacity: .35 }
-.slide-pager svg { width: 18px }
-@media (prefers-reduced-motion: no-preference) {
-  .slide-strip { scroll-behavior: smooth }
-}
-@media (max-height: 540px) and (orientation: landscape) {
-  .photo-slides { padding: 57px 0 env(safe-area-inset-bottom) }
-  .photo-slides header { width: 82% }
-  .slide-strip { padding-block: 5px 0 }
-  .slide-strip a { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto 1fr; gap: 4px 18px }
-  .slide-frame { grid-row: span 2; height: calc(100svh - 114px - env(safe-area-inset-bottom)) }
-  .slide-strip span { font-size: 17px; align-self: start }
-  .slide-strip time { margin-top: 12px }
-  .slide-pager { position: absolute; bottom: calc(20px + env(safe-area-inset-bottom)); width: 31%; right: 9%; gap: 14px }
-}
-
 /* The counter and its orbit share the exact focal point of each print. */
 .journal-cover {
   --orbit-image: var(--orbit-landscape);
@@ -196,41 +109,6 @@
 .post-open svg { width: 22px; stroke-width: 1.35 }
 .orbit-controls .shore-audio i { gap: 3px }
 .orbit-controls .shore-audio[aria-pressed=true] { color: #ff975c }
-.home-pages {
-  padding-block: clamp(62px,9vw,132px);
-  gap: clamp(80px,10vw,154px);
-}
-.home-latest { align-items: start; gap: clamp(58px,7vw,122px) }
-.home-heading { gap: 12px; margin-bottom: clamp(22px,3vw,43px); align-items: end }
-.home-heading h2 { font: 500 clamp(30px,3.45vw,52px)/1.15 var(--font-body); letter-spacing: -.055em }
-.home-heading h2 small { display: block; color: var(--color-ink-muted); letter-spacing: .12em; font: 11px/1 var(--film-mono); margin-bottom: 18px }
-.home-heading h2 small::before { content: ''; display: inline-block; height: 7px; width: 7px; border-radius: 50%; background: var(--ember); margin-right: 10px }
-.home-heading .text-link { font-size: 13px; flex: none; letter-spacing: .045em; color: var(--color-ink) }
-.home-heading h2 + .text-link { margin-left: auto }
-.story-frame {
-  display: grid;
-  grid-template-columns: 28% minmax(0,1fr) auto;
-  gap: clamp(16px,2.2vw,34px);
-  align-items: center;
-  border-top: 1px solid var(--color-line-light);
-  padding-block: 24px;
-}
-.story-still { position: relative; overflow: hidden; aspect-ratio: 1.32; display: grid; place-items: center; background: var(--color-paper-deep); border-radius: 4px }
-.story-still img { width: 100%; height: 100%; object-fit: cover; position: absolute; transition: transform .55s var(--ease-out) }
-.story-still span { position: absolute; left: 8px; top: 8px; color: white; font: 10px/1.2 var(--film-mono); background: #0007; padding: 2px 4px }
-.story-caption > div { font: 11px/1.6 var(--film-mono); color: var(--color-ink-muted) }
-.story-caption h3 { font: 500 clamp(20px,1.75vw,26px)/1.45 var(--font-body); letter-spacing: -.035em; margin-block: 6px }
-.story-caption p,.story-caption > div,.story-caption h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.story-caption p { color: var(--color-ink-muted); font-size: 14px }
-.story-frame > svg { width: 21px; transition: transform .35s var(--ease-out) }
-.story-frame:hover > svg { transform: translate(3px,-3px) }
-.story-frame:hover img { transform: scale(1.06) }
-.home-days .day-sheet { border-radius: 0; border: 0; background: transparent; border-top: 1px solid var(--color-line-light); padding-inline: 0 }
-.home-days .day-next strong { font: 400 clamp(32px,3vw,54px)/1.3 var(--font-body); color: var(--color-ink); letter-spacing: -.05em; margin-block: 6px }
-.day-line svg { color: var(--ember) }
-.home-albums a div { border-radius: 5px; aspect-ratio: 1.1 }
-.home-albums h3 { font-family: var(--font-body); font-weight: 500 }
-.home-albums > :nth-child(2) { transform: translateY(12%) }
 @media (max-aspect-ratio: 1/1), (max-width: 860px) {
   .orbit-side { top: max(14%,80px + env(safe-area-inset-top)); font-size: 10px }
   .orbit-side.start { left: 6% }
@@ -241,24 +119,6 @@
   .orbit-controls { bottom: calc(max(66px,9svh) + env(safe-area-inset-bottom)); width: 88%; left: 6% }
   .orbit-controls :is(.cover-action,.shore-audio,.post-open),[data-theme=dark] .orbit-controls .shore-audio { font-size: 13px; gap: 9px }
   .orbit-controls .cover-action { gap: 6px }
-  .home-latest { grid-template-columns: minmax(0,1fr) }
-  .home-pages { grid-template-columns: minmax(0,1fr) }
-  .story-frame { padding-block: 16px }
-  .story-still { aspect-ratio: 1 / 1.04 }
-  .story-caption h3 { font-size: 19px; margin-block: 2px }
-  .story-caption p { font-size: 13px }
-  .story-frame > svg { width: 17px }
-  .home-heading h2 { font-size: 28px }
-  .home-heading h2 small { font-size: 10px; margin-bottom: 12px }
-  .home-albums { display: flex; overflow: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 14px; margin-inline: calc(-1 * var(--page-gutter)); padding-inline: var(--page-gutter); scroll-padding-inline: var(--page-gutter) }
-  .home-albums a { min-width: 65vw; scroll-snap-align: start }
-  .home-albums a div { aspect-ratio: 4 / 5 }
-  .home-albums > :nth-child(2) { transform: none }
-}
-@media (max-width: 370px) {
-  .home-heading h2 { font-size: 24px }
-  .home-heading .text-link { font-size: 12px; gap: 5px }
-  .story-frame { grid-template-columns: 26% minmax(0,1fr) auto; gap: 11px }
 }
 @media (max-width: 860px) and (max-height: 720px) {
   .orbit-side { top: 14%; font-size: 9px; gap: 5px }
@@ -289,29 +149,18 @@
   .orbit-digits span:nth-child(3) { animation-delay: .11s }
   .orbit-digits span:nth-child(4) { animation-delay: .165s }
   .cover-action svg { animation: descend 1.7s .5s ease-in-out 3 }
-  @supports (animation-timeline: view()) {
-    .journal-cover { view-timeline: --journey block }
-    .home-pages :is(.story-frame,.home-days,.home-albums a) {
-      animation: plate-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 84px;
-    }
-    .orbit-center, .orbital-path {
-      animation: fly-past linear both;
-      animation-timeline: --journey;
-      animation-range: exit 0% exit 66%;
-    }
-    .orbit-world {
-      animation: horizon linear both;
-      animation-timeline: --journey;
-      animation-range: exit 0% exit 95%;
-    }
-  }
 }
 @keyframes revolution { to { transform: rotate(360deg) } }
 @keyframes orbit-count { from { opacity: .1; transform: translateY(.24em) rotateX(-30deg) } }
 @keyframes descend { 50% { transform: translateY(5px) } }
-@keyframes fly-past { to { scale: 1.7; opacity: 0 } }
-@keyframes horizon { to { translate: 0 24% } }
-
-@keyframes plate-in { from { opacity: .45; translate: 0 16px } }
+.orbit-since small { font: 10px/1.4 var(--film-mono); letter-spacing: .13em; text-transform: uppercase; vertical-align: middle }
+.orbit-since small::before { content: ' / '; color: #ff9873; margin-inline: 4px }
+@media (max-height: 660px), (max-width: 360px) {
+  .orbit-since small { font-size: 9px; letter-spacing: .06em }
+}
+.journal-cover .orbit-world { transform: translate3d(0,calc(21% * var(--leaving)),0) scale(calc(1 + .18 * var(--leaving))) }
+.journal-cover :is(.orbit-center,.orbital-path) {
+  scale: calc(1 + 1.12 * var(--leaving));
+  opacity: clamp(0,1 - var(--leaving) * 2.3,1);
+}
+.journal-cover .orbit-side { transform: translateY(calc(-100px * var(--leaving))) }

@@ -12,6 +12,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<InternalsVisibleTo Include="OurStory.Tests" />
 		<ProjectReference Include="..\OurStory.Services\OurStory.Services.csproj" />
 	</ItemGroup>
 

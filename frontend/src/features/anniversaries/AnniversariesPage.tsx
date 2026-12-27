@@ -21,7 +21,7 @@ export default function AnniversariesPage() {
   const tab = views.find(([key]) => key === params.get('view'))?.[0] ?? 'timeline';
   return (
     <div className="anniversaries-page shell">
-      <PageIntro eyebrow="Anniversaries" title="纪念日"
+      <PageIntro eyebrow="Orbit" title="纪念日"
         meta={counts ? [
           `${counts.totalCount} 个纪念日`,
           counts.privateCount > 0 && `${counts.privateCount} 个私密`,

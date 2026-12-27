@@ -171,8 +171,8 @@ public class DatabaseInitializer(
 
         db.PhotoAlbums.AddRange(
             new PhotoAlbum {
-                Title = "旅行随笔",
-                Description = "走过的路，看过的海。",
+                Title = "沿途",
+                Description = "再拐一个弯，海就来了。",
                 SortOrder = 1,
                 Photos = [
                     Photo("/gallery-samples/sample-01.svg", "山间日落", 420),
@@ -182,8 +182,8 @@ public class DatabaseInitializer(
                 ]
             },
             new PhotoAlbum {
-                Title = "四季光影",
-                Description = "春樱、夏夜、秋叶、冬雪。",
+                Title = "岁时记",
+                Description = "从一瓣樱花，读到第一场雪。",
                 SortOrder = 2,
                 Photos = [
                     Photo("/gallery-samples/sample-09.svg", "四月樱花", 560),
@@ -193,8 +193,8 @@ public class DatabaseInitializer(
                 ]
             },
             new PhotoAlbum {
-                Title = "日常碎片",
-                Description = "不需要理由的随手一拍。",
+                Title = "幕间",
+                Description = "咖啡还热，街灯已经亮了。",
                 SortOrder = 3,
                 Photos = [
                     Photo("/gallery-samples/sample-03.svg", "回家的路口", 90),

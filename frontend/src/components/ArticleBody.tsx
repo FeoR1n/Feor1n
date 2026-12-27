@@ -1,7 +1,7 @@
 // 正文渲染 + 图片 Lightbox：正文 HTML 由后端 ArticleMedia 生成，
 // 图片以 button[data-lightbox] 形式存在，点击进入全屏查看器（支持左右切换与滑动）。
 
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import AlbumLightbox from './AlbumLightbox';
 
 interface LightboxImage {
@@ -10,7 +10,11 @@ interface LightboxImage {
   caption?: string;
 }
 
-export default function ArticleBody({ html, group }: { html: string; group: string }) {
+const Markup = memo(function Markup({ html }: { html: string }) {
+  return <div dangerouslySetInnerHTML={{ __html: html }} />;
+});
+
+export default function ArticleBody({ html, group, title }: { html: string; group: string; title: string }) {
   const [viewer, setViewer] = useState<{ images: LightboxImage[]; index: number } | null>(null);
 
   const onClick = (event: React.MouseEvent<HTMLDivElement>) => {
@@ -32,12 +36,13 @@ export default function ArticleBody({ html, group }: { html: string; group: stri
 
   return (
     <div className="article-body" onClick={onClick}>
-      <div dangerouslySetInnerHTML={{ __html: html }} />
+      <Markup html={html} />
       {viewer ? (
         <AlbumLightbox
           photos={viewer.images}
           index={viewer.index}
-          preview={({ thumbnail }) => thumbnail?.naturalWidth ? thumbnail.currentSrc : undefined}
+          title={title}
+          thumbnail={item => item.thumbnail}
           onClose={() => setViewer(null)}
           onIndex={(index) => setViewer((state) => (state ? { ...state, index } : state))}
         />
