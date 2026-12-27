@@ -2,7 +2,7 @@
 
 两个人共用的日记、相册和纪念日。
 
-翻开《潮汐手记》，日食里是你们在一起的天数。往下读，鲸从字间游过，手记和相纸依次展开。再往下，是下一次值得记住的日子。
+翻开《潮汐手记》，日食里是你们在一起的天数。往下读，鲸从字间游过，手记和相纸依次展开。越过月亮，点一下灯塔，从相册里捞一张。天快亮了，沙滩上还有一支双人舞。
 
 ## 手机预览
 
@@ -16,6 +16,14 @@
 | --- | --- | --- |
 | ![海面与鲸](screenshots/coast/tide.jpg) | ![相纸](screenshots/coast/prints.jpg) | ![月亮与倒计时](screenshots/coast/orbit.jpg) |
 
+| 夜航 | 双人舞 | 今日票根 |
+| --- | --- | --- |
+| ![灯塔](screenshots/coast/watch.jpg) | ![双人舞](screenshots/coast/duet.jpg) | ![票根](screenshots/coast/ticket.jpg) |
+
+| 胶片 | 立体漫游 | 手记中的相纸 |
+| --- | --- | --- |
+| ![照片漫游](screenshots/coast/replay.jpg) | ![星轨](screenshots/coast/space.jpg) | ![两支蜡烛](screenshots/coast/cake.jpg) |
+
 | 相册展览 | 照片放映 | 相纸背面 |
 | --- | --- | --- |
 | ![相册展览](screenshots/coast/gallery.jpg) | ![照片放映](screenshots/coast/viewer.jpg) | ![相纸背面](screenshots/coast/reverse.jpg) |
@@ -24,15 +32,17 @@
 | --- | --- | --- |
 | ![点滴](screenshots/coast/moments.jpg) | ![纪念日](screenshots/coast/days.jpg) | ![管理](screenshots/coast/admin.jpg) |
 
-[最近几页](screenshots/coast/notes.jpg) · [照片墙](screenshots/coast/album.jpg) · [底片](screenshots/coast/reel.jpg) · [每日一问](screenshots/coast/question.jpg) · [夜间首页](screenshots/coast/night.jpg) · [桌面首页](screenshots/coast/desk.jpg) · [桌面海报](screenshots/coast/desk-tide.jpg)
+[珠光相纸](screenshots/coast/pearl.jpg) · [最近几页](screenshots/coast/notes.jpg) · [照片墙](screenshots/coast/album.jpg) · [底片](screenshots/coast/reel.jpg) · [每日一问](screenshots/coast/question.jpg) · [夜间首页](screenshots/coast/night.jpg) · [桌面首页](screenshots/coast/desk.jpg) · [桌面海报](screenshots/coast/desk-tide.jpg)
 
-[交互说明和潮汐图片提示词](docs/tides.md) · [封面和相册图片提示词](docs/orbit-art.md) · [其他页面的插画](docs/coast-art.md)
+[夜航、手绘相纸和新版提示词](docs/night-watch.md) · [交互说明和潮汐图片提示词](docs/tides.md) · [封面和相册图片提示词](docs/orbit-art.md) · [其他页面的插画](docs/coast-art.md)
 
 ## 使用
 
 - **首页**横滑或轻点天数，在「相识」和「相恋」间切换。天数按站点日期计算，开始当天为第 1 天。点「来信」拆开今天的信，点「听海」才会播放海浪声。往下滑可读最近三篇手记，翻相册，查看下一个纪念日。
-- **点滴**支持图文、草稿、密码保护、留言和回复。在「照片漫游」里可以翻看点滴封面并打开原文。手机默认左右滑动，点「进入 3D」可切换到空间浏览。开启系统减少动态效果时使用静态翻页。
+- **夜航与双人舞**点灯塔随机看相册里的照片。轻触舞者牵着的手，等心形画完。点快门可以把双人舞、潮汐和夜航做成今天的票根，长按或下载留存。
+- **点滴**支持图文、草稿、密码保护、留言和回复。「照片漫游」按时间串起最近 24 张可见封面。横滑翻页，点相纸看大图，点标题读原文。点「进入 3D」可上下滑动，沿星轨看照片。开启系统减少动态效果时保留平面翻页。
 - **相册**横滑切换封面，或从索引找相册。打开后可切换照片墙和按月浏览。点开照片，横滑换图，拖动进度条或点底片跳转。点播放自动放映。轻点相纸全屏看图，双指缩放，点背景、上下滑或点「收起」退出。
+- **反光**按住相纸片刻再拖动，看光线随指尖转向。点材质名称或按 `G` 切换光面、珠光和哑光。原图不会改变。
 - **相纸背面**点「翻面」阅读题注。主人可以在相册里写下或修改题注，保存后会随照片展示给访客。
 - **纪念日**提供时间轴、倒计时和公历、农历月历。选中日期后可打开当天的记录。
 - **更多功能**在右上角菜单里，包括每日一问、心愿清单和周期记录。管理后台可编辑内容、查看图片库、设置账号和通知。
@@ -74,9 +84,10 @@ Razor 模板与样式需要一起发布。更新模板后重新启动站点，�
 
 | 目录 | 用途 |
 | --- | --- |
-| `frontend/src` | React 页面、导航、主题、相册查看器及按需加载的 Three.js 场景 |
-| `frontend/src/assets/tides` | 水下光影、透明鲸图与月面，随滚动按需加载 |
+| `frontend/src` | React 页面、导航、主题、相册查看器及按需加载的 CSS 3D 漫游 |
+| `frontend/src/assets/tides` | 水下光影、鲸、月亮、灯塔和舞者，随滚动按需加载 |
 | `frontend/public/coast` | 横竖版日食封面、海岸插画、站点标志、共享动效和本地合成海浪声 |
+| `src/OurStory.Web/wwwroot/assets/journal` | 六幅手记插画与缩略图，在展示时替换已知的白心示例，保留原始附件 |
 | `src/OurStory.Web/wwwroot/gallery-samples` | 内置相册示例图和缩略图，沿用原有数据库记录 |
 | `src/OurStory.Web/Pages` | 入口、每日一问、心愿和周期页面 |
 | `src/OurStory.Web/Areas/Admin` | 管理后台 |

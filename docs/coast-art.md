@@ -1,5 +1,7 @@
 # 海岸插画
 
+本页保留海岸场景的初稿。已发布的版本在原场景上重绘了情侣，参考[手绘人物和海岸封面](night-watch.md)。
+
 以下四幅海岸插画用于管理后台等页面。新版首页、入口和相册的图片见[日食海岸与相册图片](orbit-art.md)。这组插画由内置图像生成工具制作。横版和竖版分别构图，夜间画面保持同一地点和人物位置。文件以 AVIF 和 WebP 随站点发布，无需联网调用生成服务。
 
 插画保存在 [frontend/public/coast](../frontend/public/coast/)，构建时复制到 [wwwroot/spa/coast](../src/OurStory.Web/wwwroot/spa/coast/)。日出、海浪和纸飞机小图标使用同目录下的 SVG。
