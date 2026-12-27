@@ -1,228 +1,104 @@
-/* ============================================================
-   MEMORY FIELD · Three.js 空间段落
-   ============================================================ */
-
+/* Native scroll is the camera rail. Perspective gives each print its
+   own depth, without keeping full-resolution textures on the GPU. */
 .spatial-section {
-  position: relative;
-  z-index: 2;
-  background: var(--color-void);
-  color: var(--color-light);
-  /* 每张照片约 78svh 的穿行距离，至少两屏 */
-  height: max(190svh, calc(var(--spatial-count, 4) * 78svh));
+  height: calc(100dvh + var(--steps) * max(360px,72svh));
+  color: var(--ivory);
 }
-
-.spatial-section.is-static {
-  height: auto;
-}
-
 .spatial-pin {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
+  position: sticky; top: 0; height: 100dvh; overflow: clip;
+  background:
+    radial-gradient(ellipse 75% 45% at 6% 44%, #2c4b68bb, transparent 100%),
+    radial-gradient(ellipse 70% 55% at 94% 64%, #70392487, transparent 97%), #080e19;
 }
-
 .spatial-stage {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background:
-    radial-gradient(120% 90% at 50% 0%, #171c26 0%, #0d1017 46%, #090b10 100%);
+  position: relative; isolation: isolate;
+  display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto;
+  max-width: 1260px; height: 100%; margin: auto;
+  padding: calc(82px + env(safe-area-inset-top)) max(6vw,env(safe-area-inset-left)) calc(4svh + env(safe-area-inset-bottom));
 }
-
 .spatial-stage canvas {
-  position: relative;
-  z-index: 1;
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: min(135vmax,1700px); height: min(135vmax,1700px);
+  z-index: -1; pointer-events: none;
 }
-
-.spatial-vignette {
+.spatial-head, .spatial-controls {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.spatial-head { position: relative; z-index: 2; padding-bottom: 8px; border-bottom: 1px solid #ffffff38 }
+.spatial-return, .spatial-controls button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 44px; font-size: 14px;
+}
+.spatial-stage svg:not(.film-expand,.film-missing) { width: 18px; height: 18px; stroke-width: 1.5 }
+.spatial-hud__count { font: 13px/1 var(--film-mono); color: var(--apricot); letter-spacing: .16em }
+.spatial-lens {
+  position: relative;
+  display: grid; place-items: center;
+  perspective: 850px;
+  container-type: size;
+  isolation: isolate;
+}
+.spatial-frame {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  display: grid; place-items: center;
   pointer-events: none;
-  background:
-    linear-gradient(to bottom, rgba(9, 11, 16, 0.66), transparent 20%, transparent 78%, rgba(9, 11, 16, 0.9)),
-    radial-gradient(130% 90% at 50% 50%, transparent 52%, rgba(9, 11, 16, 0.5) 100%);
 }
-
-/* ---------- HUD ---------- */
-.spatial-hud {
+.spatial-frame[hidden] { display: none }
+.spatial-frame button {
+  --ratio: 1.333;
   position: relative;
-  z-index: 3;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: calc(76px + var(--page-gutter)) var(--page-gutter) calc(28px + env(safe-area-inset-bottom));
-  pointer-events: none;
-}
-
-.spatial-hud a,
-.spatial-hud__skip {
+  display: block; isolation: isolate;
+  aspect-ratio: var(--ratio);
+  width: min(90cqw,calc(64cqh * var(--ratio)));
+  padding: clamp(4px,1.2vw,8px);
+  color: var(--ivory); background: #fff9ed;
+  border-radius: 2px;
+  box-shadow: 0 22px 44px -10px #02070f99,0 5px 14px #0004;
   pointer-events: auto;
+  -webkit-touch-callout: none;
 }
-
-.spatial-hud__head {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  max-width: 460px;
+.spatial-frame img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none }
+.spatial-frame img[hidden] { display: none }
+.spatial-frame:not([aria-current=true]) .film-expand { display: none }
+.spatial-frame button::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(119deg,#fff8d922,transparent 40%);
 }
-
-.spatial-hud__title {
-  color: var(--color-light);
+.spatial-story {
+  display: grid; align-items: center;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 8px 16px; padding-block: 12px 18px;
 }
-
-.spatial-hud__head .eyebrow {
-  color: var(--color-accent);
+.spatial-story time { grid-column: 1/-1; color: var(--apricot); font: 12px/1 var(--film-mono); letter-spacing: .12em }
+.spatial-story span {
+  font: 400 clamp(22px,3.4vw,34px)/1.35 var(--font-display);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
-
-.spatial-hud__caption {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-height: 46px;
-  max-width: 420px;
-  transition: opacity 260ms var(--ease-out);
+.spatial-stage .spatial-story svg { width: 24px; height: 24px }
+.spatial-controls { border-top: 1px solid #ffffff38; padding-top: 16px; gap: 12px }
+.spatial-controls button { width: 44px; border-radius: 50%; border: 1px solid #fff6 }
+.spatial-controls button:disabled { opacity: .38 }
+.spatial-controls span { font-size: 13px; letter-spacing: .06em; color: #f9f2ecbd }
+@media (max-height: 700px) {
+  .spatial-stage { padding-block: calc(64px + env(safe-area-inset-top)) calc(15px + env(safe-area-inset-bottom)) }
+  .spatial-head { padding-bottom: 2px }
+  .spatial-controls { padding-top: 10px }
+  .spatial-story { padding-block: 6px 12px }
 }
-
-.spatial-hud__caption .meta {
-  color: var(--color-accent);
+@media (min-aspect-ratio: 5/4) {
+  .spatial-stage { grid-template-columns: minmax(0,1.95fr) minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); column-gap: 4vw }
+  .spatial-lens { width: 100%; height: 100% }
+  .spatial-info { align-self: center }
+  .spatial-head { grid-column: 1/-1 }
+  .spatial-frame button { width: min(82cqw,calc(62cqh * var(--ratio))) }
+  .spatial-story span { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3 }
 }
-
-.spatial-hud__caption strong {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(22px, 2.6vw, 30px);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  color: var(--color-light);
+@media (min-aspect-ratio: 5/4) and (max-height: 530px) {
+  .spatial-stage { padding-top: calc(52px + env(safe-area-inset-top)) }
+  .spatial-story span { font-size: 18px; -webkit-line-clamp: 2 }
+  .spatial-controls span { font-size: 12px }
 }
-
-.spatial-hud__foot {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin-top: 22px;
-  padding-top: 14px;
-  border-top: 1px solid var(--color-line-dark-soft);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  letter-spacing: .05em;
-  text-transform: uppercase;
-  color: var(--color-light-faint);
-}
-
-.spatial-hud__count {
-  color: var(--color-accent);
-}
-
-.spatial-hud__skip {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  color: var(--color-light-muted);
-  transition: color var(--dur-short) var(--ease-out);
-}
-
-.spatial-hud__skip:hover,
-.spatial-hud__skip:focus-visible {
-  color: var(--color-light);
-}
-
-.spatial-hud__skip svg {
-  width: 13px;
-  height: 13px;
-}
-
-.spatial-progress {
-  position: absolute;
-  left: var(--page-gutter);
-  right: var(--page-gutter);
-  bottom: calc(18px + env(safe-area-inset-bottom));
-  height: 1px;
-  z-index: 3;
-  background: var(--color-line-dark-soft);
-  overflow: hidden;
-}
-
-.spatial-progress span {
-  display: block;
-  height: 100%;
-  background: var(--color-accent);
-  transform-origin: 0 50%;
-  transform: scaleX(0);
-  transition: transform 240ms var(--ease-out);
-}
-
-/* ---------- 语义化照片列表（视觉隐藏但可聚焦） ---------- */
-.spatial-accessible {
-  position: absolute;
-  left: var(--page-gutter);
-  bottom: 14px;
-  z-index: 4;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-}
-
-.spatial-accessible a {
-  display: block;
-  padding: 8px 0;
-}
-
-.spatial-accessible a:focus-visible {
-  position: fixed;
-  left: 16px;
-  bottom: 84px;
-  width: auto;
-  height: auto;
-  clip: auto;
-  z-index: calc(var(--z-cursor) + 2);
-  padding: 10px 16px;
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  overflow: visible;
-}
-
-/* ---------- 静态 / WebGL 回退布局 ---------- */
-.spatial-fallback {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%,245px),1fr));
-  gap: 24px;
-  padding-inline: var(--page-gutter);
-}
-.spatial-fallback__card img { aspect-ratio: 1.4; width: 100%; object-fit: cover; border-radius: 14px }
-.spatial-fallback__card span { display: block; margin-top: 6px; font-size: 14px; color: var(--color-light-muted) }
-.spatial-section.is-static .spatial-pin { position: relative; height: auto; gap: 26px; padding-block: 120px var(--section-space) }
-.spatial-section.is-static .spatial-stage { position: relative; order: 2; background: none }
-.spatial-section.is-static .spatial-hud { height: auto; padding: 0 var(--page-gutter) }
-.spatial-section.is-static :is(.spatial-progress, .spatial-vignette, .spatial-hud__caption, .spatial-hud__count) { display: none }
-
-@media (max-width: 860px) {
-  .spatial-section {
-    height: max(160svh, calc(var(--spatial-count, 4) * 64svh));
-  }
-
-  .spatial-hud {
-    padding-top: calc(68px + var(--page-gutter));
-  }
-
-  .spatial-hud__head {
-    max-width: 78%;
-  }
-
-  .spatial-hud__hint {
-    display: none;
-  }
-
+@media (min-aspect-ratio: 5/4) and (max-width: 925px) {
+  .spatial-controls span { display: none }
 }

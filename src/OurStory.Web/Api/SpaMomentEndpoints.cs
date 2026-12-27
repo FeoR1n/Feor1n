@@ -8,6 +8,7 @@ using OurStory.Core.Time;
 using OurStory.Services.Comments;
 using OurStory.Services.Moments;
 using OurStory.Services.Settings;
+using OurStory.Services.Storage;
 using OurStory.Web.Infrastructure;
 
 namespace OurStory.Web.Api;
@@ -41,6 +42,30 @@ public static class SpaMomentEndpoints {
                     hasNext = result.HasNext,
                     loveDays = LoveTimeline.DayNumber(clock.LocalNow, site.LoveStartedAt)
                 });
+            });
+
+        _ = app.MapGet("/api/replay", async (
+            HttpContext context,
+            IMomentService moments,
+            MomentUnlockStore unlockStore,
+            SiteClock clock,
+            MediaUrls media,
+            CancellationToken cancellationToken) => {
+                context.Response.Headers.CacheControl = "private, no-store";
+                var viewer = new MomentViewer(context.User.IsOwner(), unlockStore.UnlockedIds());
+                var reel = await moments.GetReplayAsync(viewer, cancellationToken);
+                return Results.Json(reel.Select(frame => {
+                    var cover = media.Journal(frame.Image, ImageVariant.Thumb);
+                    return new {
+                        frame.Id,
+                        frame.Title,
+                        frame.Slug,
+                        date = clock.ToLocal(frame.Date).ToString("yyyy-MM-dd"),
+                        url = cover.Full,
+                        preview = media.Preview(cover.Full),
+                        thumb = cover.Display
+                    };
+                }));
             });
 
         _ = app.MapGet("/api/moments/{slug}", async (

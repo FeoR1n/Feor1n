@@ -5,6 +5,7 @@ export interface Photo {
   url: string;
   caption?: string | null;
   uploadedAt?: string;
+  takenOn?: string;
   thumb?: string;
 }
 
@@ -118,7 +119,7 @@ export function PhotoPrint({ photo, source, preview, number, title, mount, flipp
               <PenLine />{photo.caption ? '改题注' : '写题注'}
             </button>}
             <div className="print-meta">
-              <span>{photo.uploadedAt ? '入册  ' + photo.uploadedAt : 'No. ' + frameNumber(number)}</span>
+              <span>{photo.takenOn || (photo.uploadedAt ? '入册  ' + photo.uploadedAt : 'No. ' + frameNumber(number))}</span>
               {status === 'ready' && size && <span>{size.w} × {size.h} px</span>}
             </div>
           </div>

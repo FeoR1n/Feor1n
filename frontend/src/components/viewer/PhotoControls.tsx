@@ -64,6 +64,7 @@ function Scrubber({ index, total, onStep, onPause, previewAt }: ControlsProps) {
 export function Controls(props: ControlsProps) {
   const { surface, photo, index, total, seconds, playing, advancing, flipped, show, onPlay, onStep, onZoom, onFlip, onFocus } = props;
   const many = total > 1;
+  const date = photo.takenOn || photo.uploadedAt;
   const playLabel = playing ? '暂停放映' : props.failed ? '从下一张放映' : '自动放映';
   return (
     <footer className="lightbox-foot">
@@ -74,7 +75,7 @@ export function Controls(props: ControlsProps) {
             {props.hint && <span className="print-hint" aria-hidden="true" onAnimationEnd={props.onHintEnd}>
               <Hand /> 按住照片，拖动看反光
             </span>}
-            {photo.uploadedAt && <time>{photo.uploadedAt.slice(0, 10).replaceAll('-', '.')}</time>}
+            {date && <time>{date.slice(0, 10).replaceAll('-', '.')}</time>}
             <span className="sr-only">第 {index + 1} 张，共 {total} 张</span>
           </div>
         </div>

@@ -5,8 +5,6 @@
     transition-duration: .001ms !important;
     scroll-behavior: auto !important;
   }
-  .spatial-section { height: auto !important }
-  .spatial-pin { position: relative !important; height: auto !important }
 }
 @media (max-width: 860px) {
   .app-main:not(:has(.journal-cover,.auth-page,.replay-page)) { padding-top: env(safe-area-inset-top) }

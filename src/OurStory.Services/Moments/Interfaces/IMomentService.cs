@@ -23,6 +23,9 @@ public interface IMomentService {
         MomentViewer viewer,
         CancellationToken cancellationToken = default);
 
+    /// <summary>最近 24 张可见封面，按拍摄日期正序放映。</summary>
+    Task<IReadOnlyList<MomentCover>> GetReplayAsync(MomentViewer viewer, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// 获取最新的回忆卡片列表
     /// </summary>

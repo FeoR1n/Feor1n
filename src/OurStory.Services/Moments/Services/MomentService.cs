@@ -47,6 +47,24 @@ internal class MomentService(
         return new PagedList<MomentCard>(cards, page, pageSize, total);
     }
 
+    public async Task<IReadOnlyList<MomentCover>> GetReplayAsync(
+        MomentViewer viewer, CancellationToken cancellationToken = default) {
+        var query = Visible(viewer).Where(m => !string.IsNullOrEmpty(m.CoverUrl));
+        // 与 MomentViewer.IsLockedFor 保持一致，在数据库筛选，先排除不可见记录再取 24 张。
+        if (!viewer.IsOwner) {
+            var unlocked = viewer.UnlockedIds?.ToArray() ?? [];
+            query = query.Where(m => string.IsNullOrEmpty(m.Password) || unlocked.Contains(m.Id));
+        }
+
+        var reel = await query.AsNoTracking()
+            .OrderByDescending(m => m.MomentDate).ThenByDescending(m => m.Id)
+            .Take(24)
+            .Select(m => new MomentCover(m.Id, m.Slug, m.Title, m.MomentDate, m.CoverUrl!))
+            .ToListAsync(cancellationToken);
+        reel.Reverse();
+        return reel;
+    }
+
     public async Task<IReadOnlyList<MomentCard>> GetLatestAsync(int count, MomentViewer viewer, CancellationToken cancellationToken = default) {
         var site = await settings.GetAsync(cancellationToken);
 

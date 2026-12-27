@@ -95,6 +95,9 @@ export const api = {
   homeDates: () => request<HomeDates>('/api/anniversaries?summary=true'),
   homeAlbums: () => request<AlbumListData>('/api/gallery/albums?preview=true'),
   home: () => request<HomeData>('/api/home'),
+  replay: (signal: AbortSignal) => request<{
+    id: number; title: string; slug: string; date: string; url: string; preview: string; thumb: string;
+  }[]>('/api/replay', { signal }),
   moments: (page: number) => request<MomentsPageData>(`/api/moments?page=${page}`),
   moment: (slug: string) => request<MomentDetailData>(`/api/moments/${encodeURIComponent(slug)}`),
   unlockMoment: (slug: string, password: string) =>
