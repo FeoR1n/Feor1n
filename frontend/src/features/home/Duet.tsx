@@ -38,10 +38,10 @@ function Dancers() {
       <span className="joined-hands" aria-hidden="true" />
       {!!trace && <svg className="duet-trace" key={trace} viewBox="0 0 400 400" fill="none" aria-hidden="true"
         onAnimationEnd={e => { if (e.target === e.currentTarget && !prefersReducedMotion()) setTrace(0); }}>
-        <path pathLength="1" d="M195 15C132 -109 -45 -25 -12 110S160 351 234 409" />
-        <path pathLength="1" d="M195 15C254 -113 427 -46 411 103S250 337 169 411" />
-        <ellipse cx="200" cy="393" rx="81" ry="8" />
-        <ellipse cx="200" cy="393" rx="81" ry="8" />
+        <path pathLength="1" d="M186 17C123 -107 -50 -25 -18 110S150 351 224 406" />
+        <path pathLength="1" d="M186 17C245 -111 417 -46 401 103S240 337 159 408" />
+        <ellipse cx="187" cy="391" rx="81" ry="8" />
+        <ellipse cx="187" cy="391" rx="81" ry="8" />
       </svg>}
     </button>
   );
@@ -52,7 +52,7 @@ export function Duet({ site, today }: { site: SiteInfo; today: string }) {
   const day = dayNumber(site.loveStartedAt, today);
 
   return (
-    <section className="duet" data-scene aria-labelledby="duet-title">
+    <section id="duet" className="duet" data-scene aria-labelledby="duet-title">
       <div className="duet-window">
         <div className="duet-land">
           <img className="duet-sky" data-src={strand} alt="" width="1536" height="1024" decoding="async" />

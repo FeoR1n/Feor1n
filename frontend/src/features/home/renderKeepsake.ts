@@ -103,7 +103,7 @@ export async function renderKeepsake(edition: number, site: SiteInfo, today: str
 
   if (actor && dancePrint) {
     ctx.save();
-    ctx.translate(540, 835);
+    ctx.translate(540, 817);
     ctx.scale(1, -.84);
     ctx.globalAlpha = .5;
     ctx.drawImage(actor, -305, -603, 610, 610);

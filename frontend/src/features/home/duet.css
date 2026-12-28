@@ -47,7 +47,7 @@
 }
 .dancers {
   position: absolute;
-  left: 50%; bottom: var(--sand);
+  left: 52.6%; bottom: var(--sand);
   width: var(--pair); aspect-ratio: 1;
   pointer-events: auto;
   touch-action: manipulation;
@@ -63,7 +63,7 @@
 .duet-pair { width: 100%; height: auto; display: block }
 .joined-hands {
   position: absolute;
-  left: 48.75%; top: 3.75%;
+  left: 46.5%; top: 4.23%;
   width: 7%; aspect-ratio: 1;
   translate: -50% -50%;
   color: #fffee4;
@@ -81,7 +81,7 @@
 .duet-trace ellipse { transform-origin: 50% 98%; stroke-width: 1; opacity: .8 }
 .duet-trace ellipse + ellipse { scale: 1.55 }
 .sand-mirror {
-  position: absolute; bottom: .9%; left: 0;
+  position: absolute; bottom: 4.5%; left: 0;
   transform-origin: bottom center;
   transform: scaleY(-.9);
   mask-image: linear-gradient(transparent 50%,#0009 100%);
@@ -146,9 +146,9 @@
 }
 @media (max-aspect-ratio: 11/10) {
   .duet-window { --two: min(89vw,76svh); --pair: min(78vw,41svh) }
-  .duet-type { top: auto; bottom: calc(var(--sand) + var(--pair) * .69) }
-  .duet-tern { top: auto; bottom: calc(var(--sand) + var(--pair) * .94); left: 9% }
-  .duet-land .ink-title { left: 49%; bottom: 29%; font-size: calc(var(--two) * .305) }
+  .duet-type { top: auto; bottom: min(var(--sand) + var(--pair) * .878,77svh - var(--two) * .29) }
+  .duet-tern { top: auto; bottom: min(var(--sand) + var(--pair) * 1.075,78svh - var(--pair) * .214); left: 9% }
+  .duet-land .ink-title { left: 49%; bottom: 26.6%; font-size: calc(var(--two) * .305) }
   .duet-signature { bottom: calc(12% + env(safe-area-inset-bottom)) }
 }
 @media (max-width: 540px) {
