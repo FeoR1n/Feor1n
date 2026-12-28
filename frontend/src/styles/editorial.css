@@ -12,6 +12,26 @@
 }
 .text-link svg,.btn svg { width: 17px; height: 17px; transition: transform .22s var(--ease-out) }
 .text-link:hover { color: var(--color-accent-deep) }
+.ticket-button {
+  color: var(--color-accent);
+  min-height: 44px; display: inline-flex; gap: 7px; align-items: center; justify-content: center;
+  font-size: 14px; white-space: nowrap;
+}
+.ticket-button svg { width: 17px; height: 17px }
+.article__tools .ticket-button { margin-left: auto }
+.calendar-day .ticket-button {
+  margin-top: 14px; border: 1px solid var(--color-line-light);
+  padding: 0 16px; border-radius: 24px; color: var(--color-ink);
+}
+.ticket-status {
+  z-index: var(--z-overlay); position: fixed; inset: auto auto calc(96px + env(safe-area-inset-bottom)) 50%;
+  translate: -50% 0; padding: 10px 18px; background: #191717; color: white; border-radius: 24px;
+  font-size: 14px; white-space: nowrap;
+}
+@media (max-width: 380px) {
+  .app-main .article__tools { gap: 10px; flex-wrap: wrap }
+  .article__tools :is(.ticket-button,.text-link) { font-size: 13px; gap: 5px }
+}
 .text-link:hover svg:last-child { transform: translateX(3px) }
 .state,.loading-line {
   display: flex;

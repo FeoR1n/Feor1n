@@ -409,7 +409,7 @@
   font-size: 14px;
 }
 .date-pair time { font: 13px var(--film-mono); letter-spacing: .05em; color: var(--dim) }
-.date-links { display: flex; gap: 24px; justify-content: space-between; margin-top: 12px }
+.date-links { display: flex; gap: 4px 24px; flex-wrap: wrap; justify-content: space-between; margin-top: 12px }
 .moon-chapter blockquote { overflow-wrap: anywhere; max-width: 42em; margin: 10% auto 0; text-align: center; white-space: pre-line; font: 400 clamp(18px,2.1vw,27px)/1.9 var(--font-display) }
 .moon-chapter p + p { margin-top: 20px }
 .moon-chapter cite { color: var(--dim); font-size: .7em }

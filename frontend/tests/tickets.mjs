@@ -67,6 +67,31 @@ test('四张票根都能从保存的图片和放大码回到原来的日期与�
     links.push(expected);
   }
 
+  // A date change keeps the chosen scene and must invalidate both the
+  // previous JPEG and its overlaid QR, even after all editions were cached.
+  await page.tap('.ticket-switch');
+  await page.getByRole('button', { name: '520', exact: true }).tap();
+  const milestone = new Date(Date.parse(site.loveStartedAt) + 519 * 86_400_000).toISOString().slice(0, 10);
+  assert.equal(await page.inputValue('.ticket-date input[type=date]'), milestone);
+  await page.tap('.ticket-date-done');
+  const expected = origin + '/t/' + milestone.replaceAll('-', '') + '/b';
+  assert.equal(await decode(page, await page.getAttribute('.keepsake-save[href]', 'href')), expected);
+  await page.tap('.keepsake-qr');
+  assert.equal(await decode(page, await page.getAttribute('.keepsake-qr img', 'src')), expected);
+  await page.tap('.ticket-switch');
+  await page.fill('.ticket-date input[type=text]', '0');
+  assert(await page.isDisabled('.ticket-date-done'));
+  await page.fill('.ticket-date input[type=date]', '2024-02-29');
+  assert.equal(await page.inputValue('.ticket-date input[type=text]'), '2');
+  await page.keyboard.press('Escape');
+  assert.match(await page.getAttribute('.keepsake-paper > img', 'alt'), /第 520 天/);
+  await page.tap('.ticket-switch');
+  await page.getByRole('button', { name: '初识', exact: true }).tap();
+  await page.tap('.ticket-date-done');
+  await page.waitForSelector('.keepsake-save[href]');
+  assert.doesNotMatch(await page.getAttribute('.keepsake-paper > img', 'alt'), /在一起/);
+  assert.equal(await decode(page, await page.getAttribute('.keepsake-save', 'href')), origin + '/t/20240101/b');
+
   today = '2025-03-01';
   for (const [i, url] of links.entries()) {
     await page.goto(url);

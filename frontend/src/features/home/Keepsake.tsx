@@ -1,14 +1,15 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useHref, useNavigate, useParams } from 'react-router-dom';
-import { ArrowUpRight, Download, X } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Download, X } from 'lucide-react';
 import { useBootstrap } from '../../context/BootstrapContext';
 import { dayNumber, formatDate } from '../../lib/time';
 import type { SiteInfo } from '../../lib/types';
 import NotFoundPage from '../../pages/NotFoundPage';
 import { editions, renderKeepsake } from './renderKeepsake';
+import { isCalendarDate, TicketDate } from './TicketDate';
 import './keepsake.css';
 
-type Print = { url: string; qr: { src: string; size: number }; edition: number; behind?: string };
+type Print = { url: string; qr: { src: string; size: number }; date: string; edition: number; behind?: string };
 
 async function prepare(edition: number, site: SiteInfo, date: string, day: number, link: string) {
   const { blob, qr } = await renderKeepsake(edition, site, date, day, link);
@@ -17,7 +18,7 @@ async function prepare(edition: number, site: SiteInfo, date: string, day: numbe
     const image = new Image();
     image.src = url;
     await image.decode();
-    return { url, qr, edition };
+    return { url, qr, edition, date };
   } catch (error) {
     URL.revokeObjectURL(url);
     throw error;
@@ -32,11 +33,9 @@ export function TicketPage() {
   const navigate = useNavigate();
   const edition = editions.findIndex(item => item.code === code);
   const iso = date.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
-  const timestamp = Date.parse(iso);
-  if (!/^\d{8}$/.test(date) || date.startsWith('0000') || !Number.isFinite(timestamp)
-    || new Date(timestamp).toISOString().slice(0, 10) !== iso || edition < 0) return <NotFoundPage />;
+  if (!/^\d{8}$/.test(date) || !isCalendarDate(iso) || edition < 0) return <NotFoundPage />;
   if (!data) return null;
-  return <Keepsake site={data.site} date={iso} day={dayNumber(data.site.loveStartedAt, iso)}
+  return <Keepsake key={date + code} site={data.site} date={iso} today={data.today}
     startEdition={edition} onClose={() => navigate('/', { replace: true })}
     onVisit={chapter => navigate('/', { replace: true, state: { chapter } })} />;
 }
@@ -63,11 +62,14 @@ function TicketCode({ qr, name, date, zoom, onToggle }: {
   );
 }
 
-export default function Keepsake({ site, date, day, startEdition = 0, onClose, onVisit }: {
-  site: SiteInfo; date: string; day: number; startEdition?: number;
+export default function Keepsake({ site, date: initial, today, startEdition = 0, onClose, onVisit }: {
+  site: SiteInfo; date: string; today: string; startEdition?: number;
   onClose: () => void; onVisit?: (chapter: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [date, setDate] = useState(initial);
+  const [editing, setEditing] = useState(false);
+  const day = dayNumber(site.loveStartedAt, date);
   const [edition, setEdition] = useState(startEdition);
   const [zoom, setZoom] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -83,9 +85,13 @@ export default function Keepsake({ site, date, day, startEdition = 0, onClose, o
   useLayoutEffect(() => {
     const node = dialog.current!;
     node.showModal();
-    node.querySelector('h2')?.focus({ preventScroll: true });
     return () => node.close();
   }, []);
+
+  useLayoutEffect(() => {
+    dialog.current?.querySelector('h2')?.focus({ preventScroll: true });
+    dialog.current?.scrollTo({ top: 0, behavior: 'instant' });
+  }, [editing]);
 
   useEffect(() => {
     setPrint(null);
@@ -116,15 +122,27 @@ export default function Keepsake({ site, date, day, startEdition = 0, onClose, o
     return () => { cancelled = true; };
   }, [edition, site, date, day, link, attempt, prints]);
 
-  const ready = !failed && print?.edition === edition;
+  const ready = !failed && print?.edition === edition && print.date === date;
   return (
     <dialog className="keepsake" ref={dialog} aria-labelledby="keepsake-heading" data-revisit={onVisit && item.code}
-      onCancel={event => { event.preventDefault(); if (zoom) setZoom(false); else onClose(); }}
+      onCancel={event => {
+        event.preventDefault();
+        if (editing) setEditing(false);
+        else if (zoom) setZoom(false);
+        else onClose();
+      }}
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-      <div className="keepsake-box">
+      {editing ? <TicketDate site={site} today={today} date={date} done={next => {
+        if (next && next !== date) { setDate(next); setPrint(null); }
+        setEditing(false);
+      }} /> : <div className="keepsake-box">
         <header>
-          <h2 id="keepsake-heading" tabIndex={-1}>{onVisit ? formatDate(date) + ' · 票根' : '今日票根'}</h2>
-          <button type="button" onClick={onClose} aria-label="收起票根"><X /></button>
+          <h2 id="keepsake-heading" tabIndex={-1}>{onVisit ? formatDate(date) + ' · 票根'
+            : date === today ? '今日票根' : formatDate(date)}</h2>
+          {!onVisit && <button type="button" className="ticket-switch" onClick={() => {
+            setZoom(false); setEditing(true);
+          }}><CalendarDays />换一天</button>}
+          <button className="ticket-close" type="button" onClick={onClose} aria-label="收起票根"><X /></button>
         </header>
         <div className="keepsake-slot" aria-live="polite" aria-busy={!ready && !failed}
           style={print?.behind ? { backgroundImage: 'url(' + print.behind + ')' } : undefined}>
@@ -150,7 +168,7 @@ export default function Keepsake({ site, date, day, startEdition = 0, onClose, o
           </a>
         </div>
         <p>{zoom ? '轻点返回票面' : '点二维码放大 · 长按票面保存'}</p>
-      </div>
+      </div>}
     </dialog>
   );
 }

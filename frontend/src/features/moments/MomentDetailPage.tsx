@@ -10,6 +10,7 @@ import { dayNumber, formatDate, formatDateTime } from '../../lib/time';
 import type { CommentNode, MomentDetailData } from '../../lib/types';
 import ArticleBody from '../../components/ArticleBody';
 import { EmptyState, ErrorState, LoadingLine, MetaLine } from '../../components/editorial';
+import { TicketButton } from '../../components/TicketButton';
 import './detail.css';
 
 export default function MomentDetailPage() {
@@ -145,6 +146,7 @@ export default function MomentDetailPage() {
           ) : (
             <Link to="/moments" className="article__back text-link"><ArrowLeft /> 全部点滴</Link>
           )}
+          <TicketButton date={item.momentDate} edition={1} />
           {data.me.isOwner && <a className="text-link" href={'/admin/moments/edit/' + item.id}><PenLine /> 编辑</a>}
         </div>
 

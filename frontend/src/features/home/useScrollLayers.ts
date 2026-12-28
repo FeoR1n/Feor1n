@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
-import { isChapter, visitChapter } from './chapters';
+import { isChapter, visitChapter } from './chapterNav';
 
 // A browser may restore the native scroll offset before the journal and
 // album rows have arrived. Keep a short trail in memory, including jumps

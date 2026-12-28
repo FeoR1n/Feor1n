@@ -1,5 +1,6 @@
-import { lazy, Suspense, useState } from 'react';
-import { Aperture, Heart } from 'lucide-react';
+import { useState } from 'react';
+import { Heart } from 'lucide-react';
+import { TicketButton } from '../../components/TicketButton';
 import type { SiteInfo } from '../../lib/types';
 import { dayNumber, formatDate } from '../../lib/time';
 import { prefersReducedMotion } from '../motion/useReducedMotion';
@@ -9,7 +10,6 @@ import strand from '../../assets/tides/strand.webp';
 import tern from '../../assets/tides/tern.webp';
 import './duet.css';
 
-const Keepsake = lazy(() => import('./Keepsake'));
 const pairSources = smallCouple + ' 610w, ' + couple + ' 980w';
 
 function Two() {
@@ -48,7 +48,6 @@ function Dancers() {
 }
 
 export function Duet({ site, today }: { site: SiteInfo; today: string }) {
-  const [print, setPrint] = useState(false);
   const day = dayNumber(site.loveStartedAt, today);
 
   return (
@@ -77,14 +76,9 @@ export function Duet({ site, today }: { site: SiteInfo; today: string }) {
             <div className="duet-names"><span>{site.boyName}</span><Heart /><span>{site.girlName}</span></div>
             <p>{day > 0 ? '在一起的第 ' + day + ' 天' : '海边，天刚亮'}</p>
           </div>
-          <button type="button" className="duet-shutter" aria-haspopup="dialog" onClick={() => setPrint(true)}>
-            <Aperture />印一张票根
-          </button>
+          <TicketButton className="duet-shutter" date={today} today={today} label="印一张票根" />
         </div>
       </div>
-      {print && <Suspense fallback={<span className="cast-loading" role="status">正在准备票根…</span>}>
-        <Keepsake key={today} day={day} site={site} date={today} onClose={() => setPrint(false)} />
-      </Suspense>}
     </section>
   );
 }

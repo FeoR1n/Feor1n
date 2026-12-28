@@ -3,6 +3,7 @@ import { Aperture, ArrowDown, ArrowUpRight, CalendarDays, LockKeyhole, PenLine, 
 import type { AlbumCard, HomeDates, MomentCard, SiteInfo } from '../../lib/types';
 import { dayNumber, formatDate, formatMonthDay } from '../../lib/time';
 import { JournalCover } from '../../components/JournalCover';
+import { TicketButton } from '../../components/TicketButton';
 import { ErrorState, LoadingLine } from '../../components/editorial';
 import whale from '../../assets/tides/humpback.webp';
 import smallWhale from '../../assets/tides/humpback-small.webp';
@@ -178,6 +179,7 @@ export function Almanac({ site, today, next, owner, notes, signatures }: {
           <div className="date-pair"><span>相恋</span><time>{formatDate(site.loveStartedAt)}</time><span>{love} 天</span></div>
           <div className="date-links">
             <Link to="/anniversaries" className="chapter-link">所有纪念日 <ArrowUpRight /></Link>
+            <TicketButton className="chapter-link" date={today} today={today} label="印一张票根" />
             {!next && owner && <a className="chapter-link" href="/admin/anniversaries/edit">添加纪念日</a>}
           </div>
         </div>

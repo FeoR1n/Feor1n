@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, CalendarDays, Play, X } from 'lucide-react';
-import { chapters } from './chapters';
+import { chapters } from './chapterNav';
 import './atlas.css';
 
 function here() {

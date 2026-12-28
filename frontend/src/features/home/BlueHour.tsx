@@ -1,13 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Aperture, ArrowUp, Hand, RotateCw } from 'lucide-react';
-import { useBootstrap } from '../../context/BootstrapContext';
-import { dayNumber } from '../../lib/time';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUp, Hand, RotateCw } from 'lucide-react';
+import { TicketButton } from '../../components/TicketButton';
 import small from '../../assets/tides/medusa-small.webp';
 import large from '../../assets/tides/medusa.webp';
 import { bringToLife } from './shoal';
 import './blue.css';
-
-const Keepsake = lazy(() => import('./Keepsake'));
 
 function BlueType() {
   return (
@@ -24,8 +21,6 @@ export default function BlueHour({ today }: { today: string }) {
   const field = useRef<HTMLButtonElement>(null);
   const water = useRef<HTMLCanvasElement>(null);
   const light = useRef<HTMLCanvasElement>(null);
-  const { data } = useBootstrap();
-  const [open, setOpen] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState(false);
 
@@ -63,14 +58,8 @@ export default function BlueHour({ today }: { today: string }) {
           <p>原来海底，<br />也有月亮。</p>
           <small><Hand />轻点海面，放一只水母</small>
         </div>
-        <button type="button" className="cast-button" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-          <Aperture />印一张浮光
-        </button>
+        <TicketButton date={today} today={today} className="cast-button" edition={3} label="印一张浮光" />
       </div>
-      {open && data && <Suspense fallback={<span className="cast-loading" role="status">正在准备票根…</span>}>
-        <Keepsake key={today} site={data.site} date={today} day={dayNumber(data.site.loveStartedAt, today)}
-          startEdition={3} onClose={() => setOpen(false)} />
-      </Suspense>}
     </div>
   );
 }

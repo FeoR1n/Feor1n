@@ -9,6 +9,7 @@ import { api } from '../../lib/api';
 import { formatDateLong } from '../../lib/time';
 import type { AnniversaryDetailData } from '../../lib/types';
 import ArticleBody from '../../components/ArticleBody';
+import { TicketButton } from '../../components/TicketButton';
 import { EmptyState, ErrorState, LoadingLine, MetaLine } from '../../components/editorial';
 import '../moments/detail.css';
 
@@ -76,6 +77,7 @@ export default function AnniversaryDetailPage() {
       <div className="shell detail-shell">
         <div className="article__tools">
           <Link to="/anniversaries" className="article__back text-link"><ArrowLeft /> 纪念日</Link>
+          <TicketButton date={item.originalDate} />
           {owner && <a className="text-link" href={'/admin/anniversaries/edit/' + item.id}><PenLine /> 编辑</a>}
         </div>
 

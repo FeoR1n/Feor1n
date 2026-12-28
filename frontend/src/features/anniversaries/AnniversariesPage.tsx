@@ -5,6 +5,7 @@ import { anniversaryList, anniversaryMonth } from '../../lib/api';
 import { useBootstrap } from '../../context/BootstrapContext';
 import { formatDate } from '../../lib/time';
 import { Edition } from '../../components/editorial/Edition';
+import { TicketButton } from '../../components/TicketButton';
 import { EmptyState, ErrorState, LoadingLine, PageIntro } from '../../components/editorial';
 import type { AnniversaryCounts, AnniversaryList, AnniversaryMonth } from '../../lib/types';
 import './anniversaries.css';
@@ -239,6 +240,7 @@ function CalendarPanel({ onCounts }: PanelProps) {
           {selectedCell.records.length ? selectedCell.records.map(record => (
             <Link key={record.id} to={`/anniversaries/${record.id}`}>{record.title}<ChevronRight /></Link>
           )) : <p>当天没有纪念日</p>}
+          <TicketButton date={selectedCell.solarDate} label="印这一天的票根" />
         </div>
       )}
     </section>
