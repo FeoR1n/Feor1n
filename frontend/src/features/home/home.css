@@ -1,3 +1,24 @@
+.atlas-toggle { gap: 6px; font-size: 13px; padding-inline: 4px }
+.atlas-toggle svg { transition: transform .5s var(--ease-out) }
+.atlas-toggle:is(:hover,:focus-visible,[aria-expanded=true]) svg { transform: rotate(63deg) }
+.atlas-status {
+  position: absolute; bottom: -38px; right: 6%;
+  background: #12181f; color: #fff; font-size: 14px; padding: 8px 16px; border-radius: 30px;
+}
+@media (max-width: 375px), (min-width: 861px) and (max-width: 1110px) {
+  .atlas-toggle span { display: none }
+}
+@media (max-width: 350px) {
+  .orbit-home .site-header__actions { gap: 0 }
+  .orbit-home .account-link { margin-right: 3px; padding: 0 6px }
+  .orbit-home .site-header .shore-brand { max-width: 98%; font-size: 21px; gap: 6px }
+}
+@media (min-width: 861px) and (max-width: 980px) {
+  .orbit-home .site-header__actions { gap: 3px }
+  .orbit-home .account-link { padding-inline: 9px }
+}
+.home-book :is(#prints,#almanac) { scroll-margin-top: -34px }
+.home-book > section[tabindex="-1"]:focus { outline: none }
 /* The counter and its orbit share the exact focal point of each print. */
 .journal-cover {
   --orbit-image: var(--orbit-landscape);

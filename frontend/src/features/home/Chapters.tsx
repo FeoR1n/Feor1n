@@ -105,7 +105,7 @@ export function Pages({ items, failed, owner }: { items?: MomentCard[]; failed: 
 
 export function Prints({ albums, failed }: { albums?: AlbumCard[]; failed: boolean }) {
   return (
-    <section className="print-chapter" data-scene aria-labelledby="prints-title">
+    <section id="prints" className="print-chapter" data-scene aria-labelledby="prints-title">
       <div className="chapter-band">
         <h2 id="prints-title" className="plate-label">02 &nbsp; / &nbsp; 相册</h2>
         <Link to="/gallery" className="chapter-link">全部相册 <ArrowUpRight /></Link>
@@ -156,7 +156,7 @@ export function Almanac({ site, today, next, owner, notes, signatures }: {
   const met = dayNumber(site.metStartedAt, today);
   const value = next ? next.daysUntil : met;
   return (
-    <section className="moon-chapter" data-scene aria-labelledby="almanac-title">
+    <section id="almanac" className="moon-chapter" data-scene aria-labelledby="almanac-title">
       <div className="chapter-band">
         <h2 id="almanac-title" className="plate-label">03 &nbsp; / &nbsp; 纪念日</h2>
         <Link to="/anniversaries?view=calendar" className="chapter-link"><CalendarDays /> 月历</Link>

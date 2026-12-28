@@ -1,8 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { CalendarRange, ChevronDown, Gift, Menu, MessageCircle, Moon, Sun, UserRound, X } from 'lucide-react';
+import { CalendarRange, ChevronDown, Compass, Gift, Menu, MessageCircle, Moon, Sun, UserRound, X } from 'lucide-react';
 import { useBootstrap } from '../../context/BootstrapContext';
 import { NAV_ITEMS } from './navigation';
+
+const Atlas = lazy(() => import('../../features/home/Atlas').catch(() => ({
+  default: ({ close }: { close: () => void }) =>
+    <button className="atlas-status" type="button" onClick={close}>目录加载失败，请刷新网页</button>,
+})));
 
 const extras = [
   { label: '每日一问', url: '/affinity', icon: MessageCircle },
@@ -14,10 +19,11 @@ export function SiteHeader({ scrolled, cover }: { scrolled: boolean; cover: bool
   const { data, themeMode, setThemeMode } = useBootstrap();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
+  const [atlas, setAtlas] = useState(false);
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => { setOpen(false); setAtlas(false); }, [pathname]);
   useEffect(() => {
     if (!open) return;
     const outside = (event: Event) => {
@@ -59,6 +65,10 @@ export function SiteHeader({ scrolled, cover }: { scrolled: boolean; cover: bool
           ))}
         </nav>
         <div className="site-header__actions">
+          {pathname === '/' && <button type="button" className="chrome-btn atlas-toggle" aria-label="章节目录"
+            aria-haspopup="dialog" aria-expanded={atlas} onClick={() => { setOpen(false); setAtlas(v => !v); }}>
+            <Compass /><span>目录</span>
+          </button>}
           <button className="chrome-btn theme-button" type="button" onClick={switchTheme} aria-label="切换深浅色" title="切换深浅色">
             <Moon className="theme-moon" /><Sun className="theme-sun" />
           </button>
@@ -90,6 +100,9 @@ export function SiteHeader({ scrolled, cover }: { scrolled: boolean; cover: bool
           </div>
         </nav>
       </div>
+      {atlas && pathname === '/' && <Suspense fallback={<span role="status" className="atlas-status">正在展开目录…</span>}>
+        <Atlas close={() => setAtlas(false)} />
+      </Suspense>}
     </header>
   );
 }

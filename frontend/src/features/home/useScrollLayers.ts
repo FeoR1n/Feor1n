@@ -1,42 +1,47 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
+import { isChapter, visitChapter } from './chapters';
 
 // A browser may restore the native scroll offset before the journal and
-// album rows have arrived. Retain just the most recent in-app reading place.
-let lastPage: { key: string; y: number } | undefined;
+// album rows have arrived. Keep a short trail in memory, including jumps
+// within the same book. Never store journal data or URLs.
+const places = new Map<string, number>();
 
 function useReadingPlace(ready: boolean) {
-  const { key, state } = useLocation();
+  const { key, state, hash, search } = useLocation();
   const navigation = useNavigationType();
   // A scanned ticket can lead straight to a scene. Wait for the rows above it
   // to settle, but don't interrupt a visitor who has already started reading.
-  const chapter = navigation === 'REPLACE' && ['duet', 'tide', 'watch', 'blue'].includes(state?.chapter)
-    ? state.chapter : 0;
-  const pending = useRef<number | string>(navigation === 'POP' && lastPage?.key === key ? lastPage.y : chapter);
+  const pending = useRef<number | string>();
   useLayoutEffect(() => {
-    const cancel = () => { pending.current = 0; };
-    if (pending.current) {
+    const chapter = hash ? hash.slice(1) : new URLSearchParams(search).get('chapter') ?? state?.chapter;
+    pending.current = navigation === 'POP' && places.has(key)
+      ? places.get(key) : isChapter(chapter) ? chapter : navigation === 'PUSH' && !hash ? 0 : undefined;
+    const cancel = () => { pending.current = undefined; };
+    if (pending.current !== undefined) {
       window.addEventListener('wheel', cancel, { passive: true, once: true });
       window.addEventListener('pointerdown', cancel, { passive: true, once: true });
       window.addEventListener('keydown', cancel, { once: true });
     }
     return () => {
-      lastPage = { key, y: window.scrollY };
+      places.delete(key);
+      places.set(key, window.scrollY);
+      if (places.size > 16) places.delete(places.keys().next().value!);
       window.removeEventListener('wheel', cancel);
       window.removeEventListener('pointerdown', cancel);
       window.removeEventListener('keydown', cancel);
     };
-  }, [key]);
+  }, [key, navigation, hash, search, state]);
   useLayoutEffect(() => {
-    if (ready && pending.current) {
-      if (typeof pending.current === 'string') {
-        document.getElementById(pending.current)?.scrollIntoView({ block: 'center', behavior: 'instant' });
-      } else {
+    if (ready && pending.current !== undefined) {
+      if (isChapter(pending.current)) {
+        visitChapter(pending.current);
+      } else if (typeof pending.current === 'number') {
         window.scrollTo({ top: pending.current, behavior: 'instant' });
       }
-      pending.current = 0;
+      pending.current = undefined;
     }
-  }, [ready]);
+  }, [ready, key]);
 }
 
 // Native scroll and links stay in charge. Only the small number of visible
@@ -94,7 +99,7 @@ export function useScrollLayers(journalReady: boolean, albumsReady: boolean) {
         // Leave the first screen's bandwidth entirely to the eclipse.
         // The empty album sleeve can already be visible when covers arrive.
         // Recheck newly inserted images whenever a data source settles.
-        const nearby = offset > -Math.min(viewport * .55, 510) && offset < height + viewport + 180;
+        const nearby = offset > -Math.min(viewport * .55, 510) && offset < height + viewport * .12;
         if (!layer.prepared && nearby && (node.id !== 'tide' || y > 0)) {
           layer.prepared = true;
           node.setAttribute('data-ready', '');
