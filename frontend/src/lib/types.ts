@@ -65,6 +65,14 @@ export interface MomentsPageData {
   loveDays: number;
 }
 
+export interface MomentMonth {
+  year: number;
+  month: number;
+  count: number;
+  id: number;
+  coverThumb: string;
+}
+
 export interface MomentFilter {
   text: string;
   month: string;

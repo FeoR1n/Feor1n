@@ -83,6 +83,43 @@ public sealed class MomentSearchTests {
         Assert.Empty((await service.FindAsync(query with { Page = int.MaxValue }, Guest)).Items);
     }
 
+    [Fact]
+    public async Task 邮册按站点月份汇总且计数和封面都不包含不可读内容() {
+        await using var harness = SqliteHarness.Create();
+        var service = await Seed(harness.Db, 1);
+        var query = new MomentSearch(Month: new DateOnly(2024, 3, 1));
+        var guest = await service.FindMonthsAsync(query, Guest);
+        Assert.Equal(new[] { (4, 1, 6), (3, 2, 5), (2, 1, 1) },
+            guest.Select(m => (m.Month, m.Count, m.Id)));
+        foreach (var month in guest) {
+            var result = await service.FindAsync(query with { Month = new DateOnly(month.Year, month.Month, 1) }, Guest);
+            Assert.Equal(result.TotalCount, month.Count);
+        }
+        query = query with { Text = "水母", PhotosOnly = true };
+        Assert.Empty(await service.FindMonthsAsync(query, Guest));
+        var unlocked = Assert.Single(await service.FindMonthsAsync(query, WithKey));
+        Assert.Equal(new MomentMonth(2024, 3, 1, 2, "/uploads/2.jpg"), unlocked);
+        var owner = Assert.Single(await service.FindMonthsAsync(query, Owner));
+        Assert.Equal(new MomentMonth(2024, 3, 2, 3, "/uploads/3.jpg"), owner);
+    }
+
+    [Fact]
+    public async Task 邮册跨年排序并优先选择月内最新有图手记() {
+        await using var harness = SqliteHarness.Create();
+        var service = await Seed(harness.Db);
+        harness.Db.Moments.AddRange(
+            new Moment { Id = 7, AuthorId = 1, Title = "跨年", Slug = "year",
+                MomentDate = new DateTimeOffset(2024, 12, 31, 16, 0, 0, TimeSpan.Zero) },
+            new Moment { Id = 8, AuthorId = 1, Title = "纯文字", Slug = "text", MomentDate = Start.AddDays(20) });
+        _ = await harness.Db.SaveChangesAsync();
+        var months = await service.FindMonthsAsync(new MomentSearch(), Guest);
+        Assert.Equal((2025, 1, 1, 7), (months[0].Year, months[0].Month, months[0].Count, months[0].Id));
+        Assert.True(string.IsNullOrEmpty(months[0].CoverUrl));
+        Assert.Equal(new MomentMonth(2024, 3, 3, 5, "/uploads/5.jpg"), months[2]);
+        var photos = await service.FindMonthsAsync(new MomentSearch(PhotosOnly: true), Guest);
+        Assert.Equal(new MomentMonth(2024, 3, 2, 5, "/uploads/5.jpg"), Assert.Single(photos));
+    }
+
     [Theory]
     [InlineData("_", 4)]
     [InlineData("NORTH_PIER!", 4)]

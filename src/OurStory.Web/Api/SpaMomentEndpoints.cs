@@ -39,6 +39,7 @@ public static class SpaMomentEndpoints {
         // Keep personal search text out of the address bar, history and request URLs.
         _ = app.MapPost("/api/moments/find", async (
             MomentSearch search,
+            bool? months,
             HttpContext context,
             IAntiforgery antiforgery,
             ISettingsService settings,
@@ -55,6 +56,16 @@ public static class SpaMomentEndpoints {
                     return Results.BadRequest(new { error = "请检查月份或缩短关键词。" });
                 }
                 var viewer = new MomentViewer(context.User.IsOwner(), unlockStore.UnlockedIds());
+                if (months == true) {
+                    var stamps = await moments.FindMonthsAsync(search, viewer, cancellationToken);
+                    return Results.Json(stamps.Select(stamp => new {
+                        stamp.Year,
+                        stamp.Month,
+                        stamp.Count,
+                        stamp.Id,
+                        coverThumb = media.Journal(stamp.CoverUrl, ImageVariant.Thumb).Display
+                    }));
+                }
                 var site = await settings.GetAsync(cancellationToken);
                 var result = await moments.FindAsync(search, viewer, cancellationToken);
                 return Page(result, media, LoveTimeline.DayNumber(clock.LocalNow, site.LoveStartedAt));

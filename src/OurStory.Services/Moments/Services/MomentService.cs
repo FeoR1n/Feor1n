@@ -30,6 +30,36 @@ internal class MomentService(
     public Task<PagedList<MomentCard>> FindAsync(
         MomentSearch search, MomentViewer viewer, CancellationToken cancellationToken = default) {
         ArgumentNullException.ThrowIfNull(search);
+        return PageAsync(Matches(search, viewer), search, viewer, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<MomentMonth>> FindMonthsAsync(
+        MomentSearch search, MomentViewer viewer, CancellationToken cancellationToken = default) {
+        ArgumentNullException.ThrowIfNull(search);
+        // Only dates and cover references cross the database boundary. A fixed
+        // UTC offset would group some entries in the wrong month across DST.
+        var rows = Matches(search with { Month = null, Surprise = false }, viewer)
+            .OrderByDescending(m => m.MomentDate).ThenByDescending(m => m.Id)
+            .Select(m => new { m.MomentDate, m.Id, m.CoverUrl });
+        var months = new Dictionary<int, MomentMonth>();
+        await foreach (var row in rows.AsAsyncEnumerable().WithCancellation(cancellationToken)) {
+            var date = clock.ToLocal(row.MomentDate);
+            if (date.Year is < 2 or > 9998) {
+                continue;
+            }
+            var key = date.Year * 100 + date.Month;
+            if (!months.TryGetValue(key, out var part)) {
+                months[key] = new(date.Year, date.Month, 1, row.Id, row.CoverUrl);
+            } else if (string.IsNullOrEmpty(part.CoverUrl) && !string.IsNullOrEmpty(row.CoverUrl)) {
+                months[key] = part with { Count = part.Count + 1, Id = row.Id, CoverUrl = row.CoverUrl };
+            } else {
+                months[key] = part with { Count = part.Count + 1 };
+            }
+        }
+        return [.. months.OrderByDescending(pair => pair.Key).Select(pair => pair.Value)];
+    }
+
+    private IQueryable<Moment> Matches(MomentSearch search, MomentViewer viewer) {
         var query = Readable(viewer);
         if (search.Surprise) {
             query = query.Where(m => m.Status == MomentStatus.Published);
@@ -51,7 +81,7 @@ internal class MomentService(
                 EF.Functions.Like(m.Summary, pattern, "!") || EF.Functions.Like(m.Location, pattern, "!") ||
                 EF.Functions.Like(m.Mood, pattern, "!") || EF.Functions.Like(m.Content, pattern, "!"));
         }
-        return PageAsync(query, search, viewer, cancellationToken);
+        return query;
     }
 
     private async Task<PagedList<MomentCard>> PageAsync(IQueryable<Moment> query, MomentSearch search,

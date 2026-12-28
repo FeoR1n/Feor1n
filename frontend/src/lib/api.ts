@@ -12,6 +12,7 @@ import type {
   HomeDates,
   MomentDetailData,
   MomentFilter,
+  MomentMonth,
   MomentsPageData,
   TimelineData,
 } from './types';
@@ -107,6 +108,10 @@ export const api = {
         ...filter, text: filter.text.trim(), month: filter.month ? filter.month + '-01' : null,
         page, surprise: !!draw, previousId: draw?.previousId,
       }),
+    }),
+  months: (filter: MomentFilter, signal: AbortSignal) =>
+    request<MomentMonth[]>('/api/moments/find?months=true', {
+      method: 'POST', signal, body: JSON.stringify({ text: filter.text.trim(), photosOnly: filter.photosOnly }),
     }),
   moment: (slug: string) => request<MomentDetailData>(`/api/moments/${encodeURIComponent(slug)}`),
   unlockMoment: (slug: string, password: string) =>

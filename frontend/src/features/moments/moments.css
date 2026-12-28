@@ -90,8 +90,6 @@
 .archive-filter .archive-draw { padding: 0 19px; color: var(--color-paper); background: var(--color-ink) }
 .archive-draw svg { rotate: -14deg }
 .archive-options { gap: 13px; margin-top: 15px; flex-wrap: wrap }
-.archive-options label { display: flex; gap: 14px; align-items: center; font-size: 14px }
-.archive-options input { min-height: 45px; background: var(--color-paper-soft); font-size: 16px; padding: 0 12px; border: 0; border-radius: 7px }
 .archive-options button { padding-inline: 16px }
 .archive-options [aria-pressed=true],.archive-switch[aria-expanded=true] {
   color: var(--color-accent); border-color: var(--color-accent); background: var(--color-accent-soft);
@@ -100,9 +98,9 @@
 .archive-hits button { font-size: 13px; color: var(--color-accent); flex: none }
 .archive-hits button svg { width: 15px }
 @media (max-width: 620px) {
-  .archive-options { gap: 10px }
-  .archive-options label { width: 100% }
-  .archive-options input,.archive-options button { flex: 1 }
+  .archive-options { gap: 7px }
+  .archive-options button { flex: 1; font-size: 13px; gap: 5px; padding-inline: 0 }
+  .archive-options svg { width: 16px }
   .archive-controls { gap: 7px }
   .archive-input { padding-left: 12px; gap: 6px }
   .archive-input input::placeholder { font-size: 13px }
@@ -110,6 +108,8 @@
 }
 @media (max-width: 370px) {
   .archive-input > svg { display: none }
+  .archive-options button { font-size: 12px; gap: 4px }
+  .archive-options svg { width: 14px }
   .archive-controls { gap: 6px }
   .archive-filter .archive-draw { font-size: 12px; padding-inline: 10px }
   .archive-filter .archive-draw svg { width: 16px }

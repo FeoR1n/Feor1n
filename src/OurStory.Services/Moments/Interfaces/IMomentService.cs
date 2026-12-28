@@ -27,6 +27,10 @@ public interface IMomentService {
     Task<PagedList<MomentCard>> FindAsync(
         MomentSearch search, MomentViewer viewer, CancellationToken cancellationToken = default);
 
+    /// <summary>按站点月份汇总当前读者的检索结果，便于在月份间切换。</summary>
+    Task<IReadOnlyList<MomentMonth>> FindMonthsAsync(
+        MomentSearch search, MomentViewer viewer, CancellationToken cancellationToken = default);
+
     /// <summary>最近 24 张可见封面，按拍摄日期正序放映。</summary>
     Task<IReadOnlyList<MomentCover>> GetReplayAsync(MomentViewer viewer, CancellationToken cancellationToken = default);
 

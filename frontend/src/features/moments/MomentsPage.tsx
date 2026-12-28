@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDownUp, Check, Dices, Image, PenLine, Play, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowDownUp, Check, Dices, Image, PenLine, Play, Search, SlidersHorizontal, Stamp, X } from 'lucide-react';
 import { useBootstrap } from '../../context/BootstrapContext';
 import { Edition } from '../../components/editorial/Edition';
 import { EmptyState, ErrorState, LoadingLine, PageIntro } from '../../components/editorial';
@@ -15,12 +15,17 @@ const DrawPage = lazy(() => import('./DrawPage').catch(() => ({
     <button type="button" className="ticket-status" onClick={close}>暂时无法翻页，请刷新后重试</button>,
 })));
 
+const Postbook = lazy(() => import('./Postbook').catch(() => ({
+  default: ({ close }: { close: () => void }) =>
+    <button type="button" className="ticket-status" onClick={close}>邮册暂时无法打开，请刷新后重试</button>,
+})));
+
 export default function MomentsPage() {
   const { data } = useBootstrap();
   const { rows, busy, active, filter, apply, next, error, expanded, expand, total } = useArchive();
   const [words, write] = useState(filter.text);
   const [composing, compose] = useState(false);
-  const [draw, showDraw] = useState(false);
+  const [overlay, show] = useState<'draw' | 'months'>();
   const input = useRef<HTMLInputElement>(null);
   const days = data ? dayNumber(data.site.loveStartedAt, data.today) : 0;
   const count = active ? rows?.totalCount : total;
@@ -68,17 +73,15 @@ export default function MomentsPage() {
             aria-expanded={expanded} data-set={!!options} onClick={() => expand(!expanded)}><SlidersHorizontal /></button>
           <button type="button" className="archive-draw" aria-haspopup="dialog" onClick={() => {
             if (pending) change({});
-            showDraw(true);
+            show('draw');
           }}><Dices />随机翻页</button>
         </div>
         <div className="archive-options" id="archive-options" hidden={!expanded}>
-          <label>月份
-            <input type="month" aria-label="按月份筛选" min="0002-01" max="9998-12" placeholder="年-月"
-              key={filter.month} defaultValue={filter.month} onChange={e => {
-                const month = e.target.value;
-                if (e.target.validity.valid && (!month || /^\d{4}-(0[1-9]|1[0-2])$/.test(month))) change({ month });
-              }} />
-          </label>
+          <button type="button" className="archive-calendar" aria-haspopup="dialog" aria-pressed={!!filter.month}
+            aria-label={'月份邮册' + (filter.month ? '，当前' + filter.month : '')}
+            onClick={() => { if (pending) change({}); show('months'); }}>
+            <Stamp />{filter.month ? filter.month.replace('-', '.') : '月份邮册'}
+          </button>
           <button type="button" aria-pressed={filter.photosOnly} onClick={() => change({ photosOnly: !filter.photosOnly })}>
             {filter.photosOnly ? <Check /> : <Image />}只看有图
           </button>
@@ -106,8 +109,12 @@ export default function MomentsPage() {
             </button>
           </div>
         )}
-      {draw && <Suspense fallback={<span className="ticket-status" role="status">正在翻页…</span>}>
-        <DrawPage filter={filter} close={() => showDraw(false)} />
+      {overlay && <Suspense fallback={<span className="ticket-status" role="status">正在翻页…</span>}>
+        {overlay === 'draw' ? <DrawPage filter={filter} close={() => show(undefined)} />
+          : <Postbook filter={filter} close={() => show(undefined)} select={month => {
+            show(undefined);
+            if (filter.month !== month) change({ month });
+          }} />}
       </Suspense>}
     </div>
   );

@@ -9,7 +9,7 @@ function print(name: string, pair: [string, string], seam = .5) {
 
 export const art = [
   print('walk', ['你看海。', '我看你。'], .44),
-  print('first', ['说好不笑。', '一、二、三。'], .462),
+  print('first', ['说好不笑。', '一、二、三。'], .506),
   print('rail', ['分你一半橘子。', '还有一半海。']),
   print('cake', ['一支给今天。', '一支留给明年。']),
   print('ordinary', ['风晾着衬衫。', '猫守着下午。']),
