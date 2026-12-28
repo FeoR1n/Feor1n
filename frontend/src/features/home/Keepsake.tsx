@@ -76,7 +76,7 @@ export default function Keepsake({ site, date, day, startEdition = 0, onClose, o
   const item = editions[edition];
   const path = useHref('/t/' + date.replaceAll('-', '') + '/' + item.code);
   const link = new URL(path, window.location.origin).href;
-  // At most three prints, only for this open dialog. Fast taps can share
+  // At most one print per edition, only for this dialog. Fast taps can share
   // in-flight work without redrawing a 1080 × 1650 canvas each time.
   const prints = useMemo(() => new Map<number, Promise<Print>>(), [site, date, day]);
 

@@ -1,0 +1,81 @@
+.blue-scene {
+  --inset: max(6%,(100% - 1300px)/2);
+  position: sticky; top: 0;
+  height: 100svh; min-height: 325px;
+  isolation: isolate; overflow: clip;
+}
+.blue-field {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  mask-image: linear-gradient(transparent,black 17% 72%,transparent);
+  touch-action: pan-y pinch-zoom;
+  background: radial-gradient(ellipse at 64% 25%,#14486b,#0b1934 60%,#070d1a);
+  perspective: 1080px;
+  -webkit-touch-callout: none; user-select: none;
+}
+.blue-field:focus-visible { outline-offset: -5px }
+.blue-field > * { position: absolute; pointer-events: none }
+.blue-field canvas { width: 100%; height: 100%; inset: 0 }
+.blue-sea { transform: scale(calc(1.02 + .26 * var(--entering))) }
+.blue-type {
+  width: min(74vw,124svh,1270px); color: #ddf9ff;
+  top: 26%; left: 50%;
+  translate: -50% 0;
+  transform: translate3d(calc(-40% * var(--drift)),calc(38% * var(--drift)),calc(-300px * var(--entering)))
+    rotateX(calc(53deg * var(--entering)));
+}
+.blue-lights {
+  transform: translate3d(0,calc(-25% * var(--drift)),calc(340px * var(--drift)));
+  mask-image: linear-gradient(#000 62%, #0006 81%, transparent);
+}
+.blue-field .ink-title {
+  font-size: min(15vw,25svh,252px);
+  color: #ffb693;
+  top: 51%; left: 26%;
+  letter-spacing: -.06em;
+  text-shadow: 0 3px 10px #06091550;
+  transform: translateX(calc(65% * var(--drift))) rotate(-10deg);
+}
+.blue-top,.blue-base {
+  position: absolute; left: var(--inset); right: var(--inset);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.blue-top {
+  top: max(10%,74px + env(safe-area-inset-top)); padding-bottom: 7px;
+  border-bottom: 1px solid var(--seam);
+}
+.blue-top h2 { font: 500 15px/1.3 var(--font-body); letter-spacing: .1em }
+.blue-top h2::before {
+  content: ''; display: inline-block; margin-right: 10px; vertical-align: .14em;
+  width: 7px; height: 7px; border-radius: 50%; background: #ff936a;
+}
+.blue-retry { position: absolute; top: 49%; left: 50%; translate: -50% -50% }
+.blue-base { bottom: max(9%,68px); align-items: flex-end; pointer-events: none }
+.blue-base p { font: 400 clamp(18px,2.05vw,32px)/1.65 var(--font-display); letter-spacing: .08em; text-shadow: 0 1px 7px #030817 }
+.blue-base small { display: flex; gap: 7px; align-items: center; color: #b6d5e4; font-size: 12px; margin-top: 14px }
+.blue-base small svg { width: 14px; height: 14px; stroke-width: 1.6 }
+.blue-base button { pointer-events: auto }
+@media (max-aspect-ratio: 11/10) {
+  .blue-type { top: 23%; width: min(88vw,67svh) }
+  .blue-field .ink-title { left: auto; right: 9%; top: 54%; font-size: min(28vw,16svh) }
+  .blue-top { top: max(9%,63px + env(safe-area-inset-top)) }
+  .blue-base { bottom: calc(max(12%,81px) + env(safe-area-inset-bottom)) }
+  .blue-base p { font-size: clamp(16px,5vw,24px) }
+  .blue-base small { margin-top: 8px }
+}
+@media (max-width: 359px) {
+  .blue-base { gap: 4px }
+  .blue-base small { gap: 4px; letter-spacing: -.04em }
+  .blue-base .cast-button { padding-inline: 11px }
+}
+@media (max-height: 550px) and (orientation:landscape) {
+  .blue-top { top: calc(50px + env(safe-area-inset-top)); padding-bottom: 0 }
+  .blue-type { top: 30%; width: min(65vw, 106svh) }
+  .blue-field .ink-title { font-size: 21svh; left: 29%; top: 51% }
+  .blue-base { bottom: calc(46px + env(safe-area-inset-bottom)) }
+  .blue-base p { font-size: 15px }
+  .blue-base small { margin-top: 4px }
+}
+@media (prefers-reduced-motion:reduce) {
+  .blue-scene { position: relative }
+}

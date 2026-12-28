@@ -164,3 +164,7 @@
   opacity: clamp(0,1 - var(--leaving) * 2.3,1);
 }
 .journal-cover .orbit-side { transform: translateY(calc(-100px * var(--leaving))) }
+.blue-chapter { position: relative; min-height: max(325px,138svh) }
+@media (prefers-reduced-motion:reduce) {
+  .blue-chapter { min-height: max(325px,100svh) }
+}

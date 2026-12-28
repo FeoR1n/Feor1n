@@ -11,6 +11,7 @@ html:has(.keepsake[open]) { overflow: hidden; overscroll-behavior: none }
 .keepsake[data-revisit] { background: radial-gradient(ellipse at 50% 30%,var(--wash,#4e3023),#110e12 70%) }
 .keepsake[data-revisit=t] { --wash: #164151 }
 .keepsake[data-revisit=n] { --wash: #272c50 }
+.keepsake[data-revisit=b] { --wash: #133954 }
 .keepsake-box {
   display: grid;
   width: min(82vw,415px,max(220px,(100dvh - 257px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .6545));
@@ -64,13 +65,16 @@ html:has(.keepsake[open]) { overflow: hidden; overscroll-behavior: none }
   .keepsake-qr img { width: round(down,94%,var(--grid-step)) }
 }
 .keepsake-qr span { font-size: 13px; letter-spacing: .14em }
-.keepsake-options { margin: 14px 0; gap: 10px }
+.keepsake-options { margin: 14px 0; gap: 6px }
 .keepsake-options button {
   font-size: 14px; flex: 1;
   border: 1px solid #fff4; border-radius: 28px;
   color: #efe8e2;
 }
 .keepsake-options [aria-pressed=true] { border-color: #ffb07a; color: #ffb07a }
+@media (max-height: 700px), (max-width: 350px) {
+  .keepsake-options button { font-size: 13px; white-space: nowrap }
+}
 .keepsake-actions { display: flex; gap: 8px }
 .keepsake-actions > * { flex: 1; min-height: 48px; border-radius: 28px; gap: 8px }
 .keepsake-actions button { border: 1px solid #fff5 }

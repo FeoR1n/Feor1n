@@ -6,6 +6,7 @@ import dance from '../../assets/tides/dance.webp';
 import sky from '../../assets/tides/lighthouse.webp';
 import ocean from '../../assets/tides/ocean.webp';
 import whale from '../../assets/tides/humpback.webp';
+import medusa from '../../assets/tides/medusa.webp';
 
 // These short codes live on saved tickets. Keep them stable across redesigns.
 export const editions = [
@@ -15,6 +16,8 @@ export const editions = [
     line: '海风一吹，纸就翻回那一天。', scene: ocean, subject: whale },
   { code: 'n', chapter: 'watch', visit: '去灯塔', name: '夜航', block: 'NIGHT', script: 'Signal',
     line: '隔着海，也认得那盏灯。', scene: sky, subject: null },
+  { code: 'b', chapter: 'blue', visit: '去看水母', name: '浮光', block: 'BLUE', script: 'Hour',
+    line: '原来海底，也有月亮。', scene: medusa, subject: null },
 ];
 
 // Four empty modules on each side. Draw whole pixels at both sizes so JPEG
@@ -54,9 +57,9 @@ async function load(url: string) {
 // This print deliberately has its own portrait layout. It uses only bundled
 // artwork and the names/dates already on the page. No upload or remote font.
 export async function renderKeepsake(edition: number, site: SiteInfo, date: string, day: number, link: string) {
-  const { scene, subject, line, block, script } = editions[edition];
-  const [land, actor] = await Promise.all([
-    load(scene), subject && load(subject),
+  const { code, scene, subject, line, block, script } = editions[edition];
+  const [land, actor, water] = await Promise.all([
+    load(scene), subject && load(subject), code === 'b' ? import('./water') : null,
     document.fonts?.load('italic 120px "Tide Italic"').catch(() => {}),
   ]);
   const page = document.createElement('canvas');
@@ -109,7 +112,8 @@ export async function renderKeepsake(edition: number, site: SiteInfo, date: stri
   ctx.clip();
   const scale = Math.max(1006 / land.naturalWidth, 1025 / land.naturalHeight);
   const w = land.naturalWidth * scale, h = land.naturalHeight * scale;
-  ctx.drawImage(land, 37 + (1006 - w) / 2, 37, w, h);
+  if (water) water.paintShoal(ctx, land, 1080, 1110);
+  else ctx.drawImage(land, 37 + (1006 - w) / 2, 37, w, h);
   const dancePrint = edition === 0;
   const base = dancePrint ? ink : cream;
   const glow = ctx.createLinearGradient(0, 774, 0, 1062);
@@ -123,7 +127,7 @@ export async function renderKeepsake(edition: number, site: SiteInfo, date: stri
     ctx.fillStyle = inkWash;
     ctx.fillRect(37, 37, 1006, 190);
   }
-  label(['05', '01', '04'][edition] + '    /    ' + editions[edition].name, '31px monospace', 85, 123, 460, base);
+  label(['05', '01', '04', '06'][edition] + '    /    ' + editions[edition].name, '31px monospace', 85, 123, 460, base);
   label(formatDate(date), '31px monospace', 995, 123, 360, base, 'right');
   ctx.save();
   ctx.font = '900 270px Arial, sans-serif';
@@ -143,6 +147,8 @@ export async function renderKeepsake(edition: number, site: SiteInfo, date: stri
     ctx.drawImage(actor, 235, 232, 610, 610);
   } else if (actor) {
     ctx.drawImage(actor, 62, 284, 956, 956 * actor.naturalHeight / actor.naturalWidth);
+  } else if (water) {
+    water.floatJelly(ctx, land, 590, 487, 638, .35, 0);
   } else {
     const x = 37 + (1006 - w) / 2 + w * .634, y = 37 + h * .414;
     ctx.beginPath();
@@ -158,7 +164,7 @@ export async function renderKeepsake(edition: number, site: SiteInfo, date: stri
   ctx.fillStyle = glow;
   ctx.fillRect(37, 774, 1006, 290);
   ctx.save();
-  ctx.translate(edition === 2 ? 101 : 529, [872, 818, 646][edition]);
+  ctx.translate(edition === 2 ? 101 : 529, [872, 818, 646, 812][edition]);
   ctx.rotate(-.14);
   ctx.shadowColor = '#210d0844';
   ctx.shadowBlur = 8;

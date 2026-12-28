@@ -52,7 +52,7 @@ export function Orbit({ site, me, today, message }: OrbitProps) {
     );
   };
   return (
-    <section className="journal-cover" data-scene ref={stage} aria-labelledby="journal-title">
+    <section id="cover" className="journal-cover" data-scene ref={stage} aria-labelledby="journal-title">
       <div className="orbit-world" aria-hidden="true" />
       <shore-lights aria-hidden="true" />
       <div className="orbital-path" aria-hidden="true">

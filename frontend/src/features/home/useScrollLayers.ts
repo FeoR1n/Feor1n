@@ -10,7 +10,7 @@ function useReadingPlace(ready: boolean) {
   const navigation = useNavigationType();
   // A scanned ticket can lead straight to a scene. Wait for the rows above it
   // to settle, but don't interrupt a visitor who has already started reading.
-  const chapter = navigation === 'REPLACE' && ['duet', 'tide', 'watch'].includes(state?.chapter)
+  const chapter = navigation === 'REPLACE' && ['duet', 'tide', 'watch', 'blue'].includes(state?.chapter)
     ? state.chapter : 0;
   const pending = useRef<number | string>(navigation === 'POP' && lastPage?.key === key ? lastPage.y : chapter);
   useLayoutEffect(() => {

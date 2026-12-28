@@ -28,7 +28,7 @@ async function decode(page, src) {
   }, src);
 }
 
-test('三张票根都能从保存的图片和放大码回到原来的日期与票面', async t => {
+test('四张票根都能从保存的图片和放大码回到原来的日期与票面', async t => {
   const browser = await chromium.launch(process.env.CHROME_PATH
     ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
   t.after(() => browser.close());
@@ -54,7 +54,7 @@ test('三张票根都能从保存的图片和放大码回到原来的日期与�
   await page.addScriptTag({ path: reader });
   await page.tap('.duet-shutter');
   const links = [];
-  const editions = [['双人舞', 'd'], ['潮汐', 't'], ['夜航', 'n']];
+  const editions = [['双人舞', 'd'], ['潮汐', 't'], ['夜航', 'n'], ['浮光', 'b']];
   for (const [name, code] of editions) {
     const expected = origin + '/t/20240229/' + code;
     await page.getByRole('button', { name, exact: true }).tap();
