@@ -1,3 +1,4 @@
+import { encode } from 'uqr';
 import type { SiteInfo } from '../../lib/types';
 import { formatDate } from '../../lib/time';
 import shore from '../../assets/tides/strand.webp';
@@ -6,11 +7,42 @@ import sky from '../../assets/tides/lighthouse.webp';
 import ocean from '../../assets/tides/ocean.webp';
 import whale from '../../assets/tides/humpback.webp';
 
+// These short codes live on saved tickets. Keep them stable across redesigns.
 export const editions = [
-  { name: '双人舞', block: 'TWO', script: 'of us', line: '天亮以前，再跳一支。', scene: shore, subject: dance },
-  { name: '潮汐', block: 'TIDAL', script: 'Notes', line: '海风一吹，纸就翻回那一天。', scene: ocean, subject: whale },
-  { name: '夜航', block: 'NIGHT', script: 'Signal', line: '隔着海，也认得那盏灯。', scene: sky, subject: null },
+  { code: 'd', chapter: 'duet', visit: '看双人舞', name: '双人舞', block: 'TWO', script: 'of us',
+    line: '天亮以前，再跳一支。', scene: shore, subject: dance },
+  { code: 't', chapter: 'tide', visit: '去看鲸', name: '潮汐', block: 'TIDAL', script: 'Notes',
+    line: '海风一吹，纸就翻回那一天。', scene: ocean, subject: whale },
+  { code: 'n', chapter: 'watch', visit: '去灯塔', name: '夜航', block: 'NIGHT', script: 'Signal',
+    line: '隔着海，也认得那盏灯。', scene: sky, subject: null },
 ];
+
+// Four empty modules on each side. Draw whole pixels at both sizes so JPEG
+// compression and the phone's downscaler have a clean edge to work with.
+function stamp(ctx: CanvasRenderingContext2D, link: string, x: number, y: number) {
+  const { data, size } = encode(link, { ecc: 'M', boostEcc: true, border: 4 });
+  const unit = Math.floor(300 / size);
+  const side = unit * size;
+  const code = document.createElement('canvas');
+  code.width = code.height = side * 2;
+  const pen = code.getContext('2d');
+  if (!pen) throw new Error();
+  pen.fillStyle = '#fff';
+  pen.fillRect(0, 0, code.width, code.height);
+  pen.fillStyle = '#141219';
+  pen.scale(unit * 2, unit * 2);
+  data.forEach((row, j) => row.forEach((dark, i) => {
+    if (dark) pen.fillRect(i, j, 1, 1);
+  }));
+  // Let the ticket's paper show through the white modules. Keep the zoom
+  // image on white for a phone scanning another screen.
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(code, Math.round(x - side / 2), Math.round(y - side / 2), side, side);
+  ctx.restore();
+  return { src: code.toDataURL('image/png'), size };
+}
 
 async function load(url: string) {
   const image = new Image();
@@ -21,7 +53,7 @@ async function load(url: string) {
 
 // This print deliberately has its own portrait layout. It uses only bundled
 // artwork and the names/dates already on the page. No upload or remote font.
-export async function renderKeepsake(edition: number, site: SiteInfo, today: string, day: number) {
+export async function renderKeepsake(edition: number, site: SiteInfo, date: string, day: number, link: string) {
   const { scene, subject, line, block, script } = editions[edition];
   const [land, actor] = await Promise.all([
     load(scene), subject && load(subject),
@@ -92,7 +124,7 @@ export async function renderKeepsake(edition: number, site: SiteInfo, today: str
     ctx.fillRect(37, 37, 1006, 190);
   }
   label(['05', '01', '04'][edition] + '    /    ' + editions[edition].name, '31px monospace', 85, 123, 460, base);
-  label(formatDate(today), '31px monospace', 995, 123, 360, base, 'right');
+  label(formatDate(date), '31px monospace', 995, 123, 360, base, 'right');
   ctx.save();
   ctx.font = '900 270px Arial, sans-serif';
   const typeSize = ctx.measureText(block);
@@ -138,29 +170,24 @@ export async function renderKeepsake(edition: number, site: SiteInfo, today: str
   label('ADMIT TWO', 'bold 30px monospace', 56, 1140, 395);
   label(site.title, 'bold 34px Arial, sans-serif', 1026, 1140, 490, ink, 'right');
   lineAt(1177);
-  label(site.boyName, '68px ' + display, 490, 1290, 435, ink, 'right');
-  star(540, 1267, 28);
-  label(site.girlName, '68px ' + display, 589, 1290, 435);
-  lineAt(1370, true);
+  label(site.boyName, '68px ' + display, 490, 1280, 435, ink, 'right');
+  star(540, 1257, 28);
+  label(site.girlName, '68px ' + display, 589, 1280, 435);
+  const tear = 1330;
+  lineAt(tear, true);
   ctx.fillStyle = '#27201b';
   for (const edge of [0, width]) {
     ctx.beginPath();
-    ctx.arc(edge, 1370, 22, 0, 2 * Math.PI);
+    ctx.arc(edge, tear, 22, 0, 2 * Math.PI);
     ctx.fill();
   }
-  label('SINCE    /    ' + formatDate(site.loveStartedAt), '30px monospace', 56, 1465, 575);
-  label(day > 0 ? 'DAY  ' + String(day).padStart(3, '0') : 'PRELUDE', 'bold 73px monospace', 53, 1572, 562, ember);
-  // A decorative run of bars, independent of personal information.
-  let x = 679;
-  ctx.fillStyle = ink;
-  for (let i = 0; x < 1015; i++) {
-    const bar = [3, 9, 2, 4, 8, 5, 2, 12, 2, 6, 3][i % 11];
-    ctx.fillRect(x, 1447, bar, 122);
-    x += bar + (i % 4 === 0 ? 8 : 4);
-  }
+  label('SINCE    /    ' + formatDate(site.loveStartedAt), '30px monospace', 56, 1415, 635);
+  label(day > 0 ? 'DAY  ' + String(day).padStart(3, '0') : 'PRELUDE', 'bold 75px monospace', 53, 1520, 635, ember);
+  label('扫码回到这一天   →', '32px ' + display, 56, 1597, 635);
+  const qr = stamp(ctx, link, 887, (height + tear) / 2);
 
   const blob = await new Promise<Blob | null>(resolve => page.toBlob(resolve, 'image/jpeg', .95));
   page.width = 0;
   if (!blob) throw new Error();
-  return blob;
+  return { blob, qr };
 }

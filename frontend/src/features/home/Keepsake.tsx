@@ -1,40 +1,89 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Download, X } from 'lucide-react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useHref, useNavigate, useParams } from 'react-router-dom';
+import { ArrowUpRight, Download, X } from 'lucide-react';
+import { useBootstrap } from '../../context/BootstrapContext';
+import { dayNumber, formatDate } from '../../lib/time';
 import type { SiteInfo } from '../../lib/types';
+import NotFoundPage from '../../pages/NotFoundPage';
 import { editions, renderKeepsake } from './renderKeepsake';
 import './keepsake.css';
 
-type Print = { url: string; edition: number; behind?: string };
+type Print = { url: string; qr: { src: string; size: number }; edition: number; behind?: string };
 
-async function prepare(edition: number, site: SiteInfo, today: string, day: number) {
-  const blob = await renderKeepsake(edition, site, today, day);
+async function prepare(edition: number, site: SiteInfo, date: string, day: number, link: string) {
+  const { blob, qr } = await renderKeepsake(edition, site, date, day, link);
   const url = URL.createObjectURL(blob);
   try {
     const image = new Image();
     image.src = url;
     await image.decode();
-    return url;
+    return { url, qr, edition };
   } catch (error) {
     URL.revokeObjectURL(url);
     throw error;
   }
 }
 
-export default function Keepsake({ site, today, day, onClose }: {
-  site: SiteInfo; today: string; day: number; onClose: () => void;
+// The usual site gate handles this route before bootstrap. Recreate the print
+// with the ticket date, even if the visitor scans it months later.
+export function TicketPage() {
+  const { date = '', code } = useParams();
+  const { data } = useBootstrap();
+  const navigate = useNavigate();
+  const edition = editions.findIndex(item => item.code === code);
+  const iso = date.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
+  const timestamp = Date.parse(iso);
+  if (!/^\d{8}$/.test(date) || date.startsWith('0000') || !Number.isFinite(timestamp)
+    || new Date(timestamp).toISOString().slice(0, 10) !== iso || edition < 0) return <NotFoundPage />;
+  if (!data) return null;
+  return <Keepsake site={data.site} date={iso} day={dayNumber(data.site.loveStartedAt, iso)}
+    startEdition={edition} onClose={() => navigate('/', { replace: true })}
+    onVisit={chapter => navigate('/', { replace: true, state: { chapter } })} />;
+}
+
+function TicketCode({ qr, name, date, zoom, onToggle }: {
+  qr: Print['qr']; name: string; date: string; zoom: boolean; onToggle: () => void;
+}) {
+  // Align the modules on device pixels, including the small code shown over
+  // the downsampled preview. The downloaded JPEG contains its own full code.
+  const style = {
+    '--grid-step': qr.size / (window.devicePixelRatio || 1) + 'px',
+    '--qr-image': 'url(' + qr.src + ')',
+  } as CSSProperties;
+  return (
+    <button className="keepsake-qr" type="button" aria-expanded={zoom} style={style}
+      aria-label={zoom ? '返回票面' : '放大二维码'} onClick={onToggle}>
+      {zoom && <>
+        <strong>{name}</strong>
+        <time dateTime={date}>{formatDate(date)}</time>
+        <img src={qr.src} alt="扫码回到这一天" />
+        <span>扫码回到这一天</span>
+      </>}
+    </button>
+  );
+}
+
+export default function Keepsake({ site, date, day, startEdition = 0, onClose, onVisit }: {
+  site: SiteInfo; date: string; day: number; startEdition?: number;
+  onClose: () => void; onVisit?: (chapter: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [edition, setEdition] = useState(0);
+  const [edition, setEdition] = useState(startEdition);
+  const [zoom, setZoom] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [print, setPrint] = useState<Print | null>(null);
   const [failed, setFailed] = useState(false);
+  const item = editions[edition];
+  const path = useHref('/t/' + date.replaceAll('-', '') + '/' + item.code);
+  const link = new URL(path, window.location.origin).href;
   // At most three prints, only for this open dialog. Fast taps can share
   // in-flight work without redrawing a 1080 × 1650 canvas each time.
-  const prints = useMemo(() => new Map<number, Promise<string>>(), [site, today, day]);
+  const prints = useMemo(() => new Map<number, Promise<Print>>(), [site, date, day]);
 
   useLayoutEffect(() => {
     const node = dialog.current!;
     node.showModal();
+    node.querySelector('h2')?.focus({ preventScroll: true });
     return () => node.close();
   }, []);
 
@@ -42,7 +91,7 @@ export default function Keepsake({ site, today, day, onClose }: {
     setPrint(null);
     return () => {
       for (const job of prints.values()) {
-        void job.then(url => URL.revokeObjectURL(url), () => {});
+        void job.then(value => URL.revokeObjectURL(value.url), () => {});
       }
       prints.clear();
     };
@@ -53,47 +102,54 @@ export default function Keepsake({ site, today, day, onClose }: {
     setFailed(false);
     let job = prints.get(edition);
     if (!job) {
-      job = prepare(edition, site, today, day);
+      job = prepare(edition, site, date, day, link);
       prints.set(edition, job);
     }
-    void job.then(url => {
+    void job.then(value => {
       if (!cancelled) {
-        setPrint(last => last?.url === url ? last : { edition, url, behind: last?.url });
+        setPrint(last => last?.url === value.url ? last : { ...value, behind: last?.url });
       }
     }, () => {
       if (prints.get(edition) === job) prints.delete(edition);
       if (!cancelled) setFailed(true);
     });
     return () => { cancelled = true; };
-  }, [edition, site, today, day, attempt, prints]);
+  }, [edition, site, date, day, link, attempt, prints]);
 
   const ready = !failed && print?.edition === edition;
   return (
-    <dialog className="keepsake" ref={dialog} aria-labelledby="keepsake-heading"
-      onCancel={event => { event.preventDefault(); onClose(); }}
+    <dialog className="keepsake" ref={dialog} aria-labelledby="keepsake-heading" data-revisit={onVisit && item.code}
+      onCancel={event => { event.preventDefault(); if (zoom) setZoom(false); else onClose(); }}
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="keepsake-box">
         <header>
-          <h2 id="keepsake-heading">今日票根</h2>
+          <h2 id="keepsake-heading" tabIndex={-1}>{onVisit ? formatDate(date) + ' · 票根' : '今日票根'}</h2>
           <button type="button" onClick={onClose} aria-label="收起票根"><X /></button>
         </header>
         <div className="keepsake-slot" aria-live="polite" aria-busy={!ready && !failed}
           style={print?.behind ? { backgroundImage: 'url(' + print.behind + ')' } : undefined}>
-          {print && <img width="1080" height="1650" key={print.url} alt={editions[print.edition].name + ' · ' + site.boyName +
-            ' 与 ' + site.girlName + ' · ' + today + (day ? ' · 在一起第 ' + day + ' 天' : '')} src={print.url} />}
+          {print && <div className="keepsake-paper" key={print.url}>
+            <img width="1080" height="1650" alt={editions[print.edition].name + ' · ' + site.boyName +
+              ' 与 ' + site.girlName + ' · ' + date + (day ? ' · 在一起第 ' + day + ' 天' : '')} src={print.url} />
+            {ready && <TicketCode qr={print.qr} name={item.name} date={date} zoom={zoom} onToggle={() => setZoom(v => !v)} />}
+          </div>}
           {failed ? <button type="button" onClick={() => setAttempt(n => n + 1)}>暂时无法印制，点此重试</button>
             : !ready && <span>正在印制…</span>}
         </div>
         <div className="keepsake-options" role="group" aria-label="选择票面">
-          {editions.map((item, i) => (
-            <button key={i} type="button" onClick={() => setEdition(i)} aria-pressed={edition === i}>{item.name}</button>
+          {editions.map((option, i) => (
+            <button key={option.code} type="button" onClick={() => { setZoom(false); setEdition(i); }}
+              aria-pressed={edition === i}>{option.name}</button>
           ))}
         </div>
-        <a className="keepsake-save" aria-disabled={!ready} href={ready ? print.url : undefined}
-          download={'我们的票根-' + today + '-' + editions[edition].name + '.jpg'}>
-          <Download /> 保存票根
-        </a>
-        <p>也可以长按票面保存到手机</p>
+        <div className="keepsake-actions">
+          {onVisit && <button type="button" onClick={() => onVisit(item.chapter)}>{item.visit} <ArrowUpRight /></button>}
+          <a className="keepsake-save" aria-disabled={!ready} href={ready ? print.url : undefined}
+            download={'我们的票根-' + date + '-' + item.name + '.jpg'}>
+            <Download /> 保存票根
+          </a>
+        </div>
+        <p>{zoom ? '轻点返回票面' : '点二维码放大 · 长按票面保存'}</p>
       </div>
     </dialog>
   );

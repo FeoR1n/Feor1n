@@ -6,9 +6,13 @@ import { useLocation, useNavigationType } from 'react-router-dom';
 let lastPage: { key: string; y: number } | undefined;
 
 function useReadingPlace(ready: boolean) {
-  const { key } = useLocation();
+  const { key, state } = useLocation();
   const navigation = useNavigationType();
-  const pending = useRef(navigation === 'POP' && lastPage?.key === key ? lastPage.y : 0);
+  // A scanned ticket can lead straight to a scene. Wait for the rows above it
+  // to settle, but don't interrupt a visitor who has already started reading.
+  const chapter = navigation === 'REPLACE' && ['duet', 'tide', 'watch'].includes(state?.chapter)
+    ? state.chapter : 0;
+  const pending = useRef<number | string>(navigation === 'POP' && lastPage?.key === key ? lastPage.y : chapter);
   useLayoutEffect(() => {
     const cancel = () => { pending.current = 0; };
     if (pending.current) {
@@ -25,7 +29,11 @@ function useReadingPlace(ready: boolean) {
   }, [key]);
   useLayoutEffect(() => {
     if (ready && pending.current) {
-      window.scrollTo({ top: pending.current, behavior: 'instant' });
+      if (typeof pending.current === 'string') {
+        document.getElementById(pending.current)?.scrollIntoView({ block: 'center', behavior: 'instant' });
+      } else {
+        window.scrollTo({ top: pending.current, behavior: 'instant' });
+      }
       pending.current = 0;
     }
   }, [ready]);

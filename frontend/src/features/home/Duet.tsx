@@ -83,7 +83,7 @@ export function Duet({ site, today }: { site: SiteInfo; today: string }) {
         </div>
       </div>
       {print && <Suspense fallback={<span className="cast-loading" role="status">正在准备票根…</span>}>
-        <Keepsake day={day} site={site} today={today} onClose={() => setPrint(false)} />
+        <Keepsake key={today} day={day} site={site} date={today} onClose={() => setPrint(false)} />
       </Suspense>}
     </section>
   );

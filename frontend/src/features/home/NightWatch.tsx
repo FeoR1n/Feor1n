@@ -80,7 +80,7 @@ export function NightWatch() {
   }
 
   return (
-    <section className="night-watch" ref={scene} data-scene data-drawn={!!current} aria-labelledby="watch-title">
+    <section id="watch" className="night-watch" ref={scene} data-scene data-drawn={!!current} aria-labelledby="watch-title">
       <div className="watch-viewport">
         <div className="watch-sky" aria-hidden="true">
           <img data-src={lighthouse} alt="" width="1536" height="1024" decoding="async" />
