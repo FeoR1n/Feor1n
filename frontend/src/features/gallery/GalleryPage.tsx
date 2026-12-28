@@ -1,5 +1,5 @@
 import { StudioButton } from '../studio/StudioEntry';
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { JournalCover } from '../../components/JournalCover';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Images, Pencil, Plus, Trash2, List, GalleryHorizontalEnd, ArrowUpRight } from 'lucide-react';
@@ -8,8 +8,12 @@ import { useBootstrap } from '../../context/BootstrapContext';
 import { EmptyState, ErrorState, LoadingLine } from '../../components/editorial';
 import type { AlbumCard, AlbumListData } from '../../lib/types';
 import { AlbumEditor } from './AlbumEditor';
-import { AlbumStage, serial } from './AlbumStage';
+import { serial } from './serial';
 import './gallery.css';
+
+const AlbumStage = lazy(() => import('./AlbumStage').catch(() => ({
+  default: () => <ErrorState description="相册展览暂时无法打开，可切换到索引。" onRetry={() => location.reload()} />,
+})));
 
 export default function GalleryPage() {
   const { data: bootstrap } = useBootstrap();
@@ -70,9 +74,9 @@ export default function GalleryPage() {
           </button>}
         </div>
       </header>
-      {error ? <ErrorState description="暂时无法读取相册。" onRetry={load} /> : !data ? <LoadingLine />
-        : !current ? <EmptyState icon={Images} title="还没有相册" description={isOwner ? '新建一本相册，就可以上传照片了。' : undefined} />
-        : list ? (
+      {error ? <ErrorState description="暂时无法读取相册。" onRetry={load} /> : list && !data ? <LoadingLine />
+        : data && !current ? <EmptyState icon={Images} title="还没有相册" description={isOwner ? '新建一本相册，就可以上传照片了。' : undefined} />
+        : list && data ? (
           <div className="album-index">
             {data.albums.map((album, i) => (
               <article key={album.id} data-reveal>
@@ -88,10 +92,12 @@ export default function GalleryPage() {
           </div>
         ) : (
           <>
-            <AlbumStage albums={data.albums} index={index} onIndex={setActive} />
-            <div className="gallery-foot">
+            <Suspense fallback={<LoadingLine />}>
+              <AlbumStage albums={data?.albums} index={index} onIndex={setActive} />
+            </Suspense>
+            {data && current && <div className="gallery-foot">
               <span>共 {data.total} 张照片</span><i />{actions(current)}
-            </div>
+            </div>}
           </>
         )}
       {isOwner && editing && <AlbumEditor album={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} onSave={load} />}

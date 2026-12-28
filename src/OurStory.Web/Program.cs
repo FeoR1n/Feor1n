@@ -141,6 +141,7 @@ var contentTypes = new FileExtensionContentTypeProvider();
 contentTypes.Mappings[".webmanifest"] = "application/manifest+json";
 contentTypes.Mappings[".avif"] = "image/avif";
 
+app.UsePublishedBundles();
 app.UseWhen(context =>
     context.Request.Path.StartsWithSegments("/spa") ||
     context.Request.Path.StartsWithSegments("/assets") ||
@@ -155,7 +156,7 @@ app.UseStaticFiles(new StaticFileOptions {
         // 带 hash 的前端产物可以永久缓存；图标和站点静态资源缓存一天。
         if (path.StartsWith("/spa/assets/", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith("/assets/icons/", StringComparison.OrdinalIgnoreCase)) {
-            context.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+            context.Context.Response.Headers.CacheControl = PublishedBundles.Immutable;
             return;
         }
 

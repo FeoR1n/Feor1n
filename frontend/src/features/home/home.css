@@ -189,3 +189,27 @@
 @media (prefers-reduced-motion:reduce) {
   .blue-chapter { min-height: max(325px,100svh) }
 }
+
+html:has(.post-dialog[open]) { overflow: hidden }
+.post-dialog {
+  background: none;
+  border: none;
+  padding: 24px 0 4px;
+  width: min(92vw,414px);
+  max-height: 96dvh;
+  max-width: none;
+  margin: auto;
+  overscroll-behavior: contain;
+  color: #312921;
+  outline: none;
+  scrollbar-width: none;
+}
+.post-dialog::backdrop { background: #040810b8 }
+.post-wait {
+  display: block; margin-inline: auto; min-height: 52px; padding-inline: 23px;
+  color: #312921; background: #fffaf0; border-radius: 32px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .post-open svg { animation: sway-mail .6s .76s ease-in-out 2 }
+}
+@keyframes sway-mail { 25% { transform: rotate(-12deg) } 65% { transform: rotate(11deg) } }

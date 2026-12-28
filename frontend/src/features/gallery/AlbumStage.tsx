@@ -3,14 +3,21 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { JournalCover } from '../../components/JournalCover';
 import type { AlbumCard } from '../../lib/types';
+import { LoadingLine } from '../../components/editorial';
+import { serial } from './serial';
+import './stage.css';
 
-export const serial = (value: number) => String(value).padStart(2, '0');
+type Props = { albums?: AlbumCard[]; index: number; onIndex: (index: number) => void };
+
+// The exhibition and its album list start in parallel. A visit to the
+// index alone never needs the carousel or its gesture handlers.
+export default function AlbumStage({ albums, ...props }: Props) {
+  return albums?.length ? <Carousel albums={albums} {...props} /> : <LoadingLine />;
+}
 
 // Render only the prints near the current position. The transparent layer with
 // touch-action:pan-y leaves vertical scrolling and browser zoom to the device.
-export function AlbumStage({ albums, index, onIndex }: {
-  albums: AlbumCard[]; index: number; onIndex: (index: number) => void;
-}) {
+function Carousel({ albums, index, onIndex }: Required<Props>) {
   // Use an unbounded slide number for React keys. On wraparound the card
   // leaving one edge must never fly across the front to reach the other.
   const [position, setPosition] = useState(index);

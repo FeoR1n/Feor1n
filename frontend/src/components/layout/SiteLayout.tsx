@@ -1,10 +1,25 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Component, Suspense, useEffect, useState, type PropsWithChildren } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useBootstrap } from '../../context/BootstrapContext';
 import { LoadingLine } from '../editorial';
 import { SiteHeader } from './SiteHeader';
 import { MobileNavigation } from './MobileNavigation';
 import { SiteFooter } from './SiteFooter';
+
+// A cached tab may point at an old chapter after a deployment. Keep
+// navigation available, and never reload a page while someone is writing.
+class PageBoundary extends Component<PropsWithChildren, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <section className="notfound shell" role="alert">
+      <h1 className="display-sm">这页暂时没有打开</h1>
+      <p>连接恢复后可以重新打开，或先去读别的章节。</p>
+      <button type="button" className="btn btn--solid" onClick={() => window.location.reload()}>重新打开这一页</button>
+    </section>;
+  }
+}
 
 export default function SiteLayout() {
   const { data, loading, refresh } = useBootstrap();
@@ -50,9 +65,11 @@ export default function SiteLayout() {
       <a className="skip-link" href="#main">跳到正文</a>
       <SiteHeader cover={cover} scrolled={scrolled && pathname !== '/replay'} />
       <main className="app-main" id="main" key={pathname}>
-        <Suspense fallback={<div className="boot-loading"><LoadingLine /></div>}>
-          <Outlet />
-        </Suspense>
+        <PageBoundary>
+          <Suspense fallback={<div className="boot-loading"><LoadingLine /></div>}>
+            <Outlet />
+          </Suspense>
+        </PageBoundary>
       </main>
       {!fullScreen && <><SiteFooter /><MobileNavigation /></>}
     </div>

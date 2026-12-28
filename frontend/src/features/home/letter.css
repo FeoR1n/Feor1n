@@ -1,18 +1,3 @@
-html:has(.post-dialog[open]) { overflow: hidden }
-.post-dialog {
-  background: none;
-  border: none;
-  padding: 24px 0 4px;
-  width: min(92vw,414px);
-  max-height: 96dvh;
-  max-width: none;
-  margin: auto;
-  overscroll-behavior: contain;
-  color: #312921;
-  outline: none;
-  scrollbar-width: none;
-}
-.post-dialog::backdrop { background: #040810b8 }
 .envelope { position: relative; isolation: isolate; padding: 0 4% 48px; perspective: 900px }
 .envelope::before {
   content: ''; position: absolute; inset: 40% 0 0; z-index: -1;
@@ -89,7 +74,6 @@ html:has(.post-dialog[open]) { overflow: hidden }
   .post-close { margin-top: 8px }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .post-open svg { animation: sway-mail .6s .76s ease-in-out 2 }
   .post-dialog[open]::backdrop { animation: veil .22s ease-out }
   .post-dialog[open] .envelope { animation: post-in .36s var(--ease-out) }
   .post-dialog[open] .postcard { animation: unfold .66s cubic-bezier(.22,.78,.22,1) }
@@ -106,5 +90,4 @@ html:has(.post-dialog[open]) { overflow: hidden }
 @keyframes page-turn { from { transform: translateY(7px); opacity: .2 } }
 @keyframes stamp-down { from { opacity: 0; scale: 1.55 } 60% { scale: .91 } }
 @keyframes veil { from { opacity: 0 } }
-@keyframes sway-mail { 25% { transform: rotate(-12deg) } 65% { transform: rotate(11deg) } }
 @keyframes send-heart { 38% { transform: translateY(-8px) rotate(-15deg) scale(1.45) } 64% { transform: scale(.88) } }

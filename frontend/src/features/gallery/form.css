@@ -1,0 +1,20 @@
+.album-editor {
+  width: min(440px,92vw);
+  border-radius: 22px;
+  padding: 28px;
+  max-height: 92dvh;
+  border: 0;
+  margin: auto;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  box-shadow: 0 22px 90px #07113333;
+}
+.album-editor::backdrop { background: #091b3194; backdrop-filter: blur(4px) }
+.album-editor form { display: grid; gap: 20px }
+.album-editor header { display: flex; justify-content: space-between; align-items: center }
+.album-editor .btn-row { justify-content: end }
+@media (prefers-reduced-motion: no-preference) {
+  .album-editor[open] { animation: album-in .26s var(--ease-out) }
+  .album-editor[open]::backdrop { animation: album-backdrop .2s ease-out }
+}
+@keyframes album-backdrop { from { opacity: 0 } }

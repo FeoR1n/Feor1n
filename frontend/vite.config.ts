@@ -8,6 +8,11 @@ export default defineConfig({
   build: {
     outDir: '../src/OurStory.Web/wwwroot/spa',
     emptyOutDir: true,
+    // Keep the shared runtime in the browser's immutable cache when only
+    // a chapter, photo layout or illustration changes between releases.
+    rollupOptions: {
+      output: { manualChunks: { framework: ['react', 'react-dom', 'react-router-dom'] } },
+    },
   },
   server: {
     port: 5173,

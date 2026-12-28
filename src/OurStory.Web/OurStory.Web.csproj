@@ -4,6 +4,8 @@
 		<RootNamespace>OurStory.Web</RootNamespace>
 		<Description>ASP.NET Core 站点</Description>
 		<UserSecretsId>ourstory-web</UserSecretsId>
+		<!-- 本机运行数据只从数据目录读取，不随构建或发布包分发。 -->
+		<DefaultItemExcludes>$(DefaultItemExcludes);App_Data/**</DefaultItemExcludes>
 	</PropertyGroup>
 
 	<ItemGroup>

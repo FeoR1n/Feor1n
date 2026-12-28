@@ -143,3 +143,25 @@ test('双人屏可对调署名、单独题字，导出的左右两张沿同一�
   await tap('关闭冲印室');
   assert.deepEqual(errors, []);
 });
+
+test('主程序或旧版章节没有载入时能手动恢复，保留原来的章节地址', async t => {
+  const { page, errors, requested } = await journal(t);
+  const url = origin + '/?chapter=prints';
+  await page.route('**/assets/index-*.js', route => route.abort(), { times: 1 });
+  await page.goto(url);
+  await page.waitForSelector('#boot-retry', { timeout: 11_000 });
+  await page.tap('#boot-retry');
+  await page.waitForSelector('.studio-open');
+  assert.equal(page.url(), url);
+  assert(!requested.some(s => /LetterPage-|MonthGrid-|AlbumStage-|AlbumForm-|Studio-/.test(s)));
+  // A stale URL fails both preload and import. Aborting only the first
+  // request lets Chromium load a working page on the second request.
+  await page.route('**/assets/AlbumPage-*.js', route => route.abort());
+  await page.goto(origin + '/gallery/2');
+  await page.waitForSelector('.notfound[role=alert]');
+  await page.tap('.mobile-nav a[href="/"]');
+  await page.waitForSelector('.journal-cover');
+  assert.equal(await page.locator('.notfound').count(), 0);
+  // Chromium can report the intentionally aborted request via window.onerror.
+  assert(!errors.some(s => !/Failed to fetch dynamically imported module.*AlbumPage/.test(s)));
+});
