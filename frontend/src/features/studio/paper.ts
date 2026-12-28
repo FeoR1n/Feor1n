@@ -6,6 +6,7 @@ export const formats = {
   sleeve: { name: '唱片', w: 1600, h: 1600, windows: [{ x: 0, y: 0, w: 1600, h: 1600 }] },
   strip: { name: '三连拍', w: 1180, h: 2580, windows: [75, 825, 1575].map(y => ({ x: 96, y, w: 988, h: 695 })) },
   lock: { name: '锁屏', w: 1290, h: 2796, windows: [{ x: 0, y: 0, w: 1290, h: 2796 }] },
+  twin: { name: '双人屏', w: 2580, h: 2796, windows: [{ x: 0, y: 0, w: 2580, h: 2796 }] },
 };
 export type Format = keyof typeof formats;
 export type Tone = '原色' | '暖调' | '黑白';
@@ -18,6 +19,8 @@ export type Proof = {
   caption: string;
   date: string;
   signature: string;
+  names: [string, string];
+  pair: [string, string];
   writing: Inscription;
   tone: Tone;
   fields: Field[];

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { paint } from './expose';
 import { clamp, constrain, formats, geometry, type Crop, type Field, type Format, type Proof } from './paper';
 
@@ -24,6 +24,7 @@ export function Workbench({ proof, mode, active, select, update, failed }: {
   select: (n: number) => void; update: (n: number, crop: Crop) => void; failed: () => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const mask = useId();
   const gesture = useRef<Gesture>();
   const [dragging, setDragging] = useState(false);
   const { w, h, windows } = formats[mode];
@@ -110,7 +111,14 @@ export function Workbench({ proof, mode, active, select, update, failed }: {
     <div className="work-print" data-format={mode} data-dragging={dragging}
       style={{ '--paper-ratio': w / h } as CSSProperties}>
       {mode === 'sleeve' && <i aria-hidden="true" className="vinyl" />}
+      {mode === 'twin' && <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
+        <clipPath id={mask} clipPathUnits="objectBoundingBox">
+          <rect width=".5" height="1" rx=".07" ry=".0645" />
+          <rect x=".5" width=".5" height="1" rx=".07" ry=".0645" />
+        </clipPath>
+      </svg>}
       <canvas ref={canvas} tabIndex={0}
+        style={mode === 'twin' ? { clipPath: 'url(#' + mask + ')' } : undefined}
         aria-label={formats[mode].name + '预览，拖动、双指缩放或用方向键调整构图'}
         onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up}
         onKeyDown={e => {

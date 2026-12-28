@@ -1,5 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Negative } from './paper';
+import { original, type Format, type Negative } from './paper';
+
+// Align the crease with the space between the two faces, or their hands.
+// Only these illustrations have a known focal point. Personal photos open centred.
+function print(name: string, pair: [string, string], seam = .5) {
+  return { url: '/assets/journal/' + name + '.webp', thumb: '/assets/journal/' + name + '-thumb.webp', pair, seam };
+}
+
+export const art = [
+  print('walk', ['你看海。', '我看你。'], .44),
+  print('first', ['说好不笑。', '一、二、三。'], .462),
+  print('rail', ['分你一半橘子。', '还有一半海。']),
+  print('cake', ['一支给今天。', '一支留给明年。']),
+  print('ordinary', ['风晾着衬衫。', '猫守着下午。']),
+  print('supper', ['开饭啦。', '给你留了个蛋。']),
+];
+export function framing(photo: Negative, mode: Format) {
+  if (mode !== 'twin') return original;
+  const artPrint = art.find(item => item.url === photo.url);
+  return artPrint ? { ...original, x: artPrint.seam } : original;
+}
 
 export const samples: Negative[] = ['11', '09', '01', '08', '12', '07', '02', '03', '04', '05', '06', '10']
   .map(id => ({ url: '/gallery-samples/sample-' + id + '.webp', thumb: '/gallery-samples/sample-' + id + '-thumb.webp' }));

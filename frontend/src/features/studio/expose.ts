@@ -173,16 +173,53 @@ function screen(c: Pen, p: Proof) {
   type(c, formatDate(p.date).replaceAll('.', '  ·  '), '34px ' + mono, light, 645, p.signature ? 2364 : 2254, 650, 'center');
 }
 
-export function paint(canvas: HTMLCanvasElement, p: Proof, width?: number) {
+function twin(c: Pen, p: Proof) {
+  const { w, h } = formats.twin;
+  shade(c, w, 1070, 0, '6e');
+  shade(c, w, 1390, h, 'd9');
+  // The two faint arcs become a single thread on adjacent screens.
+  c.save();
+  c.translate(w / 2, 1890);
+  c.lineCap = 'round';
+  c.shadowColor = '#160e128a';
+  c.shadowBlur = 12;
+  c.strokeStyle = light;
+  c.lineWidth = 5;
+  c.beginPath();
+  c.moveTo(-622, 20);
+  c.bezierCurveTo(-437, -52, -218, -69, 0, 68);
+  c.bezierCurveTo(100, 0, 171, -95, 89, -105);
+  c.quadraticCurveTo(44, -111, -2, -40);
+  c.bezierCurveTo(-94, -166, -197, -60, 0, 68);
+  c.bezierCurveTo(232, -73, 394, -30, 622, 20);
+  c.stroke();
+  for (const side of [-1, 1]) {
+    star(c, side * 651, 27, 39, light);
+    star(c, side * 705, -13, 15, tangerine);
+    star(c, side * 165, -101, 17, light);
+  }
+  c.restore();
+  c.shadowColor = '#070812ac';
+  c.shadowBlur = 18;
+  p.names.forEach((name, index) => {
+    const center = w * (.25 + index / 2);
+    if (name) type(c, name, 'italic 151px ' + script, light, center, 2114, 1040, 'center');
+    type(c, p.pair[index], (name ? '62px ' : '82px ') + serif, light, center, name ? 2244 : 2133, 1060, 'center');
+    type(c, formatDate(p.date).replaceAll('.', '  ·  '), '36px ' + mono, light, center, name ? 2351 : 2250, 860, 'center');
+  });
+}
+
+export function paint(canvas: HTMLCanvasElement, p: Proof, width?: number, half?: 0 | 1) {
   const { w, h } = formats[p.format];
   const size = width ?? w;
   const height = Math.round(h * size / w);
-  if (canvas.width !== size) canvas.width = size;
+  const pageWidth = half === undefined ? size : size / 2;
+  if (canvas.width !== pageWidth) canvas.width = pageWidth;
   if (canvas.height !== height) canvas.height = height;
   const c = canvas.getContext('2d', { alpha: false });
   if (!c) throw new Error();
   c.save();
-  c.setTransform(size / w, 0, 0, height / h, 0, 0);
+  c.setTransform(size / w, 0, 0, height / h, half ? -pageWidth : 0, 0);
   c.imageSmoothingQuality = width ? 'medium' : 'high';
   c.fillStyle = p.format === 'letter' ? paper : black;
   c.fillRect(0, 0, w, h);
@@ -192,6 +229,7 @@ export function paint(canvas: HTMLCanvasElement, p: Proof, width?: number) {
     if (p.format === 'letter') letter(c, p);
     if (p.format === 'sleeve') sleeve(c, p);
     if (p.format === 'lock') screen(c, p);
+    if (p.format === 'twin') twin(c, p);
   }
   c.restore();
 }
@@ -199,10 +237,17 @@ export function paint(canvas: HTMLCanvasElement, p: Proof, width?: number) {
 export async function develop(proof: Proof) {
   const canvas = document.createElement('canvas');
   try {
-    paint(canvas, proof);
-    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', .96));
-    if (!blob) throw new Error();
-    return blob;
+    // Reuse a single phone-sized canvas. Translate the whole composition,
+    // including the tint and lettering, instead of recropping each side.
+    const prints: Blob[] = [];
+    const sheets = proof.format === 'twin' ? [0, 1] as const : [undefined];
+    for (const sheet of sheets) {
+      paint(canvas, proof, undefined, sheet);
+      const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', .96));
+      if (!blob) throw new Error();
+      prints.push(blob);
+    }
+    return prints;
   } finally {
     canvas.width = canvas.height = 0;
   }

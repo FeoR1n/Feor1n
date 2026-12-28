@@ -74,3 +74,72 @@ test('本地选片、四款成片、构图还原和坏图重选均在浏览器�
   await page.waitForSelector('.studio', { state: 'hidden' });
   assert.deepEqual(errors, []);
 });
+
+test('双人屏可对调署名、单独题字，导出的左右两张沿同一条线拼回原图', async t => {
+  const { page, tap, errors } = await journal(t, { viewport: { width: 320, height: 568 } });
+  await page.goto(origin + '/gallery');
+  await page.tap('.studio-open');
+  await tap('双人屏');
+  await tap('选片');
+  await tap('手绘');
+  await tap('靠窗的座位');
+  await tap('题字');
+  const left = page.getByLabel('左图题字');
+  const right = page.getByLabel('右图题字');
+  assert.equal(await left.inputValue(), '分你一半橘子。');
+  await right.fill('窗外的海也是。');
+  await tap('对调左右署名');
+  await tap('构图');
+  await tap('题字');
+  assert.equal(await right.inputValue(), '窗外的海也是。');
+  await tap('切换落款，当前署名');
+  assert.equal(await page.locator('.studio-swap').count(), 0);
+  await tap('切换落款，当前匿名');
+  assert(await left.isDisabled());
+  await tap('选片');
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 860;
+    canvas.height = 932;
+    const ctx = canvas.getContext('2d');
+    const shade = ctx.createLinearGradient(0, 0, 860, 0);
+    shade.addColorStop(0, 'black');
+    shade.addColorStop(1, 'white');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, 860, 932);
+    return canvas.toDataURL().split(',')[1];
+  });
+  await page.setInputFiles('.studio-select input', {
+    name: 'gradient.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64'),
+  });
+  await tap('出片');
+  await page.waitForSelector('.studio-output img:nth-child(2)');
+  const sheets = await page.locator('.studio-output img').evaluateAll(els => Promise.all(els.map(async image => {
+    await image.decode();
+    const line = document.createElement('canvas');
+    line.width = image.naturalWidth;
+    line.height = 1;
+    const ctx = line.getContext('2d');
+    ctx.drawImage(image, 0, -1400);
+    return {
+      size: [image.naturalWidth, image.naturalHeight],
+      values: [0, 645, 1289].map(x => ctx.getImageData(x, 0, 1, 1).data[0]),
+    };
+  })));
+  assert.equal(sheets.length, 2);
+  for (const [i, side] of ['左图', '右图'].entries()) {
+    assert.deepEqual(sheets[i].size, [1290, 2796]);
+    const expected = i === 0 ? [0, 64, 127] : [128, 191, 255];
+    assert(sheets[i].values.every((v, j) => Math.abs(v - expected[j]) < 3));
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('link', { name: '保存' + side }).tap(),
+    ]);
+    assert.equal(download.suggestedFilename(), '双人屏-' + side + '.jpg');
+    assert.equal(await download.failure(), null);
+  }
+  assert(Math.abs(sheets[0].values[2] - sheets[1].values[0]) <= 2);
+  await tap('返回编辑');
+  await tap('关闭冲印室');
+  assert.deepEqual(errors, []);
+});

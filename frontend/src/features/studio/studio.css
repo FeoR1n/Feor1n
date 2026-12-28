@@ -74,6 +74,21 @@
   width: min(73cqw, 100cqh); transform: translateX(-10%);
 }
 .work-print[data-format=lock] canvas { border-radius: 14% / 6.45%; outline-offset: 6px }
+.work-print[data-format=twin] {
+  width: min(91cqw, 100cqh * var(--paper-ratio));
+  border-radius: 7% / 6.45%; box-shadow: 0 18px 38px -16px #070606ab;
+}
+.work-print[data-format=twin] canvas {
+  border-radius: 7% / 6.45%;
+  outline-offset: 6px;
+}
+.work-print[data-format=twin]::before,.work-print[data-format=twin]::after {
+  content: ''; position: absolute; inset: 0 50% 0 0; z-index: 1;
+  border-radius: 14% / 6.45%; pointer-events: none;
+  box-shadow: inset 0 0 0 1px #fff3,0 0 0 4px #121319;
+}
+.work-print[data-format=twin]::before { right: calc(50% + 3px) }
+.work-print[data-format=twin]::after { inset: 0 0 0 calc(50% + 3px) }
 .work-print[data-dragging=true] canvas { cursor: grabbing }
 .work-print .vinyl {
   display: block; position: absolute; z-index: -1;
@@ -104,9 +119,9 @@
 .studio-tabs button[aria-pressed=true]::after {
   content: ''; background: currentColor; height: 2px; position: absolute; inset: auto 20% -1px;
 }
-.studio-options { width: min(100%,550px); min-height: 132px; margin: auto; display: grid; align-items: center; grid-template-columns: minmax(0,1fr) }
+.studio-options { container-type: inline-size; width: min(100%,550px); min-height: 132px; margin: auto; display: grid; align-items: center; grid-template-columns: minmax(0,1fr) }
 .studio-formats {
-  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 9px;
+  display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 7px;
 }
 .studio-formats button {
   flex-direction: column; height: 99px; gap: 9px; border: 1px solid var(--edge);
@@ -138,6 +153,12 @@
 }
 .studio-formats [data-die=lock] { width: 22px; border-radius: 5px }
 .studio-formats [data-die=lock] b { inset: 2px; aspect-ratio: auto; border-radius: 2px }
+.studio-formats [data-die=twin] { width: 39px; border-radius: 5px }
+.studio-formats [data-die=twin] b { inset: 2px; aspect-ratio: auto; border-radius: 2px }
+.studio-formats [data-die=twin]::after {
+  content: ''; position: absolute; inset: -1px calc(50% - 2px);
+  border-inline: 1px solid currentColor; background: #16181e;
+}
 .studio-formats [data-die=strip] {
   width: 24px; height: 46px; border: 0; border-inline: 2px dotted currentColor;
   margin-block: -2px; padding: 0;
@@ -150,6 +171,7 @@
 }
 .studio-adjust input { flex: 1; min-width: 0; height: 40px; accent-color: var(--hot); touch-action: pan-y }
 .studio-adjust span { font: 13px var(--film-mono); color: var(--hot); min-width: 4ch }
+.studio-select .studio-library { flex: none; flex-direction: column; font-size: 12px }
 .studio-select .studio-phone {
   flex: none; flex-direction: column; color: var(--hot);
   border-right: 1px solid var(--edge); padding-right: 12px; font-size: 12px;
@@ -168,14 +190,26 @@
 }
 .studio-words button { color: var(--hot); width: 85px; font-size: 13px }
 .studio-words .studio-inscription { color: var(--paper); border: 1px solid #fff3; border-radius: 7px; gap: 13px }
+.studio-words .studio-swap { width: 56px; gap: 4px }
+.studio-words .studio-pair input { text-align: center }
+@container (max-width: 338px) {
+  .studio-pair + div { gap: 6px }
+  .studio-pair + div .studio-swap { width: 44px; flex-direction: column; gap: 1px; font-size: 11px }
+  .studio-pair + div .studio-inscription { width: 65px; gap: 3px }
+  .studio-pair + div input { padding-inline: 5px }
+}
 .studio-output { min-height: 0; padding: 14px 6%; display: flex; align-items: center; justify-content: center }
 .studio-output img { width: auto; max-height: 100%; -webkit-touch-callout: default; box-shadow: 0 8px 27px #09081599 }
+.studio-room[data-mode=twin] .studio-output { gap: 6px; padding-inline: 4% }
+.studio-room[data-mode=twin] .studio-output img { max-width: calc(50% - 3px); height: auto }
 .studio-delivery {
+  grid-template-columns: minmax(0,1fr);
   padding: 15px var(--gutter) calc(17px + env(safe-area-inset-bottom));
   display: grid; justify-items: center; gap: 12px;
 }
 .studio-delivery span { font: 12px var(--film-mono); letter-spacing: .075em }
-.studio-delivery a { color: var(--mat); background: var(--paper); font-weight: 600; border-radius: 30px; width: min(100%,390px); height: 50px; font-size: 15px }
+.studio-delivery > div { display: flex; justify-content: center; gap: 10px; width: min(100%,390px) }
+.studio-delivery a { color: var(--mat); background: var(--paper); font-weight: 600; border-radius: 30px; flex: 1; height: 50px; font-size: 15px }
 .studio-delivery p { color: var(--haze); font-size: 12px }
 @media (max-height: 700px) {
   .studio-head { padding-block: calc(6px + env(safe-area-inset-top)) 3px }
@@ -191,7 +225,9 @@
   .studio-adjust > div,.studio-words > div,.studio-select > div { gap: 6px }
   .studio-tabs button { gap: 4px; font-size: 13px }
   .studio-tabs button svg { width: 16px }
-  .studio-formats { gap: 6px }
+  .studio-formats { gap: 5px }
+  .studio-words input { padding-inline: 6px }
+  .studio-words .studio-inscription { width: 68px; gap: 6px }
   .studio-formats button { font-size: 12px }
   .studio-head .studio-done { padding-inline: 11px 8px }
 }
