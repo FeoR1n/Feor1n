@@ -5,6 +5,16 @@
 - **夜航**　点灯塔或「捞一张照片」。一张照片会从海上浮出来。轻点它可以放大、横滑、翻面。收起时，海上会留下最后看的那一张。左下角能回到它所在的相册。
 - **双人舞**　轻触两人牵起的手，一条细线会绕出一颗心。点快门，在「双人舞」「潮汐」「夜航」中选一张票面。浏览器在本机把两个人的名字、站点日期和天数印成 1080 × 1650 的 JPG，可下载保存。
 
+## 扫码重温
+
+点票根右下角的二维码放大，另一部手机就可以对着屏幕扫。再点一下回到票面。只有一部手机时，先点「保存票根」，再从扫码应用的相册入口选取原图。旧版票根底部的竖条是装饰，需重新印制才有码。
+
+进入站点后，票根会回到印制当天的日期和款式。点「看双人舞」「去看鲸」或「去灯塔」可以回到首页对应的场景。在放大视图点「保存票根」仍会下载整张票。
+
+二维码在浏览器里生成，只含当前站点地址、日期和款式。启用入口口令时，新设备通过门禁后才会显示票根。票面上直接印有两人的名字和相恋日期，分享整张图片前请留意。
+
+链接为 `/t/YYYYMMDD/d`、`/t/YYYYMMDD/t`、`/t/YYYYMMDD/n`，末位分别代表双人舞、潮汐、夜航。保存前请用另一部手机也能访问的域名打开站点。换域名时应保留旧链接的跳转。站点不另存票根副本，重新打开时使用当前的名字、相恋起始日和插画。要保留当时的画面，请留好 JPG 原图。
+
 ## 在指尖转动相纸
 
 点开照片后，按住约四分之一秒再慢慢拖动。高光和倾角会跟着手指走，松开后相纸回正。直接横滑会换照片。轻点照片可隐藏控件，双指缩放后可以左右平移。点照片外的空白、点左上角「收起」，或在未放大时上下滑，可回到原处。
@@ -131,10 +141,10 @@ Landscape aspect ratio 3:2. Our heroine, a tiny hand-drawn young adult woman in 
 
 ### 人物与封面
 
-#### 双人舞 · 透明人物
+#### 双人舞 · 红裙转圈
 
 ```text
-Redraw ONLY the couple of the provided composition, on an actual transparent background, in a very different illustration style. Make a sensuous playful, quietly funny editorial drawing of two young adults dancing barefoot on the shore. Take the left-hand woman’s vermilion skirt flying off to the left, her lively long black hair, her leftward outstretched arm, her right foot tucked behind, and their raised joined hands from the reference. The man wears a very simple ivory loose rolled-sleeve shirt, soft charcoal blue cropped trousers, short windswept dark hair. They must hold hands convincingly and look at each other. A small knowing half smile, a dot and a curved brow for an eye, a simple nose, warm red crayon cheeks, two loose locks of hair, a moment of tenderness from life. Slightly simplified, characterful French illustrated picture book figures, adult proportions. Light, confident minimal line work. Do not trace the intricate costume, faces, folds or elaborate glamour of the reference. Simplify it in a bold warm graphic way leaving plenty of quiet unshaded colored shapes. Draw this with the actual physical language of a well-loved handmade book. Fine, slightly shaky broken dark umber graphite contours that change weight, little doubled searching strokes, dry colored-pencil grain showing the tooth of paper in the broad planes of color. Cut shapes of matte brick vermilion, ink navy, warm bone and clear peach gouache, one broad blue-grey shadow at most. A three-ink small press print over an observational pencil sketch. Intentional gaps and imperfect edges, specific spontaneous gestures, simple shapes which read instantly on a phone. The people have ordinary individual features and the slightly awkward grace of people caught unawares. Absolutely no glossy eyes, no smooth anime polish, no plastic highlights, no cute chibi, no 3D, no slick gradients, no airbrushing, no photographic person, no painterly digital filter, no halo, no artificial sparkle. Square frame. Precisely keep the layout of the reference. clasped hands at x49%, y4% directly overhead, shoulders and heads either side of this, arms form a single arch, soles of feet on y98%. Keep the two whole figures as large as possible without cropping, with every fingertip and toe fully inside the frame. Must be an isolated transparent PNG of exactly two characters. Fully opaque clothes, feet, faces and fingers. All empty space including between arms and legs is transparent. No white stroke border, no paper rectangle, no background, no ground or shadow, no heart, no lettering or type.
+Refine the transparent full-body drawing of two young adults dancing barefoot on the shore. Keep the couple's faces and playful expression. She turns toward him, laughing with her eyes closed. The breeze lifts her long dark hair, the tie and the hem of her vermilion cotton dress to the left. Her free hand lightly gathers her skirt. She pivots on one planted foot and flicks the other back to the left, knee softly bent. He wears a loose ivory short-sleeved shirt and rolled indigo trousers. He watches her with a small smile, one heel lifted. His left hand cups her right in a relaxed arch, wrists flowing into the gesture. Light graphite contours, loose watercolor, a peach and violet wash in the shirt and broken pencil marks along the hem. Keep a clear opening for the sunset between them. Square canvas, raised hands at 46.5% from the left and 4.2% from the top, soles near 98% height. Keep every fingertip and toe inside the frame. Opaque characters with real transparency around them and between the limbs. No scenery, ground, shadows, reflections, halo, text, symbols or white border.
 ```
 
 #### 日食 · 竖屏
