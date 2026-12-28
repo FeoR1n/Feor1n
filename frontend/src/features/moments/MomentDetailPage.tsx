@@ -139,9 +139,9 @@ export default function MomentDetailPage() {
     <article className="article journal-story">
       <div className="shell detail-shell">
         <div className="article__tools">
-          {state?.fromReplay ? (
+          {state?.fromReplay || state?.fromArchive ? (
             <button type="button" className="article__back text-link" onClick={() => navigate(-1)}>
-              <ArrowLeft /> 回到照片漫游
+              <ArrowLeft /> {state.fromArchive ? '返回点滴' : '回到照片漫游'}
             </button>
           ) : (
             <Link to="/moments" className="article__back text-link"><ArrowLeft /> 全部点滴</Link>

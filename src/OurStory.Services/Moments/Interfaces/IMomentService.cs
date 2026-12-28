@@ -23,6 +23,10 @@ public interface IMomentService {
         MomentViewer viewer,
         CancellationToken cancellationToken = default);
 
+    /// <summary>在当前可读手记中查找，或者从已发布且可读的手记中抽出一篇。</summary>
+    Task<PagedList<MomentCard>> FindAsync(
+        MomentSearch search, MomentViewer viewer, CancellationToken cancellationToken = default);
+
     /// <summary>最近 24 张可见封面，按拍摄日期正序放映。</summary>
     Task<IReadOnlyList<MomentCover>> GetReplayAsync(MomentViewer viewer, CancellationToken cancellationToken = default);
 

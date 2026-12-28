@@ -65,6 +65,13 @@ export interface MomentsPageData {
   loveDays: number;
 }
 
+export interface MomentFilter {
+  text: string;
+  month: string;
+  photosOnly: boolean;
+  oldest: boolean;
+}
+
 export interface CommentNode {
   id: number;
   authorName: string;

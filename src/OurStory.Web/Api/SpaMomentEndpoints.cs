@@ -33,15 +33,31 @@ public static class SpaMomentEndpoints {
                 var viewer = new MomentViewer(context.User.IsOwner(), unlockStore.UnlockedIds());
                 var result = await moments.GetPageAsync(page is > 0 ? page.Value : 1, viewer, cancellationToken);
 
-                return Results.Json(new {
-                    items = result.Items.Select(card => SpaPayloads.MapMoment(card, media)).ToArray(),
-                    page = result.Page,
-                    pageSize = result.PageSize,
-                    totalCount = result.TotalCount,
-                    totalPages = result.TotalPages,
-                    hasNext = result.HasNext,
-                    loveDays = LoveTimeline.DayNumber(clock.LocalNow, site.LoveStartedAt)
-                });
+                return Page(result, media, LoveTimeline.DayNumber(clock.LocalNow, site.LoveStartedAt));
+            });
+
+        // Keep personal search text out of the address bar, history and request URLs.
+        _ = app.MapPost("/api/moments/find", async (
+            MomentSearch search,
+            HttpContext context,
+            IAntiforgery antiforgery,
+            ISettingsService settings,
+            IMomentService moments,
+            MomentUnlockStore unlockStore,
+            SiteClock clock,
+            MediaUrls media,
+            CancellationToken cancellationToken) => {
+                context.Response.Headers.CacheControl = "private, no-store";
+                if (await SpaPayloads.ValidateAntiforgeryAsync(context, antiforgery) is { } invalid) {
+                    return invalid;
+                }
+                if (search.Text?.Length > 80 || search.Month?.Year is < 2 or > 9998 || search.Page < 1) {
+                    return Results.BadRequest(new { error = "请检查月份或缩短关键词。" });
+                }
+                var viewer = new MomentViewer(context.User.IsOwner(), unlockStore.UnlockedIds());
+                var site = await settings.GetAsync(cancellationToken);
+                var result = await moments.FindAsync(search, viewer, cancellationToken);
+                return Page(result, media, LoveTimeline.DayNumber(clock.LocalNow, site.LoveStartedAt));
             });
 
         _ = app.MapGet("/api/replay", async (
@@ -220,9 +236,18 @@ public static class SpaMomentEndpoints {
         return null;
     }
 
-    /// <summary>
-    /// 解锁请求载荷
-    /// </summary>
+    private static IResult Page(PagedList<MomentCard> result, MediaUrls media, int loveDays) =>
+        Results.Json(new {
+            items = result.Items.Select(card => SpaPayloads.MapMoment(card, media)).ToArray(),
+            page = result.Page,
+            pageSize = result.PageSize,
+            totalCount = result.TotalCount,
+            totalPages = result.TotalPages,
+            hasNext = result.HasNext,
+            loveDays
+        });
+
+    /// <summary>解锁请求载荷</summary>
     public sealed record UnlockRequest(string? Password);
 
     /// <summary>

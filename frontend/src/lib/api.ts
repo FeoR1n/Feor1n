@@ -11,6 +11,7 @@ import type {
   HomeData,
   HomeDates,
   MomentDetailData,
+  MomentFilter,
   MomentsPageData,
   TimelineData,
 } from './types';
@@ -98,7 +99,15 @@ export const api = {
   replay: (signal: AbortSignal) => request<{
     id: number; title: string; slug: string; date: string; url: string; preview: string; thumb: string;
   }[]>('/api/replay', { signal }),
-  moments: (page: number) => request<MomentsPageData>(`/api/moments?page=${page}`),
+  moments: (page: number, signal?: AbortSignal) =>
+    request<MomentsPageData>(`/api/moments?page=${page}`, { signal }),
+  find: (filter: MomentFilter, signal: AbortSignal, page = 1, draw?: { previousId?: number }) =>
+    request<MomentsPageData>('/api/moments/find', {
+      method: 'POST', signal, body: JSON.stringify({
+        ...filter, text: filter.text.trim(), month: filter.month ? filter.month + '-01' : null,
+        page, surprise: !!draw, previousId: draw?.previousId,
+      }),
+    }),
   moment: (slug: string) => request<MomentDetailData>(`/api/moments/${encodeURIComponent(slug)}`),
   unlockMoment: (slug: string, password: string) =>
     request<{ ok: boolean; error?: string }>(`/api/moments/${encodeURIComponent(slug)}/unlock`, {

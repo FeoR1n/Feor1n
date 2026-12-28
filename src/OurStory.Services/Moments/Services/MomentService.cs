@@ -24,18 +24,50 @@ internal class MomentService(
     INotificationQueue notifications,
     ILlmAtmosphereScheduler atmosphere,
     SiteClock clock) : IMomentService {
-    public async Task<PagedList<MomentCard>> GetPageAsync(int page, MomentViewer viewer, CancellationToken cancellationToken = default) {
+    public Task<PagedList<MomentCard>> GetPageAsync(int page, MomentViewer viewer, CancellationToken cancellationToken = default) =>
+        PageAsync(Visible(viewer), new MomentSearch(Page: page), viewer, cancellationToken);
+
+    public Task<PagedList<MomentCard>> FindAsync(
+        MomentSearch search, MomentViewer viewer, CancellationToken cancellationToken = default) {
+        ArgumentNullException.ThrowIfNull(search);
+        var query = Readable(viewer);
+        if (search.Surprise) {
+            query = query.Where(m => m.Status == MomentStatus.Published);
+        }
+        if (search.PhotosOnly) {
+            query = query.Where(m => !string.IsNullOrEmpty(m.CoverUrl));
+        }
+        if (search.Month is { } month) {
+            var start = new DateTime(month.Year, month.Month, 1);
+            var from = clock.ToUtc(start);
+            var until = clock.ToUtc(start.AddMonths(1));
+            query = query.Where(m => m.MomentDate >= from && m.MomentDate < until);
+        }
+        if (search.Text?.Trim() is { Length: > 0 } text) {
+            // Treat punctuation in a caption as literal text, including LIKE wildcards.
+            var pattern = "%" + text.Replace("!", "!!", StringComparison.Ordinal)
+                .Replace("%", "!%", StringComparison.Ordinal).Replace("_", "!_", StringComparison.Ordinal) + "%";
+            query = query.Where(m => EF.Functions.Like(m.Title, pattern, "!") ||
+                EF.Functions.Like(m.Summary, pattern, "!") || EF.Functions.Like(m.Location, pattern, "!") ||
+                EF.Functions.Like(m.Mood, pattern, "!") || EF.Functions.Like(m.Content, pattern, "!"));
+        }
+        return PageAsync(query, search, viewer, cancellationToken);
+    }
+
+    private async Task<PagedList<MomentCard>> PageAsync(IQueryable<Moment> query, MomentSearch search,
+        MomentViewer viewer, CancellationToken cancellationToken) {
         var site = await settings.GetAsync(cancellationToken);
-        var pageSize = site.MomentsPageSize;
-        page = page < 1 ? 1 : page;
-
-        var query = Visible(viewer);
         var total = await query.CountAsync(cancellationToken);
-
-        var moments = await query
-            .OrderByDescending(moment => moment.MomentDate)
-            .ThenByDescending(moment => moment.Id)
-            .Skip((page - 1) * pageSize)
+        var pageSize = search.Surprise ? 1 : site.MomentsPageSize;
+        var page = search.Surprise ? 1 : Math.Max(1, search.Page);
+        var ordered = search.Oldest
+            ? query.OrderBy(m => m.MomentDate).ThenBy(m => m.Id)
+            : query.OrderByDescending(m => m.MomentDate).ThenByDescending(m => m.Id);
+        if (search.Surprise) {
+            ordered = query.OrderBy(m => m.Id == search.PreviousId).ThenBy(m => EF.Functions.Random());
+        }
+        var moments = await ordered
+            .Skip((int)Math.Min((long)(page - 1) * pageSize, total))
             .Take(pageSize)
             .Include(moment => moment.Author)
             .AsNoTracking()
@@ -49,14 +81,7 @@ internal class MomentService(
 
     public async Task<IReadOnlyList<MomentCover>> GetReplayAsync(
         MomentViewer viewer, CancellationToken cancellationToken = default) {
-        var query = Visible(viewer).Where(m => !string.IsNullOrEmpty(m.CoverUrl));
-        // 与 MomentViewer.IsLockedFor 保持一致，在数据库筛选，先排除不可见记录再取 24 张。
-        if (!viewer.IsOwner) {
-            var unlocked = viewer.UnlockedIds?.ToArray() ?? [];
-            query = query.Where(m => string.IsNullOrEmpty(m.Password) || unlocked.Contains(m.Id));
-        }
-
-        var reel = await query.AsNoTracking()
+        var reel = await Readable(viewer).Where(m => !string.IsNullOrEmpty(m.CoverUrl)).AsNoTracking()
             .OrderByDescending(m => m.MomentDate).ThenByDescending(m => m.Id)
             .Take(24)
             .Select(m => new MomentCover(m.Id, m.Slug, m.Title, m.MomentDate, m.CoverUrl!))
@@ -321,6 +346,17 @@ internal class MomentService(
         viewer.IsOwner
             ? db.Moments
             : db.Moments.Where(moment => moment.Status == MomentStatus.Published);
+
+    // Apply the same rule as MomentViewer.IsLockedFor before any matching,
+    // counting, drawing or limiting. An inaccessible text cannot affect hits.
+    private IQueryable<Moment> Readable(MomentViewer viewer) {
+        var query = Visible(viewer);
+        if (viewer.IsOwner) {
+            return query;
+        }
+        var unlocked = viewer.UnlockedIds?.ToArray() ?? [];
+        return query.Where(m => string.IsNullOrEmpty(m.Password) || unlocked.Contains(m.Id));
+    }
 
     private async Task<Dictionary<int, int>> CommentCountsAsync(List<Moment> moments, CancellationToken cancellationToken) {
         if (moments.Count == 0) {

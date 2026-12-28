@@ -9,7 +9,7 @@ export function MomentList({ moments }: { moments: MomentCard[] }) {
     <ol className="archive-list">
       {moments.map(item => (
         <li key={item.id} data-reveal>
-          <Link className="archive-row" to={`/moments/${item.slug}`}>
+          <Link className="archive-row" to={`/moments/${item.slug}`} state={{ fromArchive: true }}>
             <span className="archive-thumb">
               {item.isLocked ? <LockKeyhole /> :
                 <JournalCover id={item.id} src={item.coverThumb || item.coverUrl} />}
