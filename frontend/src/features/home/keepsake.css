@@ -79,9 +79,19 @@ html:has(.keepsake[open]) { overflow: hidden; overscroll-behavior: none }
   .keepsake-options button { font-size: 13px; white-space: nowrap }
 }
 .keepsake-actions { display: flex; gap: 8px }
-.keepsake-actions > * { flex: 1; min-height: 48px; border-radius: 28px; gap: 8px }
+.keepsake-actions > * { flex: 1; min-height: 48px; border-radius: 28px; gap: 8px; white-space: nowrap }
 .keepsake-actions button { border: 1px solid #fff5 }
 .keepsake-actions:has(button) { font-size: 14px }
+.keepsake-actions .ticket-scan,.keepsake-actions .share-print { flex: 0 0 27%; gap: 5px }
+.keepsake[data-revisit] .share-print { flex: 0 0 48px }
+.keepsake[data-revisit] .share-print span { display: none }
+.keepsake-actions .ticket-scan[aria-pressed=true] { color: #ffbe94; border-color: currentColor }
+@media (max-width: 355px), (max-height: 650px) {
+  .keepsake-actions:has(.share-print) { gap: 5px; font-size: 13px }
+  .keepsake-actions .share-print { flex-basis: 44px }
+  .keepsake-actions .share-print span,
+  .keepsake[data-revisit] .keepsake-actions:has(.share-print) > :not(.share-print) svg { display: none }
+}
 .keepsake-save { font-weight: 500; background: #fff9ee; color: #161718 }
 .keepsake-save[aria-disabled=true] { opacity: .55; pointer-events: none }
 .keepsake-box p { font-size: 12px; color: #cabfb5; margin-top: 10px; letter-spacing: .04em; text-align: center }

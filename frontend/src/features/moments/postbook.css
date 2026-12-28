@@ -148,7 +148,10 @@ html:has(.postbook[open]) { overflow: hidden; overscroll-behavior: none }
   box-shadow: 0 12px 55px #0007; -webkit-touch-callout: default;
 }
 .post-result footer { width: 100%; text-align: center }
+.post-result footer div { display: flex; gap: 10px }
+.post-result .share-print { flex: 0 0 32% }
 .post-result footer a {
+  flex: 1;
   display: flex; justify-content: center; align-items: center; gap: 8px; height: 48px;
   background: #fff9ee; color: #191817; border-radius: 28px; font-size: 15px;
 }

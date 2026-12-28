@@ -8,6 +8,40 @@ export const site = {
   loveStartedAt: '2024-02-28', metStartedAt: '2024-01-01',
 };
 
+// Stand in for the phone's native sheet. Keep the files in the test page
+// so the test can compare every byte against the download without sending it.
+export async function mockShare(page) {
+  await page.addInitScript(() => {
+    window.offers = [];
+    window.support = 'files';
+    Object.defineProperties(navigator, {
+      canShare: { value: data => {
+        if (window.support === 'error') throw new Error('Unavailable');
+        return window.support === 'files' && data.files?.every(f => f instanceof File && f.type === 'image/jpeg');
+      } },
+      share: { value: async data => {
+        window.offers.push({ data, active: navigator.userActivation.isActive });
+        if (window.refusal) throw new DOMException('Not shared', window.refusal);
+      } },
+    });
+  });
+}
+
+export async function matchesDownload(page, selector) {
+  return page.evaluate(async selector => {
+    const { data, active } = window.offers.at(-1);
+    const links = [...document.querySelectorAll(selector)];
+    if (!active || Object.keys(data).join() !== 'files' || data.files.length !== links.length) return false;
+    for (const [i, file] of data.files.entries()) {
+      if (file.name !== links[i].download || file.type !== 'image/jpeg') return false;
+      const a = new Uint8Array(await file.arrayBuffer());
+      const b = new Uint8Array(await (await fetch(links[i].href)).arrayBuffer());
+      if (a.length !== b.length || !a.every((byte, j) => byte === b[j])) return false;
+    }
+    return true;
+  }, selector);
+}
+
 // Only serve a compiled checkout and synthetic records. Capture unexpected
 // writes as test failures without sending them to a network or a database.
 export async function journal(t, options = {}) {

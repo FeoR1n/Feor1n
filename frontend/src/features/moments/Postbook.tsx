@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ChevronDown, Download, Printer, X } from 'lucide
 import { api } from '../../lib/api';
 import type { MomentFilter, MomentMonth } from '../../lib/types';
 import { JournalCover } from '../../components/JournalCover';
+import { makePrint, usePrintShare, type PrintImage } from '../../components/usePrintShare';
 import './postbook.css';
 
 const labels = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
@@ -16,7 +17,8 @@ export default function Postbook({ filter, close, select }: Props) {
   const [stamps, setStamps] = useState<MomentMonth[]>();
   const [failed, fail] = useState(false);
   const [retry, again] = useState(0);
-  const [print, preview] = useState<string>();
+  const [print, preview] = useState<PrintImage>();
+  const share = usePrintShare('月份邮册', print);
   const [printing, setPrinting] = useState(false);
   const [problem, setProblem] = useState(false);
   const exposure = useRef<AbortController>();
@@ -39,7 +41,7 @@ export default function Postbook({ filter, close, select }: Props) {
   useLayoutEffect(() => {
     dialog.current!.scrollTop = 0;
     dialog.current!.querySelector('h2')?.focus({ preventScroll: true });
-    return () => { if (print) URL.revokeObjectURL(print); };
+    return () => { if (print) URL.revokeObjectURL(print.url); };
   }, [print]);
 
   const years = [...new Set(stamps?.map(s => s.year))];
@@ -73,7 +75,7 @@ export default function Postbook({ filter, close, select }: Props) {
       const { printYear } = await import('./yearPrint');
       if (controller.signal.aborted) return;
       const image = await printYear(year, sheet, labels, dialog.current!, controller.signal);
-      if (!controller.signal.aborted) preview(URL.createObjectURL(image));
+      if (!controller.signal.aborted) preview(makePrint(image, '月份邮册-' + year + '.jpg'));
     } catch {
       if (!controller.signal.aborted) setProblem(true);
     } finally {
@@ -101,10 +103,13 @@ export default function Postbook({ filter, close, select }: Props) {
           <h2 tabIndex={-1} id="post-title">{year} 年</h2>
           <button type="button" onClick={close} aria-label="合上邮册"><X /></button>
         </header>
-        <img src={print} alt={year + ' 年的月份邮册，可长按保存'} width="1500" height="2220" />
+        <img src={print.url} alt={year + ' 年的月份邮册，可长按保存'} width="1500" height="2220" />
         <footer>
-          <a href={print} download={'月份邮册-' + year + '.jpg'}><Download />保存这一页</a>
-          <p>1500 × 2220 &nbsp; JPG &nbsp; · &nbsp; 也可以长按图片保存</p>
+          <div>
+            <a href={print.url} download={print.name}><Download />保存这一页</a>
+            {share.button}
+          </div>
+          <p role="status">{share.hint ?? '1500 × 2220 JPG　·　也可以长按图片保存'}</p>
         </footer>
       </div> : <div className="post-page">
         <header className="post-title">

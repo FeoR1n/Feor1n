@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { journal, origin, root } from './site.mjs';
+import { journal, origin, root, mockShare, matchesDownload } from './site.mjs';
 
 test('章节目录按需载入，返回上次的位置，手机不启动未打开的冲印室', async t => {
   const { page, requested, errors } = await journal(t);
   await page.goto(origin, { waitUntil: 'networkidle' });
-  assert(!requested.some(url => /Atlas-|atlas-|BlueHour-|medusa-|Studio-/.test(url)));
+  assert(!requested.some(url => /Atlas-|atlas-|BlueHour-|medusa-|Studio-|usePrintShare-/.test(url)));
   await page.tap('.atlas-toggle');
   await page.waitForSelector('.atlas[open]');
   assert.equal(await page.locator('.atlas nav a').count(), 8);
@@ -77,6 +77,7 @@ test('本地选片、四款成片、构图还原和坏图重选均在浏览器�
 
 test('双人屏可对调署名、单独题字，导出的左右两张沿同一条线拼回原图', async t => {
   const { page, tap, errors } = await journal(t, { viewport: { width: 320, height: 568 } });
+  await mockShare(page);
   await page.goto(origin + '/gallery');
   await page.tap('.studio-open');
   await tap('双人屏');
@@ -139,6 +140,15 @@ test('双人屏可对调署名、单独题字，导出的左右两张沿同一�
     assert.equal(await download.failure(), null);
   }
   assert(Math.abs(sheets[0].values[2] - sheets[1].values[0]) <= 2);
+  await tap('分享左右两张壁纸');
+  assert(await matchesDownload(page, '.studio-delivery a'));
+  await tap('返回编辑');
+  await tap('版式');
+  await tap('唱片');
+  await tap('出片');
+  await tap('分享唱片');
+  assert(await matchesDownload(page, '.studio-delivery a'));
+  assert.deepEqual(await page.evaluate(() => window.offers.map(o => o.data.files.length)), [2, 1]);
   await tap('返回编辑');
   await tap('关闭冲印室');
   assert.deepEqual(errors, []);

@@ -1,0 +1,6 @@
+import{c as m,j as i}from"./index-Cs0Dagtc.js";import{b as c}from"./framework-Hrv5hqW9.js";/**
+ * @license lucide-react v0.469.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const x=m("Share",[["path",{d:"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8",key:"1b2hhj"}],["polyline",{points:"16 6 12 2 8 6",key:"m901s6"}],["line",{x1:"12",x2:"12",y1:"2",y2:"15",key:"1p0rca"}]]);function v(t,e){return{name:e,blob:t,url:URL.createObjectURL(t)}}function b(t,e,n){const[r,u]=c.useState(!1),[s,l]=c.useState(),o=c.useMemo(()=>{if(!(!e||typeof navigator.share!="function"||typeof navigator.canShare!="function"))try{const a=(n?[e,n]:[e]).map(({name:y,blob:p})=>new File([p],y,{type:p.type}));if(navigator.canShare({files:a}))return{files:a}}catch{}},[e,n]);async function h(){if(!(!o||r)){u(!0),l(void 0);try{await navigator.share(o)}catch(a){a instanceof DOMException&&a.name==="AbortError"||l(e==null?void 0:e.url)}finally{u(!1)}}}return{button:o&&i.jsxs("button",{className:"share-print",type:"button",onClick:h,"aria-label":"分享"+t,disabled:r,"aria-busy":r,children:[i.jsx(x,{"aria-hidden":"true"}),i.jsx("span",{children:n?"分享两张":"分享"})]}),hint:s&&s===(e==null?void 0:e.url)?"暂时无法分享，请先保存图片":void 0}}export{v as m,b as u};

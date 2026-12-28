@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { journal, origin } from './site.mjs';
+import { journal, origin, mockShare, matchesDownload } from './site.mjs';
 
 const cards = ['first', 'rail', 'walk'].map((name, i) => ({
   id: i + 1, slug: name, title: '海边 ' + name, excerpt: '在海边', mood: '', location: '',
@@ -10,6 +10,7 @@ const result = items => ({ items, page: 1, totalCount: items.length, hasNext: fa
 
 test('月份邮册按需载入，跨年选择、本地出片和翻页都保留筛选条件', async t => {
   const { page, routes, tap, errors, requested } = await journal(t, { viewport: { width: 320, height: 568 } });
+  await mockShare(page);
   routes['/api/moments'] = result(cards);
   const calls = [];
   // Only the local fixture accepts these two shapes of read-only POST.
@@ -55,6 +56,8 @@ test('月份邮册按需载入，跨年选择、本地出片和翻页都保留�
   assert.deepEqual(await img.evaluate(el => [el.naturalWidth, el.naturalHeight]), [1500, 2220]);
   assert.equal(await page.getAttribute('.post-result a', 'download'), '月份邮册-2021.jpg');
   assert.match(await page.getAttribute('.post-result a', 'href'), /^blob:/);
+  await tap('分享月份邮册');
+  assert(await matchesDownload(page, '.post-result a'));
   await page.keyboard.press('Escape');
   await tap('2021 年 6 月，1 篇');
   await page.waitForSelector('.archive-calendar[aria-pressed=true]');

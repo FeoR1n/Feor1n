@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useHref, useNavigate, useParams } from 'react-router-dom';
-import { ArrowUpRight, CalendarDays, Download, X } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Download, ScanLine, X } from 'lucide-react';
+import { makePrint, usePrintShare, type PrintImage } from '../../components/usePrintShare';
 import { useBootstrap } from '../../context/BootstrapContext';
 import { dayNumber, formatDate } from '../../lib/time';
 import type { SiteInfo } from '../../lib/types';
@@ -9,18 +10,18 @@ import { editions, renderKeepsake } from './renderKeepsake';
 import { isCalendarDate, TicketDate } from './TicketDate';
 import './keepsake.css';
 
-type Print = { url: string; qr: { src: string; size: number }; date: string; edition: number; behind?: string };
+type Print = PrintImage & { qr: { src: string; size: number }; date: string; edition: number; behind?: string };
 
 async function prepare(edition: number, site: SiteInfo, date: string, day: number, link: string) {
   const { blob, qr } = await renderKeepsake(edition, site, date, day, link);
-  const url = URL.createObjectURL(blob);
+  const photo = makePrint(blob, '我们的票根-' + date + '-' + editions[edition].name + '.jpg');
   try {
     const image = new Image();
-    image.src = url;
+    image.src = photo.url;
     await image.decode();
-    return { url, qr, edition, date };
+    return { ...photo, qr, edition, date };
   } catch (error) {
-    URL.revokeObjectURL(url);
+    URL.revokeObjectURL(photo.url);
     throw error;
   }
 }
@@ -123,6 +124,7 @@ export default function Keepsake({ site, date: initial, today, startEdition = 0,
   }, [edition, site, date, day, link, attempt, prints]);
 
   const ready = !failed && print?.edition === edition && print.date === date;
+  const share = usePrintShare('票根原图', ready ? print : undefined);
   const back = () => {
     if (editing) setEditing(false);
     else if (zoom) setZoom(false);
@@ -171,13 +173,17 @@ export default function Keepsake({ site, date: initial, today, startEdition = 0,
           ))}
         </div>
         <div className="keepsake-actions">
-          {onVisit && <button type="button" onClick={() => onVisit(item.chapter)}>{item.visit} <ArrowUpRight /></button>}
+          {onVisit ? <button type="button" onClick={() => onVisit(item.chapter)}>{item.visit} <ArrowUpRight /></button>
+            : <button type="button" className="ticket-scan" disabled={!ready} aria-pressed={zoom}
+                onClick={() => setZoom(shown => !shown)}><ScanLine />{zoom ? '票面' : '扫码'}</button>}
           <a className="keepsake-save" aria-disabled={!ready} href={ready ? print.url : undefined}
-            download={'我们的票根-' + date + '-' + item.name + '.jpg'}>
+            download={ready ? print.name : undefined}>
             <Download /> 保存票根
           </a>
+          {share.button}
         </div>
-        <p>{zoom ? '轻点返回票面' : '点二维码放大 · 长按票面保存'}</p>
+        <p role="status">{share.hint ?? (zoom ? '给另一部手机扫 · 轻点返回票面'
+          : onVisit ? '点二维码放大 · 长按票面保存' : '保存后，可在「扫一扫」里选原图')}</p>
       </div>}
     </dialog>
   );

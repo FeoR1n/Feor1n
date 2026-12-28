@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react';
 import { inscription } from '../../components/viewer/notes';
+import { makePrint, usePrintShare, type PrintImage } from '../../components/usePrintShare';
 import { ArrowLeft, ArrowUpRight, Check, Crop, Download, Image, LayoutTemplate, PenLine, X } from 'lucide-react';
 import { useBootstrap } from '../../context/BootstrapContext';
 import { api } from '../../lib/api';
@@ -57,7 +58,7 @@ function Editor({ items, start, close, back }: Exit & { items: Negative[]; start
   const [chosen, setChosen] = useState<string>();
   const [printing, setPrinting] = useState(false);
   const [error, setError] = useState('');
-  const [result, setResult] = useState<string[]>();
+  const [result, setResult] = useState<PrintImage[]>();
   const alive = useRef(true);
   const title = useRef<HTMLHeadingElement>(null);
   const all = slots.map(slot => slot.photo);
@@ -66,6 +67,8 @@ function Editor({ items, start, close, back }: Exit & { items: Negative[]; start
   const { images, error: failed, retry } = useNegatives(all.slice(0, windows.length));
   const site = data!.site;
   const twin = mode === 'twin';
+  const sides = twin ? ['左图', '右图'] : ['图片'];
+  const share = usePrintShare(twin ? '左右两张壁纸' : name, result?.[0], result?.[1]);
   const sheet = twin ? w / 2 : w;
   const names: [string, string] = writing !== '署名' ? ['', '']
     : swap ? [site.boyName, site.girlName] : [site.girlName, site.boyName];
@@ -85,7 +88,7 @@ function Editor({ items, start, close, back }: Exit & { items: Negative[]; start
     title.current!.focus({ preventScroll: true });
     return () => {
       back.current = undefined;
-      result?.forEach(url => URL.revokeObjectURL(url));
+      result?.forEach(({ url }) => URL.revokeObjectURL(url));
     };
   }, [result, back]);
   useEffect(() => {
@@ -123,7 +126,8 @@ function Editor({ items, start, close, back }: Exit & { items: Negative[]; start
       await document.fonts?.load('italic 64px "Tide Italic"').catch(() => {});
       if (!alive.current) return;
       const prints = await develop(proof);
-      if (alive.current) setResult(prints.map(blob => URL.createObjectURL(blob)));
+      if (alive.current) setResult(prints.map((blob, i) => makePrint(blob,
+        name + (twin ? '-' + sides[i] : '') + (writing === '无字' ? '' : '-' + date) + '.jpg')));
     } catch {
       if (alive.current) setError('暂时无法出片，请换一张照片再试');
     } finally {
@@ -137,7 +141,6 @@ function Editor({ items, start, close, back }: Exit & { items: Negative[]; start
   const props = { items, shots: all, active, select, replace, local, sample: items === samples };
   const field = proof?.fields[active];
   const freeze = printing ? { inert: '' } : {};
-  const sides = twin ? ['左图', '右图'] : ['图片'];
   const size = (twin ? '2 × ' : '') + sheet + ' × ' + h;
   return (
     <div className="studio-room" data-ready={!!result} data-mode={mode}>
@@ -151,17 +154,17 @@ function Editor({ items, start, close, back }: Exit & { items: Negative[]; start
       </header>
       {result ? <>
         <div className="studio-output">
-          {result.map((url, i) => <img key={url} src={url} width={sheet} height={h}
+          {result.map(({ url }, i) => <img key={url} src={url} width={sheet} height={h}
             alt={name + (twin ? sides[i] : '成片') + '，长按可以保存'} />)}
         </div>
         <div className="studio-delivery">
           <span>{name} &nbsp; / &nbsp; {size} &nbsp; JPG</span>
-          <div>{result.map((url, i) =>
-            <a key={url} href={url}
-              download={name + (twin ? '-' + sides[i] : '') + (writing === '无字' ? '' : '-' + date) + '.jpg'}>
-              <Download /> 保存{sides[i]}
-            </a>)}</div>
-          <p>{twin ? '可分别长按保存 · 设置锁屏时保持相同缩放' : '也可以长按图片保存'}</p>
+          <div>
+            {result.map(({ url, name: file }, i) =>
+              <a key={url} href={url} download={file}><Download /> 保存{sides[i]}</a>)}
+            {share.button}
+          </div>
+          <p role="status">{share.hint ?? (twin ? '可分别长按保存 · 设置锁屏时保持相同缩放' : '也可以长按图片保存')}</p>
         </div>
       </> : <>
         <div className="studio-table" {...freeze}>

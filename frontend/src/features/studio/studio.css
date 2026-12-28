@@ -203,13 +203,19 @@
 .studio-room[data-mode=twin] .studio-output { gap: 6px; padding-inline: 4% }
 .studio-room[data-mode=twin] .studio-output img { max-width: calc(50% - 3px); height: auto }
 .studio-delivery {
-  grid-template-columns: minmax(0,1fr);
+  grid-template-columns: minmax(0,1fr); container-type: inline-size;
   padding: 15px var(--gutter) calc(17px + env(safe-area-inset-bottom));
   display: grid; justify-items: center; gap: 12px;
 }
-.studio-delivery span { font: 12px var(--film-mono); letter-spacing: .075em }
+.studio-delivery > span { font: 12px var(--film-mono); letter-spacing: .075em }
 .studio-delivery > div { display: flex; justify-content: center; gap: 10px; width: min(100%,390px) }
 .studio-delivery a { color: var(--mat); background: var(--paper); font-weight: 600; border-radius: 30px; flex: 1; height: 50px; font-size: 15px }
+.studio-delivery .share-print { flex: 0 0 32%; border: 1px solid #fff6; border-radius: 30px }
+@container (max-width: 344px) {
+  .studio-delivery > div:has(.share-print) { gap: 6px }
+  .studio-delivery > div:has(.share-print) :is(a,button) { font-size: 13px; gap: 3px }
+  .studio-delivery > div:has(a + a) .share-print svg { display: none }
+}
 .studio-delivery p { color: var(--haze); font-size: 12px }
 @media (max-height: 700px) {
   .studio-head { padding-block: calc(6px + env(safe-area-inset-top)) 3px }

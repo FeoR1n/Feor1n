@@ -3,9 +3,41 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
-import { journal, origin, site } from './site.mjs';
+import { journal, origin, site, mockShare, matchesDownload } from './site.mjs';
 
 const reader = createRequire(import.meta.url).resolve('jsqr');
+
+test('仅在主动点分享后交给系统当前的票根原图，取消或不可用时仍可保存', async t => {
+  const { page, tap, errors } = await journal(t, { viewport: { width: 320, height: 568 } });
+  await mockShare(page);
+  await page.goto(origin);
+  await page.tap('.duet-shutter');
+  await tap('扫码');
+  await page.waitForSelector('.keepsake-qr img');
+  assert.equal(await page.evaluate(() => window.offers.length), 0);
+  await tap('分享票根原图');
+  assert(await matchesDownload(page, '.keepsake-save'));
+  await tap('票面');
+  await tap('浮光');
+  await page.evaluate(() => { window.refusal = 'AbortError'; });
+  await tap('分享票根原图');
+  assert(await matchesDownload(page, '.keepsake-save'));
+  assert.match(await page.getAttribute('.keepsake-save', 'download'), /浮光/);
+  assert.doesNotMatch(await page.innerText('.keepsake-box p'), /无法/);
+  await page.evaluate(() => { window.refusal = 'NotAllowedError'; });
+  await tap('分享票根原图');
+  await page.getByText('暂时无法分享，请先保存图片').waitFor();
+  assert.match(await page.getAttribute('.keepsake-save', 'href'), /^blob:/);
+  for (const [type, edition] of [['text', '夜航'], ['error', '潮汐']]) {
+    await page.evaluate(type => { window.support = type; }, type);
+    await tap(edition);
+    await page.waitForSelector('.keepsake-save[href]');
+    assert.equal(await page.locator('.share-print').count(), 0);
+    assert.match(await page.getAttribute('.keepsake-save', 'download'), new RegExp(edition));
+  }
+  assert.equal(await page.evaluate(() => window.offers.length), 3);
+  assert.deepEqual(errors, []);
+});
 
 async function decode(page, src) {
   return page.evaluate(async url => {
