@@ -486,3 +486,9 @@
   .overture { min-height: 0 }
   .sea-viewport { position: relative }
 }
+
+@media (max-width: 390px) {
+  .print-chapter .chapter-band { gap: 14px }
+  .print-chapter .chapter-link { gap: 4px; font-size: 13px }
+  .print-chapter .chapter-band .plate-label { font-size: 14px; letter-spacing: 0 }
+}

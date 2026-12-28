@@ -3,16 +3,9 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright-core';
+import { journal, origin, site } from './site.mjs';
 
-const root = new URL('../../src/OurStory.Web/wwwroot/', import.meta.url);
 const reader = createRequire(import.meta.url).resolve('jsqr');
-const origin = 'https://journal.test';
-const site = {
-  title: 'Test', description: '', boyName: 'One', girlName: 'Two', colorMode: 'auto',
-  loveStartedAt: '2024-02-28', metStartedAt: '2024-01-01',
-};
 
 async function decode(page, src) {
   return page.evaluate(async url => {
@@ -29,27 +22,7 @@ async function decode(page, src) {
 }
 
 test('四张票根都能从保存的图片和放大码回到原来的日期与票面', async t => {
-  const browser = await chromium.launch(process.env.CHROME_PATH
-    ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
-  t.after(() => browser.close());
-  const page = await browser.newPage({
-    viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true,
-    isMobile: true, reducedMotion: 'reduce', serviceWorkers: 'block',
-  });
-  page.setDefaultTimeout(10_000);
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-  let today = '2024-02-29';
-  await page.route('**/*', route => {
-    const { origin: host, pathname } = new URL(route.request().url());
-    if (host !== origin) return route.abort();
-    if (pathname === '/api/bootstrap') return route.fulfill({ json: { today, site, me: { isOwner: false } } });
-    if (pathname === '/api/home') return route.fulfill({ json: { latestMoments: [] } });
-    if (pathname === '/api/gallery/albums') return route.fulfill({ json: { albums: [] } });
-    if (pathname === '/api/anniversaries') return route.fulfill({ json: { today, next: null } });
-    const path = pathname.startsWith('/spa/') ? pathname.slice(1) : 'spa/index.html';
-    return route.fulfill({ path: fileURLToPath(new URL(path, root)) });
-  });
+  const { page, errors, fixture } = await journal(t);
   await page.goto(origin + '/?source=other#unticketed');
   await page.addScriptTag({ path: reader });
   await page.tap('.duet-shutter');
@@ -92,7 +65,7 @@ test('四张票根都能从保存的图片和放大码回到原来的日期与�
   assert.doesNotMatch(await page.getAttribute('.keepsake-paper > img', 'alt'), /在一起/);
   assert.equal(await decode(page, await page.getAttribute('.keepsake-save', 'href')), origin + '/t/20240101/b');
 
-  today = '2025-03-01';
+  fixture.today = '2025-03-01';
   for (const [i, url] of links.entries()) {
     await page.goto(url);
     await page.waitForSelector('.keepsake-save[href]');

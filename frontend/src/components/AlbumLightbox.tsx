@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Ellipsis, Minimize2, ZoomOut } from 'lucide-react';
+import { StudioOverlay } from '../features/studio/StudioEntry';
 import { prefersReducedMotion } from '../features/motion/useReducedMotion';
 import { PhotoPrint, printFlight, type Photo } from './viewer/PhotoPrint';
 import { Controls, ViewerSheet, type Sheet } from './viewer/PhotoControls';
@@ -233,7 +234,8 @@ export default function AlbumLightbox<T extends Photo>({
       <Controls hint={hint && ready === index} onHintEnd={() => setHint(false)} surface={surface} photo={photo} index={index} total={photos.length} seconds={seconds} previewAt={previewAt}
         flipped={flipped} failed={ready === null} playing={playing} advancing={advancing} show={show} onStep={navigate}
         onZoom={zoom} onPlay={play} onFlip={flip} onFocus={focus} onPause={pause} />
-      {sheet && <ViewerSheet name={sheet} photo={photo} index={index} total={photos.length} seconds={seconds}
+      {sheet === 'studio' ? <StudioOverlay photos={photos} index={index} close={() => setSheet(null)} />
+        : sheet && <ViewerSheet name={sheet} onStudio={() => show('studio')} photo={photo} index={index} total={photos.length} seconds={seconds}
         previewAt={previewAt} onDismiss={() => setSheet(null)} onSelect={n => { setSheet(null); navigate(n - index); }}
         onSpeed={setSeconds} onFocus={() => { rememberFrame(); setSheet(null); setFlipped(false); setFocused(true); }}
         onCaption={onCaption ? value => onCaption(photo, value) : undefined}

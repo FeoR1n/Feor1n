@@ -123,13 +123,23 @@ export default function Keepsake({ site, date: initial, today, startEdition = 0,
   }, [edition, site, date, day, link, attempt, prints]);
 
   const ready = !failed && print?.edition === edition && print.date === date;
+  const back = () => {
+    if (editing) setEditing(false);
+    else if (zoom) setZoom(false);
+    else onClose();
+  };
   return (
     <dialog className="keepsake" ref={dialog} aria-labelledby="keepsake-heading" data-revisit={onVisit && item.code}
+      onKeyDown={event => {
+        if (event.key === 'Escape' && (editing || zoom)) {
+          event.preventDefault();
+          if (!event.repeat) back();
+        }
+      }}
       onCancel={event => {
+        if (!event.cancelable) return onClose();
         event.preventDefault();
-        if (editing) setEditing(false);
-        else if (zoom) setZoom(false);
-        else onClose();
+        back();
       }}
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
       {editing ? <TicketDate site={site} today={today} date={date} done={next => {

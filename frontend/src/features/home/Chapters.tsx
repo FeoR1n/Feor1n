@@ -1,3 +1,4 @@
+import { StudioButton } from '../studio/StudioEntry';
 import { Link } from 'react-router-dom';
 import { Aperture, ArrowDown, ArrowUpRight, CalendarDays, LockKeyhole, PenLine, Play } from 'lucide-react';
 import type { AlbumCard, HomeDates, MomentCard, SiteInfo } from '../../lib/types';
@@ -109,6 +110,7 @@ export function Prints({ albums, failed }: { albums?: AlbumCard[]; failed: boole
     <section id="prints" className="print-chapter" data-scene aria-labelledby="prints-title">
       <div className="chapter-band">
         <h2 id="prints-title" className="plate-label">02 &nbsp; / &nbsp; 相册</h2>
+        <StudioButton className="chapter-link" albumId={albums?.[0]?.id} />
         <Link to="/gallery" className="chapter-link">全部相册 <ArrowUpRight /></Link>
       </div>
       <div className="print-studio">

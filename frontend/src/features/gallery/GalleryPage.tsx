@@ -1,3 +1,4 @@
+import { StudioButton } from '../studio/StudioEntry';
 import { useCallback, useEffect, useState } from 'react';
 import { JournalCover } from '../../components/JournalCover';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -57,7 +58,8 @@ export default function GalleryPage() {
       <header className="film-heading">
         <div><span className="film-kicker" lang="en">STILL FRAMES</span><h1>相册<sup>{data && serial(data.albums.length)}</sup></h1></div>
         <div className="film-controls">
-          {isOwner && <button type="button" onClick={() => setEditing('new')}><Plus />新建相册</button>}
+          <StudioButton albumId={current?.id} />
+          {isOwner && <button type="button" className="add-album" aria-label="新建相册" onClick={() => setEditing('new')}><Plus /><span>新建相册</span></button>}
           {!!current && <button type="button" onClick={() => {
             const next = new URLSearchParams(params);
             if (list) next.delete('view');

@@ -132,7 +132,7 @@ export const api = {
   reel: (signal: AbortSignal) =>
     request<Array<{ albumId: number; albumTitle: string; photo: AlbumPhoto }>>('/api/gallery/reel', { signal }),
   albums: () => request<AlbumListData>('/api/gallery/albums'),
-  album: (id: number) => request<AlbumDetailData>(`/api/gallery/albums/${id}`),
+  album: (id: number, signal?: AbortSignal) => request<AlbumDetailData>(`/api/gallery/albums/${id}`, { signal }),
   createAlbum: (body: { title: string; description?: string }) =>
     request<{ ok: boolean; id?: number; error?: string }>('/api/gallery/albums', {
       method: 'POST',

@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { Check, ChevronDown, Download, Expand, Hand, Pause, Play, SkipBack, SkipForward, Trash2, ZoomIn, Grid2X2, Rotate3d } from 'lucide-react';
+import { Aperture, Check, ChevronDown, Download, Expand, Hand, Pause, Play, SkipBack, SkipForward, Trash2, ZoomIn, Grid2X2, Rotate3d } from 'lucide-react';
 import type { usePaperFinish } from './usePrintLight';
 import { frameNumber, printTitle, type Photo } from './PhotoPrint';
 
-export type Sheet = 'options' | 'queue' | 'caption';
+export type Sheet = 'options' | 'queue' | 'caption' | 'studio';
 interface ControlsProps {
   surface: ReturnType<typeof usePaperFinish>;
   hint: boolean; onHintEnd: () => void;
@@ -80,6 +80,9 @@ export function Controls(props: ControlsProps) {
           </div>
         </div>
         <div className="print-actions">
+          {flipped && <button type="button" className="print-finish" aria-haspopup="dialog" onClick={() => show('studio')}>
+            <Aperture />冲印
+          </button>}
           {!flipped && <button type="button" className="print-finish" onClick={surface.cycle}
             aria-label={'切换相纸，当前' + surface.label} aria-keyshortcuts="g"
             title="切换相纸 (G) · 按住照片拖动查看反光">
@@ -121,8 +124,8 @@ function DownloadLink({ photo, label = false }: { photo: Photo; label?: boolean 
     aria-label={text} title={text}><Download />{label && text}</a>;
 }
 
-export function ViewerSheet({ name, index, total, seconds, photo, previewAt, onDelete, onSpeed, onFocus, onSelect, onDismiss, onCaption }: {
-  name: Sheet; index: number; total: number; seconds: number;
+export function ViewerSheet({ name, index, total, seconds, photo, previewAt, onDelete, onSpeed, onFocus, onSelect, onDismiss, onCaption, onStudio }: {
+  name: Exclude<Sheet, 'studio'>; onStudio: () => void; index: number; total: number; seconds: number;
   photo: Photo; previewAt: (n: number) => string | undefined;
   onDelete?: () => void; onSpeed: (n: number) => void; onFocus: () => void;
   onSelect: (n: number) => void; onDismiss: () => void;
@@ -194,6 +197,7 @@ export function ViewerSheet({ name, index, total, seconds, photo, previewAt, onD
             </button>)}
           </div>}
           <p className="print-tip">点相纸名称切换光面、珠光或哑光。光面和珠光可以按住照片，缓缓拖动看反光。</p>
+          <button type="button" className="make-print" aria-haspopup="dialog" onClick={onStudio}><Aperture />冲印室</button>
           <button type="button" onClick={onFocus}><Expand />全屏看图</button>
           <DownloadLink photo={photo} label />
           {onDelete && <button type="button" className="lightbox-delete" onClick={onDelete}><Trash2 />删除这张照片</button>}

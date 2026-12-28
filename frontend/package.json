@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test:tickets": "node --test tests/tickets.mjs"
+    "test:tickets": "node --test tests/tickets.mjs",
+    "test:ui": "node --test --test-concurrency=1 tests/tickets.mjs tests/studio.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.469.0",

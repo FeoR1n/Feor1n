@@ -1,6 +1,7 @@
 // 相册详情：按年月分组的照片墙、上传、编辑、删除与全屏灯箱。
 // 权限判断、上传/删除接口与灯箱索引语义全部沿用原实现。
 
+import { StudioButton } from '../studio/StudioEntry';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlbumEditor } from './AlbumEditor';
 import { Link, useNavigate, useParams, useLocation } from 'react-router-dom';
@@ -167,6 +168,7 @@ export default function AlbumPage() {
           )}
 
         {data.photos.length > 0 && <div className="film-controls">
+          <StudioButton photos={data.photos} />
           <button type="button" onClick={() => setByMonth(!byMonth)}>
             {byMonth ? <LayoutGrid /> : <CalendarDays />}{byMonth ? '照片墙' : '按月看'}
           </button>

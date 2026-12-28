@@ -283,3 +283,16 @@ body:has(dialog[open]) { overflow: hidden }
 @media (prefers-reduced-motion:no-preference) {
   @starting-style { .stage-print:not(.is-front) { opacity: 0 } }
 }
+
+@media (max-width: 525px) {
+  .film-controls { gap: 10px }
+  .film-controls button { gap: 6px; font-size: 13px; white-space: nowrap }
+  .film-controls .add-album { order: 3; min-width: 44px; justify-content: center; border: 1px solid var(--color-line-light); border-radius: 50% }
+  .add-album span { display: none }
+}
+@media (max-width: 365px) {
+  .gallery-page .film-controls { gap: 6px }
+  .film-heading .studio-open svg { display: none }
+  .gallery-page .film-heading h1 { font-size: 30px }
+  .film-heading h1 sup { padding-left: .35em }
+}

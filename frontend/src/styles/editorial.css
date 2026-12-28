@@ -98,3 +98,13 @@
   .page-intro .meta-line { font-size: 13px }
   .text-link { min-height: 40px }
 }
+
+html:has(.studio[open]) { overflow: hidden; overscroll-behavior: none }
+.studio {
+  margin: 0; border: 0; padding: 0;
+  width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  background: #121319; color: #fff8ec; color-scheme: dark;
+  overscroll-behavior: contain; outline: 0;
+}
+.studio::backdrop { background: #101016 }
+.studio-status { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 80%; text-align: center }
