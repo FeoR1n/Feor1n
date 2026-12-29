@@ -172,6 +172,15 @@ html:has(.lightbox[open]) { overflow: hidden; overscroll-behavior: none }
   justify-self: start; gap: 6px;
 }
 .lightbox .photo-reverse .edit-inscription svg { width: 1.2em }
+.lightbox .print-day {
+  color: #9c391d; font: inherit; font-size: clamp(11px,3.6cqmin,14px);
+  min-height: 40px; margin-block: -10px; white-space: nowrap;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #aa3d2266;
+}
+.lightbox .print-day::after { content: ' ↗'; font: 1.2em var(--font-body) }
+@container (width < 270px) {
+  .print-meta:has(.print-day) > span:last-child { display: none }
+}
 .print-meta { grid-row: 4; color: #74554a; font-size: clamp(9px,3cqmin,13px); flex-wrap: wrap; gap: 5px }
 .lightbox[data-flip=true] .photo-paper { transform: perspective(1400px) rotateY(180deg) }
 .lightbox[data-flip=true] .photo-mount {

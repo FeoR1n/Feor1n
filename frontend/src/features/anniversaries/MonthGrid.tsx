@@ -1,9 +1,10 @@
 import { useRef, type Dispatch, type ReactNode, type SetStateAction, type TouchEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { anniversaryMonth } from '../../lib/api';
 import type { AnniversaryMonth } from '../../lib/types';
 import { LoadingLine } from '../../components/editorial';
+import { DayButton } from '../day/DayButton';
 import { TicketButton } from '../../components/TicketButton';
 import './month.css';
 
@@ -114,7 +115,10 @@ export default function MonthGrid({ data, selected, setSelected, setQuery, pendi
           {selectedCell.records.length ? selectedCell.records.map(record => (
             <Link key={record.id} to={`/anniversaries/${record.id}`}>{record.title}<ChevronRight /></Link>
           )) : <p>当天没有纪念日</p>}
-          <TicketButton date={selectedCell.solarDate} label="印这一天的票根" />
+          <div className="cell-actions">
+            <DayButton date={selectedCell.solarDate}>翻到这一天 <ArrowUpRight /></DayButton>
+            <TicketButton date={selectedCell.solarDate} label="印票根" />
+          </div>
         </div>
       )}
     </section>

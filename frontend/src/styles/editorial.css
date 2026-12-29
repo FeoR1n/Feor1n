@@ -12,6 +12,12 @@
 }
 .text-link svg,.btn svg { width: 17px; height: 17px; transition: transform .22s var(--ease-out) }
 .text-link:hover { color: var(--color-accent-deep) }
+html:has(.day-dialog[open]) { overflow: hidden; overscroll-behavior: none }
+.day-wait { padding: 20px; background: #f7f1e6; color: #261e1a; font-size: 14px }
+.day-link { color: var(--color-accent); display: inline-flex; gap: 5px; align-items: center; padding-block: 8px; margin-block: -8px }
+.day-link svg { width: 15px; height: 15px }
+.cell-actions { margin-top: 12px; display: flex; gap: 0 clamp(10px,4vw,22px); align-items: center; flex-wrap: wrap }
+.cell-actions .day-link { min-height: 44px; margin: 0; font-size: 14px }
 .ticket-button {
   color: var(--color-accent);
   min-height: 44px; display: inline-flex; gap: 7px; align-items: center; justify-content: center;
@@ -20,8 +26,8 @@
 .ticket-button svg { width: 17px; height: 17px }
 .article__tools .ticket-button { margin-left: auto }
 .calendar-day .ticket-button {
-  margin-top: 14px; border: 1px solid var(--color-line-light);
-  padding: 0 16px; border-radius: 24px; color: var(--color-ink);
+  border: 1px solid var(--color-line-light);
+  padding: 0 13px; border-radius: 24px; color: var(--color-ink);
 }
 .ticket-status {
   z-index: var(--z-overlay); position: fixed; inset: auto auto calc(96px + env(safe-area-inset-bottom)) 50%;

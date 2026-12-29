@@ -10,6 +10,7 @@ import { dayNumber, formatDate, formatDateTime } from '../../lib/time';
 import type { CommentNode, MomentDetailData } from '../../lib/types';
 import ArticleBody from '../../components/ArticleBody';
 import { EmptyState, ErrorState, LoadingLine, MetaLine } from '../../components/editorial';
+import { DayButton } from '../day/DayButton';
 import { TicketButton } from '../../components/TicketButton';
 import './detail.css';
 
@@ -165,7 +166,7 @@ export default function MomentDetailPage() {
           </h1>
           <MetaLine
             items={[
-              formatDate(item.momentDate),
+              <DayButton date={item.momentDate}>{formatDate(item.momentDate)} <ArrowUpRight /></DayButton>,
               day > 0 ? `在一起第 ${day} 天` : null,
               item.location || null,
               item.mood || null,

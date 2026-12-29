@@ -7,7 +7,8 @@ import type {
   CalendarData,
   AlbumDetailData,
   AlbumListData,
-  AlbumPhoto,
+  AlbumFrame,
+  DayData,
   HomeData,
   HomeDates,
   MomentDetailData,
@@ -94,6 +95,8 @@ export const api = {
       body: new URLSearchParams({ _: token, 'taps[]': '0' }),
     });
   },
+  day: (date: string, page: number, signal: AbortSignal) =>
+    request<DayData>('/api/day?' + new URLSearchParams({ date, page: String(page) }), { signal, cache: 'no-store' }),
   homeDates: () => request<HomeDates>('/api/anniversaries?summary=true'),
   homeAlbums: () => request<AlbumListData>('/api/gallery/albums?preview=true'),
   home: () => request<HomeData>('/api/home'),
@@ -144,7 +147,7 @@ export const api = {
       body: JSON.stringify({ userName, password, rememberMe }),
     }),
   reel: (signal: AbortSignal) =>
-    request<Array<{ albumId: number; albumTitle: string; photo: AlbumPhoto }>>('/api/gallery/reel', { signal }),
+    request<AlbumFrame[]>('/api/gallery/reel', { signal }),
   albums: () => request<AlbumListData>('/api/gallery/albums'),
   album: (id: number, signal?: AbortSignal) => request<AlbumDetailData>(`/api/gallery/albums/${id}`, { signal }),
   createAlbum: (body: { title: string; description?: string }) =>

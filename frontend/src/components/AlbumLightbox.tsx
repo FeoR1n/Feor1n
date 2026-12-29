@@ -180,7 +180,13 @@ export default function AlbumLightbox<T extends Photo>({
   return createPortal(
     <dialog className="lightbox" ref={dialog} aria-label="照片查看器"
       data-finish={surface.finish} data-focus={immersive} data-zoom={zoomed} data-flip={flipped} data-single={!multiple} data-playing={playing}
-      onCancel={e => { e.preventDefault(); if (sheet) setSheet(null); else close(); }}
+      onCancel={e => {
+        // A photo can open another native dialog. Its cancel event also
+        // travels through this React tree when the dialog uses a portal.
+        if (e.target !== e.currentTarget) return;
+        e.preventDefault();
+        if (sheet) setSheet(null); else close();
+      }}
       onKeyDown={e => {
         if (sheet || e.ctrlKey || e.metaKey || e.altKey || closing.current) return;
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {

@@ -401,8 +401,8 @@
 .return-date small { font: 16px var(--font-body); margin-left: 18px; letter-spacing: .12em }
 .return-date svg { width: 26px; height: 26px }
 .date-pair {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+  display: grid; width: 100%; text-align: left;
+  grid-template-columns: auto 1fr auto auto;
   gap: 26px;
   align-items: baseline;
   border-bottom: 1px solid var(--seam);
@@ -410,6 +410,8 @@
   padding-block: 17px;
   font-size: 14px;
 }
+.date-pair svg { width: 15px; height: 15px; align-self: center; color: #ffad82 }
+.date-pair:is(:hover,:focus-visible) time { color: #ffad82 }
 .date-pair time { font: 13px var(--film-mono); letter-spacing: .05em; color: var(--dim) }
 .date-links { display: flex; gap: 4px 24px; flex-wrap: wrap; justify-content: space-between; margin-top: 12px }
 .moon-chapter { padding-bottom: 0 }

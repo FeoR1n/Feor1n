@@ -1,0 +1,32 @@
+import{j as e,f as u,O as g,a0 as x,A as b,X as N}from"./index-B_KFnb0F.js";import{b as h,L as M}from"./framework-Hrv5hqW9.js";const t=[`火车穿过隧道。
+窗外的群山，
+忽然换成了你。`,`寄这封信的时候，
+海还在往回走。`,`你把伞往我这边移了移。
+雨停以后，
+我才看见你湿了的左肩。`,`我把车票夹进书里。
+从此，翻到那一页，
+就到了海边。`,`窗帘鼓起来，
+又落下去。
+我们在风里读完了半本书。`,`你喊我的名字。
+隔岸的山，
+也学会了。`,`相机里多了一张空椅子。
+想起来了，
+那时你正往我这边跑。`,`退潮后，
+沙滩上有两行脚印，
+一行总在等另一行。`,`你看海的时候，
+我借你的眼镜，
+看了一场小小的日落。`,`巷口的灯坏了三天。
+这三天，
+我们都看得见银河。`,`你睡着以后，
+书还摊在膝上。
+月光替你读了几行。`,`雪下了一夜。
+清早，窗台上只剩下
+你写的半个字。`,`那天走得太慢，
+影子先替我们
+拐过了街角。`,`关了灯，才发现
+天花板上有一小片海。
+是楼下的水映上来的。`,`两只杯子轻轻一碰。
+窗外的雪，
+落得更轻了。`,`录下了三分钟海浪。
+第二分十七秒，
+你笑了一声。`];function R({today:i,day:a,custom:r,partner:c,status:n,send:j,close:p}){const d=h.useRef(null),[l,m]=h.useState(0),f=Math.floor(Date.parse(i)/864e5)+l,o=l===0&&r?r:t[(f%t.length+t.length)%t.length];return e.jsxs(e.Fragment,{children:[e.jsxs("div",{className:"envelope",children:[e.jsxs("div",{className:"postcard",children:[e.jsxs("header",{children:[e.jsxs("div",{children:[e.jsx("time",{dateTime:i,children:u(i)}),e.jsx("h2",{id:"post-heading",children:"寄自海边"})]}),e.jsx("div",{className:"postage","aria-hidden":"true",children:e.jsxs("svg",{viewBox:"0 0 104 58",children:[e.jsx("circle",{cx:"76",cy:"28",r:"25"}),e.jsx("circle",{cx:"76",cy:"28",r:"21"}),e.jsx("path",{d:"M65 29a11 11 0 0 1 22 0M61 29q5-4 10 0t10 0 10 0M65 35q5-4 10 0t10 0M76 13v-3M65 18l-3-3M87 18l3-3"}),[20,27,34].map(s=>e.jsx("path",{d:`M0 ${s}q10-6 18 0t18 0 18 0`},s))]})})]}),e.jsx("div",{ref:d,className:"letter-lines","aria-live":"polite",tabIndex:o.length>60?0:void 0,children:e.jsx("p",{children:o},l)}),e.jsxs("div",{className:"post-signature",children:[e.jsxs("button",{className:"post-shuffle",type:"button",onClick:()=>{var s;(s=d.current)==null||s.scrollTo(0,0),m(v=>v+1)},children:[e.jsx(g,{}),"再拆一封"]}),e.jsxs("span",{children:[a>0&&`第 ${a} 日`," ",e.jsx(x,{})]})]})]}),e.jsx("div",{className:"post-pocket","aria-hidden":"true",children:e.jsx("span",{})}),e.jsx("div",{className:"post-action","aria-live":"polite",children:c?n==="limited"?e.jsx("span",{children:"今天已达上限"}):n==="uncertain"?e.jsx("span",{children:"暂时无法确认是否送达"}):e.jsxs("button",{type:"button",onClick:j,disabled:n!=="idle","data-state":n,children:[e.jsx(x,{"aria-hidden":"true"}),n==="sending"?"正在送出…":n==="sent"?"已寄出":e.jsxs("span",{children:["寄一颗心给 ",e.jsx("strong",{children:c})]})]}):e.jsxs(M,{to:"/moments",children:["翻开点滴 ",e.jsx(b,{})]})})]}),e.jsx("button",{type:"button",className:"post-close","aria-label":"收起信件",onClick:p,children:e.jsx(N,{})})]})}export{R as default};

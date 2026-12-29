@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Play } from 'lucide-react';
+import { DayButton } from '../day/DayButton';
 import { JournalCover } from '../../components/JournalCover';
 import { formatDate } from '../../lib/time';
 import type { AlbumCard, MomentCard } from '../../lib/types';
@@ -61,11 +62,11 @@ export function Verso({ albums, start }: { albums?: AlbumCard[]; start: string }
     <div className="verso" data-scene>
       <div className="verso-copy">
         <p>{cover ? '照片的背面，留给日期。' : '记得最早的那个日子吗？'}</p>
-        <Link className="chapter-link" to={cover ? '/gallery/' + cover.id : '/anniversaries'}>
-          <span>{cover ? cover.title : '初识'}</span><ArrowUpRight />
-        </Link>
+        <DayButton className="chapter-link" date={date}>
+          <span>翻到这一天</span><ArrowUpRight />
+        </DayButton>
       </div>
-      <div className="verso-mark">
+      <div className="verso-mark" aria-hidden="true">
         <div className="sea-stamp" aria-hidden="true">
           {cover ? <JournalCover id={cover.id} src={cover.cover} load="scene" /> : <PaperBoat />}
         </div>

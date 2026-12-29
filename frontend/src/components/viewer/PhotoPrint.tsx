@@ -1,3 +1,4 @@
+import { DayButton } from '../../features/day/DayButton';
 import { inscription, journalText } from './notes';
 import { useState, type CSSProperties, type RefObject } from 'react';
 import { Aperture, LoaderCircle, PenLine, RefreshCw } from 'lucide-react';
@@ -6,6 +7,7 @@ export interface Photo {
   url: string;
   caption?: string | null;
   uploadedAt?: string;
+  uploadedOn?: string;
   takenOn?: string;
   thumb?: string;
 }
@@ -29,6 +31,8 @@ export function PhotoPrint({ photo, source, preview, number, title, mount, flipp
   const [size, setSize] = useState(() => dimensions(source));
   const [brokenPreview, setBrokenPreview] = useState(false);
   const text = inscription(photo);
+  const day = photo.uploadedOn || photo.takenOn;
+  const label = photo.takenOn || (photo.uploadedAt ? '入册  ' + photo.uploadedAt : 'No. ' + frameNumber(number));
   const placeholder = preview && !brokenPreview && status !== 'ready';
   return (
     <div data-print="" className="photo-mount" ref={mount}
@@ -82,7 +86,9 @@ export function PhotoPrint({ photo, source, preview, number, title, mount, flipp
               <PenLine />{photo.caption ? '改题注' : '写题注'}
             </button>}
             <div className="print-meta">
-              <span>{photo.takenOn || (photo.uploadedAt ? '入册  ' + photo.uploadedAt : 'No. ' + frameNumber(number))}</span>
+              {flipped && day ?
+                <DayButton className="print-day" date={day}>{label}</DayButton>
+                : <span>{label}</span>}
               {status === 'ready' && size && <span>{size.w} × {size.h} px</span>}
             </div>
           </div>

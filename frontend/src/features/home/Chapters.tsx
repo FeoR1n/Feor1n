@@ -1,3 +1,4 @@
+import { DayButton } from '../day/DayButton';
 import { Verso } from './Passages';
 import { StudioButton } from '../studio/StudioEntry';
 import { Link } from 'react-router-dom';
@@ -177,8 +178,12 @@ export function Almanac({ site, today, next, owner }: {
             <strong>{next?.isToday ? '今天' : <>{value}<small>{next ? '天后' : '天'}</small></>}</strong>
             <ArrowUpRight />
           </Link>
-          <div className="date-pair"><span>初识</span><time>{formatDate(site.metStartedAt)}</time><span>{met} 天</span></div>
-          <div className="date-pair"><span>相恋</span><time>{formatDate(site.loveStartedAt)}</time><span>{love} 天</span></div>
+          <DayButton className="date-pair" label="翻到初识那天" date={site.metStartedAt}>
+            <span>初识</span><time>{formatDate(site.metStartedAt)}</time><span>{met} 天</span><ArrowUpRight />
+          </DayButton>
+          <DayButton className="date-pair" label="翻到相恋那天" date={site.loveStartedAt}>
+            <span>相恋</span><time>{formatDate(site.loveStartedAt)}</time><span>{love} 天</span><ArrowUpRight />
+          </DayButton>
           <div className="date-links">
             <Link to="/anniversaries" className="chapter-link">所有纪念日 <ArrowUpRight /></Link>
             <TicketButton className="chapter-link" date={today} today={today} label="印一张票根" />

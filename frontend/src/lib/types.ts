@@ -50,6 +50,16 @@ export interface MomentCard {
   url: string;
 }
 
+export type AlbumFrame = { albumId: number; albumTitle: string; photo: AlbumPhoto };
+
+export interface DayData {
+  date: string;
+  notes: Pick<MomentCard, 'id' | 'title' | 'slug' | 'coverThumb'>[];
+  photos: AlbumFrame[];
+  anniversaries: { id: number; title: string; originalDate: string; lunar: boolean }[];
+  hasMore: boolean;
+}
+
 export interface HomeData {
   loveLetter: string;
   latestMoments: MomentCard[];

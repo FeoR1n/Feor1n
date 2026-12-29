@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, CalendarHeart, PenLine } from 'lucide-react';
+import { ArrowUpRight, ArrowLeft, CalendarHeart, PenLine } from 'lucide-react';
 import { useBootstrap } from '../../context/BootstrapContext';
 import moon from '../../assets/tides/moon.webp';
 import { api } from '../../lib/api';
 import { formatDateLong } from '../../lib/time';
 import type { AnniversaryDetailData } from '../../lib/types';
 import ArticleBody from '../../components/ArticleBody';
+import { DayButton } from '../day/DayButton';
 import { TicketButton } from '../../components/TicketButton';
 import { EmptyState, ErrorState, LoadingLine, MetaLine } from '../../components/editorial';
 import '../moments/detail.css';
@@ -88,7 +89,7 @@ export default function AnniversaryDetailPage() {
           </h1>
           <MetaLine
             items={[
-              `${formatDateLong(item.originalDate)}`,
+              <DayButton date={item.originalDate}>{formatDateLong(item.originalDate)} <ArrowUpRight /></DayButton>,
               item.lunarDate ? `农历 ${item.lunarDate}` : null,
               item.repeatYearly ? '每年重复' : null,
               item.isPrivate ? '私密' : null,
