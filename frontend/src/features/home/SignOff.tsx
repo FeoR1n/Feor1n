@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import type { SiteInfo } from '../../lib/types';
 import { formatDate } from '../../lib/time';
 import { ReplyButton } from '../reply/ReplyButton';
-import { PaperBoat } from './Passages';
+import { PaperBoat } from './Opening';
 import './signOff.css';
 
 type Props = {

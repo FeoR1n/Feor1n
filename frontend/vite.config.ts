@@ -11,7 +11,15 @@ export default defineConfig({
     // Keep the shared runtime in the browser's immutable cache when only
     // a chapter, photo layout or illustration changes between releases.
     rollupOptions: {
-      output: { manualChunks: { framework: ['react', 'react-dom', 'react-router-dom'] } },
+      output: {
+        manualChunks: {
+          framework: ['react', 'react-dom', 'react-router-dom'],
+          // The second half, tickets and stationery share these URLs.
+          // Bundle their tiny modules together. Images still load per scene.
+          illustrations: ['dance', 'strand', 'lighthouse', 'moon', 'medusa']
+            .map(name => './src/assets/tides/' + name + '.webp'),
+        },
+      },
     },
   },
   server: {

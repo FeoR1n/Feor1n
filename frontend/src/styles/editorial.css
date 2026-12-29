@@ -18,10 +18,6 @@ html:has(.day-dialog[open]) { overflow: hidden; overscroll-behavior: none }
   min-height: 44px; gap: 7px; white-space: nowrap;
 }
 .reply-open svg { width: 17px; height: 17px }
-.reply-wait {
-  position: fixed; z-index: var(--z-overlay); top: 50%; left: 50%; translate: -50% -50%;
-  background: #f7f1e6; color: #261e1a; padding: 14px 20px; border-radius: 30px; font-size: 14px;
-}
 .day-wait { padding: 20px; background: #f7f1e6; color: #261e1a; font-size: 14px }
 .day-link { color: var(--color-accent); display: inline-flex; gap: 5px; align-items: center; padding-block: 8px; margin-block: -8px }
 .day-link svg { width: 15px; height: 15px }

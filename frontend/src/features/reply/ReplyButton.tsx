@@ -1,11 +1,10 @@
 import { lazy, Suspense, useState } from 'react';
+import { PaperWait } from '../../components/PaperWait';
 import { Feather } from 'lucide-react';
 import type { Draft } from './stationery';
 
 const Reply = lazy(() => import('./Reply').catch(() => ({
-  default: ({ close }: { close: () => void }) => <button className="reply-wait" onClick={close} type="button">
-    信纸暂时没能展开，轻点收起后刷新重试
-  </button>,
+  default: ({ close }: { close: () => void }) => <PaperWait label="信纸暂未载入" close={close} failed />,
 })));
 
 export function ReplyButton({ date, label = '写回信', paper = 0 }: {
@@ -17,9 +16,7 @@ export function ReplyButton({ date, label = '写回信', paper = 0 }: {
   return <>
     <button className="reply-open" type="button" aria-haspopup="dialog" aria-expanded={open}
       onClick={() => setOpen(true)}><Feather aria-hidden="true" />{label}</button>
-    {open && <Suspense fallback={<button className="reply-wait" type="button" onClick={() => setOpen(false)}>
-      正在取信纸，轻点取消
-    </button>}>
+    {open && <Suspense fallback={<PaperWait label="正在取信纸…" close={() => setOpen(false)} />}>
       <Reply date={date.slice(0, 10)} draft={draft} setDraft={setDraft} close={() => setOpen(false)} />
     </Suspense>}
   </>;

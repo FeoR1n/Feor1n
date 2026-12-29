@@ -11,6 +11,7 @@ test('仅在主动点分享后交给系统当前的票根原图，取消或不�
   const { page, tap, errors } = await journal(t, { viewport: { width: 320, height: 568 } });
   await mockShare(page);
   await page.goto(origin);
+  await page.tap('.cover-action');
   await page.tap('.duet-shutter');
   await tap('扫码');
   await page.waitForSelector('.keepsake-qr img');
@@ -57,6 +58,7 @@ test('四张票根都能从保存的图片和放大码回到原来的日期与�
   const { page, errors, fixture } = await journal(t);
   await page.goto(origin + '/?source=other#unticketed');
   await page.addScriptTag({ path: reader });
+  await page.tap('.cover-action');
   await page.tap('.duet-shutter');
   const links = [];
   const editions = [['双人舞', 'd'], ['潮汐', 't'], ['夜航', 'n'], ['浮光', 'b']];

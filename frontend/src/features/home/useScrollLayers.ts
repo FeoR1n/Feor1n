@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 import { isChapter, visitChapter } from './chapterNav';
 
@@ -6,6 +6,33 @@ import { isChapter, visitChapter } from './chapterNav';
 // album rows have arrived. Keep a short trail in memory, including jumps
 // within the same book. Never store journal data or URLs.
 const places = new Map<string, number>();
+
+// The cover, whale and journal are already readable. Start the later pages
+// on first reading intent, still several screens before the album. Chapter
+// links and a restored scroll position must not wait for user interaction.
+export function useBookOpen() {
+  const { key, state, hash, search } = useLocation();
+  const [open, setOpen] = useState(false);
+  const chapter = hash.slice(1) || new URLSearchParams(search).get('chapter') || state?.chapter;
+  const direct = isChapter(chapter) && chapter !== 'cover';
+  const requested = direct || (places.get(key) ?? 0) > 0;
+  useLayoutEffect(() => {
+    if (open) return;
+    if (requested || window.scrollY > 0) return setOpen(true);
+    const begin = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('dialog')) return;
+      setOpen(true);
+    };
+    // Keyboard and assistive scrolling also emit scroll. Avoid loading the
+    // album on an Escape key or a swipe inside the letter on the cover.
+    const events = ['scroll', 'wheel', 'touchmove', 'beforeprint'];
+    for (const type of events) window.addEventListener(type, begin, { passive: true });
+    return () => {
+      for (const type of events) window.removeEventListener(type, begin);
+    };
+  }, [open, requested]);
+  return [open || requested, () => setOpen(true)] as const;
+}
 
 function useReadingPlace(ready: boolean) {
   const { key, state, hash, search } = useLocation();
@@ -18,22 +45,26 @@ function useReadingPlace(ready: boolean) {
     pending.current = navigation === 'POP' && places.has(key)
       ? places.get(key) : isChapter(chapter) ? chapter : navigation === 'PUSH' && !hash ? 0 : undefined;
     const cancel = () => { pending.current = undefined; };
-    if (pending.current !== undefined) {
-      window.addEventListener('wheel', cancel, { passive: true, once: true });
-      window.addEventListener('pointerdown', cancel, { passive: true, once: true });
-      window.addEventListener('keydown', cancel, { once: true });
-    }
+    const keydown = (e: KeyboardEvent) => {
+      // The first End may arrive while the addressable end of the document
+      // is still the journal. Keep its intent until the remaining pages mount.
+      if (e.target instanceof Element && e.target.closest('dialog,input,textarea,[contenteditable]')) return;
+      pending.current = e.key === 'End' && !e.shiftKey ? 'yours' : undefined;
+    };
+    window.addEventListener('wheel', cancel, { passive: true });
+    window.addEventListener('pointerdown', cancel, { passive: true });
+    window.addEventListener('keydown', keydown);
     return () => {
       places.delete(key);
       places.set(key, window.scrollY);
       if (places.size > 16) places.delete(places.keys().next().value!);
       window.removeEventListener('wheel', cancel);
       window.removeEventListener('pointerdown', cancel);
-      window.removeEventListener('keydown', cancel);
+      window.removeEventListener('keydown', keydown);
     };
   }, [key, navigation, hash, search, state]);
   useLayoutEffect(() => {
-    if (ready && pending.current !== undefined) {
+    if ((ready || pending.current === 0 || pending.current === 'cover') && pending.current !== undefined) {
       if (isChapter(pending.current)) {
         visitChapter(pending.current);
       } else if (typeof pending.current === 'number') {
@@ -46,17 +77,21 @@ function useReadingPlace(ready: boolean) {
 
 // Native scroll and links stay in charge. Only the small number of visible
 // layers change, with no React renders or layout reads during a scroll.
-export function useScrollLayers(journalReady: boolean, albumsReady: boolean) {
+export function useScrollLayers(journalReady: boolean, albumsReady: boolean, pagesReady: boolean) {
   const root = useRef<HTMLDivElement>(null);
-  useReadingPlace(journalReady && albumsReady);
+  useReadingPlace(journalReady && albumsReady && pagesReady);
 
+  useEffect(() => {
+    const shell = root.current?.closest('.app-shell');
+    return () => shell?.classList.remove('paper-top', 'paper-bottom', 'reading');
+  }, []);
   useEffect(() => {
     const book = root.current;
     if (!book) return;
     const shell = book.closest<HTMLElement>('.app-shell');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const layers = Array.from(book.querySelectorAll<HTMLElement>('[data-scene]'), node => ({
-      node, top: 0, height: 0, previous: NaN, prepared: false, visible: false,
+      node, top: 0, height: 0, previous: NaN, prepared: false, visible: node.hasAttribute('data-visible'),
     }));
     const print = book.querySelector<HTMLElement>('.print-chapter');
     let paperStart = 0, paperEnd = 0, viewport = 0;
@@ -135,9 +170,8 @@ export function useScrollLayers(journalReady: boolean, albumsReady: boolean) {
       window.removeEventListener('resize', measure);
       reduced.removeEventListener('change', measure);
       cancelAnimationFrame(frame);
-      shell?.classList.remove('paper-top', 'paper-bottom', 'reading');
     };
-  }, [journalReady, albumsReady]);
+  }, [journalReady, albumsReady, pagesReady]);
 
   return root;
 }

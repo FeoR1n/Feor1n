@@ -161,3 +161,35 @@ test('从内页的目录和下一章衔接首页，相册、纪念日与夜航�
   assert.equal(await page.evaluate(() => document.body.scrollWidth), 320);
   assert.deepEqual(errors, []);
 });
+
+test('慢网可取消内层预览或信纸，失败不丢日期也不关闭外层', async t => {
+  const { page, routes, errors } = await journal(t);
+  routes['/api/gallery/albums'].albums = [album];
+  routes['/api/day'] = { ...blank('2024-02-29'), photos: [frame(1)] };
+  await page.goto(origin + '/?chapter=prints', { waitUntil: 'networkidle' });
+  await page.tap('.verso button');
+  await page.waitForSelector('.day-photos');
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  await page.route('**/assets/Reply-*.js', async route => {
+    await pending;
+    await route.fallback();
+  });
+  await page.tap('.day-foot .reply-open');
+  await page.waitForSelector('.paper-wait[open]');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.paper-wait', { state: 'hidden' });
+  release();
+  await page.waitForLoadState('networkidle');
+  assert(!await page.isVisible('.reply-page'));
+  assert(await page.isVisible('.day-photos'));
+  await page.route('**/assets/AlbumLightbox-*.js', route => route.abort());
+  await page.tap('.day-strips button');
+  await page.waitForSelector('.paper-wait[data-failed]');
+  await page.tap('.paper-wait button');
+  await page.waitForSelector('.paper-wait', { state: 'hidden' });
+  assert.equal(await page.inputValue('.day-number input'), '2024-02-29');
+  await page.tap('.day-foot .reply-open');
+  await page.waitForSelector('.reply-page');
+  assert.deepEqual(errors, []);
+});

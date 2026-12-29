@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { LazyLightbox } from '../../components/LazyLightbox';
+import { useEffect, useState } from 'react';
 import { Expand, ImageOff } from 'lucide-react';
 import type { api } from '../../lib/api';
 
@@ -39,16 +40,12 @@ export function ReplayImage({ frame, sharpen }: { frame: Frame; sharpen: boolean
   </>;
 }
 
-const AlbumLightbox = lazy(() => import('../../components/AlbumLightbox'));
-
 export function ReplayPlayer({ photos, index, source, autoplay = false, onIndex, onClose }: {
   photos: Frame[]; index: number; source?: HTMLImageElement | null; autoplay?: boolean;
   onIndex: (index: number) => void; onClose: () => void;
 }) {
-  return <Suspense fallback={<span role="status" className="cast-loading">正在打开…</span>}>
-    <AlbumLightbox title="照片漫游" autoplay={autoplay} index={index}
-      photos={photos.map(item => ({ ...item, caption: item.title, takenOn: item.date }))}
-      thumbnail={item => item.url === photos[index].url ? source : null}
-      onIndex={onIndex} onClose={onClose} />
-  </Suspense>;
+  return <LazyLightbox title="照片漫游" autoplay={autoplay} index={index}
+    photos={photos.map(item => ({ ...item, caption: item.title, takenOn: item.date }))}
+    thumbnail={item => item.url === photos[index].url ? source : null}
+    onIndex={onIndex} onClose={onClose} />;
 }

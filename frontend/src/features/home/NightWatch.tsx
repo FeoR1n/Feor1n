@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { LazyLightbox } from '../../components/LazyLightbox';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Aperture, ArrowUpRight, Expand, RotateCw, X } from 'lucide-react';
 import { api } from '../../lib/api';
@@ -7,7 +8,6 @@ import { prefersReducedMotion } from '../motion/useReducedMotion';
 import lighthouse from '../../assets/tides/lighthouse.webp';
 import './nightWatch.css';
 
-const AlbumLightbox = lazy(() => import('../../components/AlbumLightbox'));
 type Reel = Awaited<ReturnType<typeof api.reel>>;
 
 function NightType() {
@@ -131,12 +131,10 @@ export function NightWatch() {
             </button>}
         </div>
       </div>
-      {current && view && <Suspense fallback={<span className="cast-loading" role="status">正在打开…</span>}>
-        <AlbumLightbox photos={reel.map(item => item.photo)} title={current.albumTitle}
+      {current && view && <LazyLightbox photos={reel.map(item => item.photo)} title={current.albumTitle}
           index={index} onIndex={select} onClose={() => setView(false)}
           thumbnail={photo => photo === current.photo && frame.current?.dataset.frame === String(current.photo.id)
-            ? frame.current : null} />
-      </Suspense>}
+            ? frame.current : null} />}
     </section>
   );
 }

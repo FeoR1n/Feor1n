@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { LazyLightbox } from '../../components/LazyLightbox';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Expand, RefreshCw, X } from 'lucide-react';
 import { JournalCover } from '../../components/JournalCover';
@@ -12,7 +13,6 @@ import type { AlbumFrame, DayData } from '../../lib/types';
 import skiff from '../../assets/tides/skiff.svg';
 import './daySheet.css';
 
-const AlbumLightbox = lazy(() => import('../../components/AlbumLightbox'));
 const months = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
 const first = '0002-01-01';
 const last = '9998-12-31';
@@ -42,10 +42,8 @@ function DayPhotos({ frames }: { frames: AlbumFrame[] }) {
         {Array.from(new Map(frames.map(f => [f.albumId, f.albumTitle])), ([id, title]) =>
           <Link to={'/gallery/' + id} key={id}><span>{title}</span><ArrowUpRight /></Link>)}
       </div>
-      {index !== undefined && <Suspense fallback={<span role="status">正在取照片…</span>}>
-        <AlbumLightbox photos={frames.map(f => f.photo)} title={frames[index].albumTitle}
-          thumbnail={photo => photos.current.get(photo)} index={index} onIndex={show} onClose={() => show(undefined)} />
-      </Suspense>}
+      {index !== undefined && <LazyLightbox photos={frames.map(f => f.photo)} title={frames[index].albumTitle}
+          thumbnail={photo => photos.current.get(photo)} index={index} onIndex={show} onClose={() => show(undefined)} />}
     </section>
   );
 }

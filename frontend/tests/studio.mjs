@@ -37,16 +37,37 @@ test('快速滑到短胶片能显影，跳过锁定的手记，邮戳以站点�
   ];
   await page.goto(origin, { waitUntil: 'networkidle' });
   assert(!requested.includes(cover));
+  assert(!requested.some(p => p.includes('AfterTide-') || p === '/api/gallery/albums'));
+  await page.mouse.wheel(0, 18);
+  await page.waitForFunction(() => document.querySelectorAll('.film-curl img[data-src]:not([src])').length === 3);
   await page.locator('.postscript').evaluate(el => el.scrollIntoView({ block: 'center' }));
   await page.waitForSelector('.film-curl img[src]');
   assert.deepEqual(await page.locator('.film-curl img').evaluateAll(imgs => imgs.map(i => i.getAttribute('src'))),
     [cover, cover, cover]);
   assert.equal(await page.getAttribute('.sea-cancel time', 'datetime'), '2024-02-29');
   assert(!requested.includes('/private.webp'));
+  assert.equal(requested.filter(p => p === '/api/gallery/albums').length, 1);
   await page.goto(origin + '/?chapter=yours');
   await page.waitForFunction(() => document.activeElement?.id === 'yours');
   await page.locator('#yours a[href="/?chapter=cover"]').tap();
   await page.waitForFunction(() => scrollY === 0);
+  assert.deepEqual(errors, []);
+});
+
+test('后半卷暂时断网仍能读手记，从原章节刷新可继续', async t => {
+  const { page, errors } = await journal(t);
+  const url = origin + '/?chapter=duet';
+  const chunk = '**/assets/AfterTide-*.js';
+  await page.route(chunk, route => route.abort());
+  await page.goto(url);
+  const retry = page.locator('.waiting-pages button');
+  await retry.getByText(/刷新/).waitFor();
+  assert(await page.isVisible('.journal-cover'));
+  assert(await page.isVisible('#recent a[href="/moments"]'));
+  await page.unroute(chunk);
+  await retry.tap();
+  await page.waitForFunction(() => document.activeElement?.id === 'duet');
+  assert.equal(page.url(), url);
   assert.deepEqual(errors, []);
 });
 
@@ -198,4 +219,18 @@ test('主程序或旧版章节没有载入时能手动恢复，保留原来的�
   assert.equal(await page.locator('.notfound').count(), 0);
   // Chromium can report the intentionally aborted request via window.onerror.
   assert(!errors.some(s => !/Failed to fetch dynamically imported module.*AlbumPage/.test(s)));
+});
+
+test('只读来信不取后半卷，第一次按 End 能直达落款', async t => {
+  const { page, requested, errors } = await journal(t);
+  await page.goto(origin, { waitUntil: 'networkidle' });
+  await page.tap('.post-open');
+  await page.waitForSelector('.letter-lines');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.post-dialog', { state: 'hidden' });
+  assert(!requested.some(p => p.includes('AfterTide-') || p === '/api/gallery/albums'));
+  await page.keyboard.press('End');
+  await page.waitForFunction(() => document.querySelector('#yours')?.getBoundingClientRect().top < innerHeight / 2);
+  assert.equal(requested.filter(p => p === '/api/gallery/albums').length, 1);
+  assert.deepEqual(errors, []);
 });

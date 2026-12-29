@@ -194,3 +194,6 @@ html:has(.post-dialog[open]) { overflow: hidden }
   .post-open svg { animation: sway-mail .6s .76s ease-in-out 2 }
 }
 @keyframes sway-mail { 25% { transform: rotate(-12deg) } 65% { transform: rotate(11deg) } }
+
+.waiting-pages { min-height: 60svh; display: grid; place-items: center; color: var(--dim); font-size: 15px }
+.waiting-pages button { min-height: 44px; color: #ffb488 }

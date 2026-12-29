@@ -4,31 +4,8 @@ import { DayButton } from '../day/DayButton';
 import { JournalCover } from '../../components/JournalCover';
 import { formatDate } from '../../lib/time';
 import type { AlbumCard, MomentCard } from '../../lib/types';
-import skiff from '../../assets/tides/skiff.svg';
+import { PaperBoat } from './Opening';
 import './passages.css';
-
-// One folded sheet, seen from the shore, at daybreak and on the way back.
-export function PaperBoat() {
-  return (
-    <span className="paper-boat" aria-hidden="true">
-      <img src={skiff} alt="" width="220" height="112" />
-      <img src={skiff} alt="" width="220" height="112" />
-      <i /><i /><i />
-    </span>
-  );
-}
-
-export function Launch() {
-  return (
-    <div className="launch" data-scene aria-hidden="true">
-      <svg viewBox="0 0 600 100" fill="none">
-        <path d="M-80 76Q-25 65 70 67T223 58S310 45 351 57 382 73 500 53 710 45 720 55" />
-        <path d="M150 63q27 2 56-1m143 10q42 2 80-3m45-2q40-5 60-5M327 59q18 4 50 5" />
-      </svg>
-      <PaperBoat />
-    </div>
-  );
-}
 
 export function Postscript({ items, albums }: { items?: MomentCard[]; albums?: AlbumCard[] }) {
   const leaf = items?.filter(item => !item.isLocked).at(-1);

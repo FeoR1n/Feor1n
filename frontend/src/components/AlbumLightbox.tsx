@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Ellipsis, Minimize2, ZoomOut } from 'lucide-react';
 import { StudioOverlay } from '../features/studio/StudioEntry';
@@ -26,7 +26,7 @@ const openFrame = { transform: 'none', clipPath: 'inset(-80px round 0px)', opaci
 
 export default function AlbumLightbox<T extends Photo>({
   title, photos, index, thumbnail, autoplay, onIndex, onClose, onDelete, onCaption,
-}: LightboxProps<T>) {
+}: LightboxProps<T>): ReactElement {
   const dialog = useRef<HTMLDialogElement>(null);
   const shade = useRef<HTMLDivElement>(null);
   const closing = useRef(false);
