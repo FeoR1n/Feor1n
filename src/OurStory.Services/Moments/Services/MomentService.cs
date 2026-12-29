@@ -120,6 +120,17 @@ internal class MomentService(
         return reel;
     }
 
+    public async Task<IReadOnlyList<MomentCover>> GetOnDayAsync(DateOnly date, MomentViewer viewer, int skip, int take,
+        CancellationToken cancellationToken = default) {
+        var (from, until) = clock.DayBounds(date);
+        return await Readable(viewer).AsNoTracking()
+            .Where(m => m.Status == MomentStatus.Published && m.MomentDate >= from && m.MomentDate < until)
+            .OrderByDescending(m => m.MomentDate).ThenByDescending(m => m.Id)
+            .Skip(skip).Take(take)
+            .Select(m => new MomentCover(m.Id, m.Slug, m.Title, m.MomentDate, m.CoverUrl ?? ""))
+            .ToArrayAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<MomentCard>> GetLatestAsync(int count, MomentViewer viewer, CancellationToken cancellationToken = default) {
         var site = await settings.GetAsync(cancellationToken);
 

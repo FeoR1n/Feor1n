@@ -63,19 +63,24 @@ public static class AnniversaryTimeline {
     /// </summary>
     public static bool OccursOn(AnniversaryOccurrence item, DateOnly date) {
         ArgumentNullException.ThrowIfNull(item);
-        if (date < item.OriginalDate) {
+        return OccursOn(item.OriginalDate, item.RepeatYearly, item.CalendarType, date);
+    }
+
+    /// <summary>只判断选定的这一天，无需计算之后一年的日期。</summary>
+    public static bool OccursOn(DateOnly original, bool repeatYearly, AnniversaryCalendarType calendar, DateOnly date) {
+        if (date <= original || !repeatYearly) {
+            return date == original;
+        }
+        if (calendar == AnniversaryCalendarType.Solar) {
+            return InYear(original, date.Year) == date;
+        }
+        var range = new System.Globalization.ChineseLunisolarCalendar();
+        if (original < DateOnly.FromDateTime(range.MinSupportedDateTime) ||
+            date > DateOnly.FromDateTime(range.MaxSupportedDateTime)) {
             return false;
         }
 
-        if (!item.RepeatYearly) {
-            return date == item.OriginalDate;
-        }
-
-        if (item.CalendarType == AnniversaryCalendarType.Solar) {
-            return InYear(item.OriginalDate, date.Year) == date;
-        }
-
-        var originalLunar = ChineseLunarCalendar.FromSolar(item.OriginalDate);
+        var originalLunar = ChineseLunarCalendar.FromSolar(original);
         var dateLunar = ChineseLunarCalendar.FromSolar(date);
         return ChineseLunarCalendar.RecurrenceInYear(originalLunar, dateLunar.Year) == date;
     }

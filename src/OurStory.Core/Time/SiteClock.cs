@@ -62,6 +62,10 @@ public class SiteClock(ActiveConfiguration configuration) {
         return new DateTimeOffset(unspecified, zone.GetUtcOffset(unspecified)).ToUniversalTime();
     }
 
+    /// <summary>站点当地零点至次日零点，按各自的时区偏移换算。夏令时切换当天未必是 24 小时。</summary>
+    public (DateTimeOffset From, DateTimeOffset Until) DayBounds(DateOnly date) =>
+        (ToUtc(date.ToDateTime(TimeOnly.MinValue)), ToUtc(date.AddDays(1).ToDateTime(TimeOnly.MinValue)));
+
     /// <summary>
     /// 某个时刻落在站点时区的哪一天，形如 2026-08-07
     /// </summary>

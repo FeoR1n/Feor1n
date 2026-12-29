@@ -120,6 +120,20 @@ public sealed class MomentSearchTests {
         Assert.Equal(new MomentMonth(2024, 3, 2, 5, "/uploads/5.jpg"), Assert.Single(photos));
     }
 
+    [Fact]
+    public async Task 同日纸页按当地日期只显示当前可读的已发布手记() {
+        await using var harness = SqliteHarness.Create();
+        var service = await Seed(harness.Db);
+        var date = new DateOnly(2024, 3, 1);
+        Assert.Equal(new[] { 5, 4 }, (await service.GetOnDayAsync(date, Guest, 0, 12)).Select(m => m.Id));
+        foreach (var reader in new[] { WithKey, Owner }) {
+            Assert.Equal(new[] { 5, 4, 2 }, (await service.GetOnDayAsync(date, reader, 0, 12)).Select(m => m.Id));
+        }
+        Assert.Equal(4, Assert.Single(await service.GetOnDayAsync(date, Guest, 1, 1)).Id);
+        Assert.Equal(1, Assert.Single(await service.GetOnDayAsync(date.AddDays(-1), Guest, 0, 12)).Id);
+        Assert.Empty(await service.GetOnDayAsync(date.AddDays(1), Owner, 0, 12));
+    }
+
     [Theory]
     [InlineData("_", 4)]
     [InlineData("NORTH_PIER!", 4)]

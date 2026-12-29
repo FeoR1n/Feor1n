@@ -31,6 +31,10 @@ public interface IMomentService {
     Task<IReadOnlyList<MomentMonth>> FindMonthsAsync(
         MomentSearch search, MomentViewer viewer, CancellationToken cancellationToken = default);
 
+    /// <summary>同日纸页只使用已发布且当前可读的标题、链接和封面。</summary>
+    Task<IReadOnlyList<MomentCover>> GetOnDayAsync(
+        DateOnly date, MomentViewer viewer, int skip, int take, CancellationToken cancellationToken = default);
+
     /// <summary>最近 24 张可见封面，按拍摄日期正序放映。</summary>
     Task<IReadOnlyList<MomentCover>> GetReplayAsync(MomentViewer viewer, CancellationToken cancellationToken = default);
 

@@ -65,11 +65,7 @@ public static partial class SpaGalleryEndpoints {
             CancellationToken cancellationToken) => {
                 context.Response.Headers.CacheControl = "private, no-store";
                 var frames = await DrawFramesAsync(db, cancellationToken);
-                return Results.Json(frames.Select(frame => new {
-                    photo = PhotoPayload(frame.Photo, clock, media),
-                    albumId = frame.Photo.AlbumId,
-                    albumTitle = AlbumCopy(frame.Title, frame.Description, frame.HasSamples).Title
-                }));
+                return Results.Json(frames.Select(frame => FramePayload(frame, clock, media)));
             });
 
         _ = app.MapGet("/api/gallery/albums/{id:int}", async (
@@ -306,11 +302,26 @@ public static partial class SpaGalleryEndpoints {
     // 夜航只抽取相册中的照片。先在数据库中抽一小卷，再查对应的相册文字，
     // 不加载相册全集，也不从附件库、点滴或纪念日抽取图片。
     internal static Task<ReelFrame[]> DrawFramesAsync(OurStoryDbContext db, CancellationToken cancellationToken) =>
-        db.AlbumPhotos.AsNoTracking()
-            .OrderBy(_ => EF.Functions.Random()).Take(12)
-            .Select(p => new ReelFrame(p, p.Album!.Title, p.Album.Description,
-                p.Album.Photos.Any(item => item.Url.StartsWith("/gallery-samples/sample-"))))
+        Frames(db.AlbumPhotos.AsNoTracking().OrderBy(_ => EF.Functions.Random()).Take(12))
             .ToArrayAsync(cancellationToken);
+
+    internal static Task<ReelFrame[]> OnDayAsync(OurStoryDbContext db, SiteClock clock, DateOnly date,
+        int skip, int take, CancellationToken cancellationToken) {
+        var (from, until) = clock.DayBounds(date);
+        var photos = db.AlbumPhotos.AsNoTracking().Where(p => p.UploadedAt >= from && p.UploadedAt < until)
+            .OrderByDescending(p => p.UploadedAt).ThenByDescending(p => p.Id).Skip(skip).Take(take);
+        return Frames(photos).ToArrayAsync(cancellationToken);
+    }
+
+    private static IQueryable<ReelFrame> Frames(IQueryable<AlbumPhoto> photos) =>
+        photos.Select(p => new ReelFrame(p, p.Album!.Title, p.Album.Description,
+            p.Album.Photos.Any(item => item.Url.StartsWith("/gallery-samples/sample-"))));
+
+    internal static object FramePayload(ReelFrame frame, SiteClock clock, MediaUrls media) => new {
+        photo = PhotoPayload(frame.Photo, clock, media),
+        albumId = frame.Photo.AlbumId,
+        albumTitle = AlbumCopy(frame.Title, frame.Description, frame.HasSamples).Title
+    };
 
     internal static async Task<IResult> SaveCaptionAsync(
         int id,

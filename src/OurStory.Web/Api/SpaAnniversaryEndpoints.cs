@@ -262,6 +262,28 @@ public static class SpaAnniversaryEndpoints {
     private static IQueryable<Anniversary> Visible(OurStoryDbContext db, bool owner) =>
         db.Anniversaries.AsNoTracking().Where(item => owner || !item.IsPrivate);
 
+    internal static async Task<Anniversary[]> OnDayAsync(OurStoryDbContext db, bool owner, DateOnly date,
+        int skip, int take, CancellationToken cancellationToken) {
+        var candidates = Dates(Visible(db, owner)
+            .Where(a => a.AnniversaryDate == date || a.RepeatYearly && a.AnniversaryDate < date)
+            .OrderByDescending(a => a.AnniversaryDate).ThenByDescending(a => a.Id));
+        var results = new List<Anniversary>();
+        await foreach (var a in candidates.AsAsyncEnumerable().WithCancellation(cancellationToken)) {
+            if (!AnniversaryTimeline.OccursOn(a.AnniversaryDate, a.RepeatYearly, a.CalendarType, date)) {
+                continue;
+            }
+            if (skip > 0) {
+                skip--;
+                continue;
+            }
+            results.Add(a);
+            if (results.Count >= take) {
+                break;
+            }
+        }
+        return [.. results];
+    }
+
     // 首页和月历只取日期字段，封面也不需要。完整故事仅在详情或旧版接口中读取。
     private static IQueryable<Anniversary> Dates(IQueryable<Anniversary> query) =>
         query.Select(item => new Anniversary {
