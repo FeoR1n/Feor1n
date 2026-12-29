@@ -23,6 +23,9 @@ test('章节目录按需载入，返回上次的位置，手机不启动未打�
   await page.waitForFunction(() => document.activeElement.id === 'prints');
   await page.goBack();
   await page.waitForFunction(y => Math.abs(scrollY - y) < 2, y - 30);
+  await page.tap('#blue a[href="/?chapter=yours"]');
+  await page.waitForFunction(() => document.activeElement.id === 'yours');
+  assert(await page.isVisible('#yours .reply-open'));
   assert.deepEqual(errors, []);
 });
 

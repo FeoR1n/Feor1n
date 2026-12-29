@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, Hand, RotateCw } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowDown, Hand, RotateCw } from 'lucide-react';
 import { TicketButton } from '../../components/TicketButton';
 import small from '../../assets/tides/medusa-small.webp';
 import large from '../../assets/tides/medusa.webp';
@@ -47,7 +48,7 @@ export default function BlueHour({ today }: { today: string }) {
       </button>
       <div className="blue-top">
         <h2 id="blue-title">06 &nbsp; / &nbsp; 浮光</h2>
-        <a href="#cover" className="chapter-link">回到封面 <ArrowUp /></a>
+        <Link to="/?chapter=yours" className="chapter-link">翻到落款 <ArrowDown /></Link>
       </div>
       {error && <button type="button" className="blue-retry cast-button" onClick={() => {
         setError(false);

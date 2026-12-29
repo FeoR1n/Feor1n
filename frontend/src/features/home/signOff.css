@@ -52,7 +52,10 @@
 }
 .valediction blockquote { overflow-wrap: anywhere; white-space: pre-line }
 .valediction p + p { margin-top: 20px }
-.valediction cite { color: var(--dim); font-size: .76em }
+.valediction cite {
+  display: inline-block; max-width: 100%; text-wrap: balance;
+  color: var(--dim); font-size: .76em; font-style: normal;
+}
 .signed-by,.sign-actions { display: flex; align-items: center; justify-content: center; gap: 14px }
 .signed-by { margin: 24px auto; color: #ffcfaa; font: 500 clamp(15px,1.48vw,20px) var(--font-body) }
 .signed-by span { max-width: 42%; overflow-wrap: anywhere }

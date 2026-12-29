@@ -3,7 +3,7 @@
 }
 .aside-words p,.verso p,.bearings p,.daybreak p {
   font: 400 clamp(17px,2.1vw,27px)/1.9 var(--font-display);
-  letter-spacing: .05em;
+  letter-spacing: .05em; text-wrap: balance;
 }
 .postscript {
   min-height: clamp(241px,29vw,408px);
