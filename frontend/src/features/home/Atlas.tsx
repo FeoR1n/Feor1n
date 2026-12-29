@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowUpRight, CalendarDays, Play, X } from 'lucide-react';
-import { chapters } from './chapterNav';
+import { chapters, sectionFor } from './chapterNav';
 import './atlas.css';
 
 function here() {
@@ -13,7 +13,8 @@ function here() {
 
 export default function Atlas({ close }: { close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [current] = useState(here);
+  const { pathname } = useLocation();
+  const [current] = useState(() => sectionFor(pathname) ?? here());
 
   useLayoutEffect(() => {
     const el = dialog.current!;

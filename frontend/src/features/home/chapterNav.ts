@@ -12,6 +12,15 @@ export const chapters = [
 
 type Chapter = typeof chapters[number][0];
 
+export function sectionFor(pathname: string) {
+  switch (pathname.split('/')[1]) {
+    case 'moments': return 'recent';
+    case 'gallery': return 'prints';
+    case 'anniversaries': return 'almanac';
+    default: return undefined;
+  }
+}
+
 export function isChapter(id: unknown): id is Chapter {
   return chapters.some(([key]) => key === id);
 }

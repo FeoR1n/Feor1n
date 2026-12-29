@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Heart, RefreshCw, X } from 'lucide-react';
+import { ReplyButton } from '../reply/ReplyButton';
 import { formatDate } from '../../lib/time';
 import type { Delivery } from './SeaLetter';
 import './letter.css';
@@ -58,6 +59,7 @@ export default function LetterPage({ today, day, custom, partner, status, send, 
             lines.current?.scrollTo(0, 0);
             setOffset(n => n + 1);
           }}><RefreshCw />再拆一封</button>
+          <ReplyButton date={today} />
           <span>{day > 0 && `第 ${day} 日`} <Heart /></span>
         </div>
       </div>

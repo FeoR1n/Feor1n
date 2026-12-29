@@ -58,6 +58,9 @@
 .signed-by span { max-width: 42%; overflow-wrap: anywhere }
 .signed-by svg { width: 17px; fill: var(--ember) }
 .sign-actions { color: var(--dim); font-family: var(--font-body) }
+.sign-actions { gap: 26px }
+.sign-actions .reply-open { padding-inline: 22px; color: #161a20; background: var(--salt); border-radius: 28px }
+.sign-actions .reply-open:hover { background: #ffc69e }
 @media (max-width: 860px) {
   .last-tide { --sun: min(60vw,350px); margin-top: 20px }
   .valediction { margin-top: 16px }

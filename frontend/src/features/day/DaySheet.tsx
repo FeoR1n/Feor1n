@@ -6,6 +6,7 @@ import type { Photo } from '../../components/viewer/PhotoPrint';
 import { TicketButton } from '../../components/TicketButton';
 import { useBootstrap } from '../../context/BootstrapContext';
 import { api } from '../../lib/api';
+import { ReplyButton } from '../reply/ReplyButton';
 import { dayNumber, formatDate } from '../../lib/time';
 import type { AlbumFrame, DayData } from '../../lib/types';
 import skiff from '../../assets/tides/skiff.svg';
@@ -157,7 +158,8 @@ export default function DaySheet({ date, close }: { date: string; close: () => v
       </p>
       <Entries date={selected} key={selected} />
       <footer className="day-foot">
-        <TicketButton date={selected} label="印这一天的票根" />
+        <ReplyButton key={selected} date={selected} label="写封信" paper={1} />
+        <TicketButton date={selected} label="印票根" />
       </footer>
     </article>
   );

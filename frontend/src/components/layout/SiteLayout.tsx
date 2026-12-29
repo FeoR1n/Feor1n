@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { useBootstrap } from '../../context/BootstrapContext';
 import { LoadingLine } from '../editorial';
 import { SiteHeader } from './SiteHeader';
+import { NextChapter } from './NextChapter';
 import { MobileNavigation } from './MobileNavigation';
 import { SiteFooter } from './SiteFooter';
 
@@ -68,6 +69,7 @@ export default function SiteLayout() {
         <PageBoundary>
           <Suspense fallback={<div className="boot-loading"><LoadingLine /></div>}>
             <Outlet />
+            <NextChapter />
           </Suspense>
         </PageBoundary>
       </main>

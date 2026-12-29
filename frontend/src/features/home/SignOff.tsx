@@ -2,6 +2,7 @@ import { ArrowUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { SiteInfo } from '../../lib/types';
 import { formatDate } from '../../lib/time';
+import { ReplyButton } from '../reply/ReplyButton';
 import { PaperBoat } from './Passages';
 import './signOff.css';
 
@@ -42,6 +43,7 @@ export function SignOff({ site, today, notes, signatures }: Props) {
           <span>{site.girlName}</span>
         </div>
         <div className="sign-actions">
+          <ReplyButton date={today} label="写一封回信" paper={3} />
           <Link to="/?chapter=cover" className="chapter-link">回到封面 <ArrowUp /></Link>
         </div>
       </div>

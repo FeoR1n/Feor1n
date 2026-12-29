@@ -22,6 +22,8 @@ export function paintWater(ctx: Brush, w: number, h: number) {
   ctx.fillStyle = shaft;
   ctx.fillRect(0, 0, w, h);
   ctx.translate(.8 * w, -.44 * h);
+  // Reach the bottom corner even on the wide letter and landscape screens.
+  const reach = Math.hypot(.8 * w, 1.44 * h) + .07 * w;
   for (let i = 0; i < 81; i++) {
     ctx.save();
     ctx.rotate(random() * 1.5 - .53);
@@ -32,7 +34,7 @@ export function paintWater(ctx: Brush, w: number, h: number) {
     beam.addColorStop(1, '#5edfff00');
     ctx.fillStyle = beam;
     ctx.globalAlpha = .014 + .038 * random();
-    ctx.fillRect(-width, 0, width * 2, h * 1.94);
+    ctx.fillRect(-width, 0, width * 2, reach);
     ctx.restore();
   }
   ctx.translate(-.8 * w, .44 * h);

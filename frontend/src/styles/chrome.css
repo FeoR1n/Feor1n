@@ -130,6 +130,25 @@
   .mobile-nav a { height: 46px; flex-direction: row; gap: 7px }
 }
 
+.atlas-toggle { gap: 6px; font-size: 13px; padding-inline: 4px }
+.atlas-toggle svg { transition: transform .5s var(--ease-out) }
+.atlas-toggle:is(:hover,:focus-visible,[aria-expanded=true]) svg { transform: rotate(63deg) }
+.atlas-status {
+  position: absolute; bottom: -38px; right: 6%;
+  background: #12181f; color: #fff; font-size: 14px; padding: 8px 16px; border-radius: 30px;
+}
+@media (max-width: 375px), (min-width: 861px) and (max-width: 1110px) {
+  .atlas-toggle span { display: none }
+}
+@media (max-width: 350px) {
+  .app-shell .site-header__actions { gap: 0 }
+  .app-shell .account-link { margin-right: 3px; padding: 0 6px }
+  .app-shell .site-header .shore-brand { max-width: 98%; font-size: 21px; gap: 6px }
+}
+@media (min-width: 861px) and (max-width: 980px) {
+  .app-shell .site-header__actions { gap: 3px }
+  .app-shell .account-link { padding-inline: 9px }
+}
 :root { --film-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace; --ember: #ff723d }
 .site-header .shore-brand,.site-footer .shore-brand {
   font-family: Arial,var(--font-body);

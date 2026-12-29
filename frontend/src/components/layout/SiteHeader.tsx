@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { CalendarRange, ChevronDown, Compass, Gift, Menu, MessageCircle, Moon, Sun, UserRound, X } from 'lucide-react';
 import { useBootstrap } from '../../context/BootstrapContext';
+import { sectionFor } from '../../features/home/chapterNav';
 import { NAV_ITEMS } from './navigation';
 
 const Atlas = lazy(() => import('../../features/home/Atlas').catch(() => ({
@@ -18,6 +19,7 @@ const extras = [
 export function SiteHeader({ scrolled, cover }: { scrolled: boolean; cover: boolean }) {
   const { data, themeMode, setThemeMode } = useBootstrap();
   const { pathname } = useLocation();
+  const inBook = pathname === '/' || !!sectionFor(pathname);
   const [open, setOpen] = useState(false);
   const [atlas, setAtlas] = useState(false);
   const header = useRef<HTMLElement>(null);
@@ -65,7 +67,7 @@ export function SiteHeader({ scrolled, cover }: { scrolled: boolean; cover: bool
           ))}
         </nav>
         <div className="site-header__actions">
-          {pathname === '/' && <button type="button" className="chrome-btn atlas-toggle" aria-label="章节目录"
+          {inBook && <button type="button" className="chrome-btn atlas-toggle" aria-label="章节目录"
             aria-haspopup="dialog" aria-expanded={atlas} onClick={() => { setOpen(false); setAtlas(v => !v); }}>
             <Compass /><span>目录</span>
           </button>}
@@ -100,7 +102,7 @@ export function SiteHeader({ scrolled, cover }: { scrolled: boolean; cover: bool
           </div>
         </nav>
       </div>
-      {atlas && pathname === '/' && <Suspense fallback={<span role="status" className="atlas-status">正在展开目录…</span>}>
+      {atlas && inBook && <Suspense fallback={<span role="status" className="atlas-status">正在展开目录…</span>}>
         <Atlas close={() => setAtlas(false)} />
       </Suspense>}
     </header>

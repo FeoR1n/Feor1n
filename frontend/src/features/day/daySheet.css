@@ -104,6 +104,8 @@
 .day-blank p { margin-top: 21px }
 .day-more:not(:empty) { display: grid; place-items: center; font-size: 14px; min-height: 85px; color: var(--pencil) }
 .day-foot { padding-top: 13px; display: flex; justify-content: center; align-items: center; gap: 8px 20px; border-top: 1px dashed var(--rule) }
+.day-foot .reply-open { padding-inline: 18px; border-radius: 25px; background: #272425; color: #fff8ed }
+.day-foot .reply-open:hover { color: #ffbb97 }
 .day-foot .ticket-button { color: var(--cinnabar); font-size: 14px }
 @media (prefers-reduced-motion: no-preference) {
   .day-dialog[open] { animation: leaf-unfold .36s var(--ease-out) }

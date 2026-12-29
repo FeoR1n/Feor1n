@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { journal, origin } from './site.mjs';
+import { journal, origin, mockShare, matchesDownload } from './site.mjs';
 
 const album = { id: 1, title: '路上', photoCount: 2, cover: '/assets/journal/rail-thumb.webp', latestUpload: '2024-02-29' };
 const blank = date => ({ date, notes: [], anniversaries: [], photos: [], hasMore: false });
@@ -95,5 +95,69 @@ test('切日时丢弃上次的迟到响应，出错能重试，也能从相纸�
   await page.keyboard.press('Escape');
   await page.waitForSelector('.day-dialog', { state: 'hidden' });
   assert(await page.isVisible('.lightbox[data-flip=true]'));
+  assert.deepEqual(errors, []);
+});
+
+test('五款信纸按需加载，本机填写和导出，分享只带预览中的原文件', async t => {
+  const { page, requested, errors, tap } = await journal(t);
+  await mockShare(page);
+  await page.goto(origin, { waitUntil: 'networkidle' });
+  assert(!requested.some(p => p.includes('Reply-')));
+  await tap('来信');
+  await tap('写回信');
+  await page.waitForSelector('.reply-page');
+  assert(await page.isDisabled('.reply-confirm'));
+  await tap('借一句');
+  const message = '一起听海 🌊\n上次落在明信片里的那句话，\n今天说给你听。';
+  await page.fill('.reply-page textarea', message);
+  await page.fill('.reply-page input[aria-label="称呼"]', '纸船');
+  await page.fill('.reply-page input[aria-label="落款"]', '微光');
+  assert.equal(await page.getByText('换一句').count(), 0);
+  for (const name of ['日食', '潮汐', '夜航', '双人舞', '浮光']) {
+    await tap(name);
+    assert.equal(await page.inputValue('.reply-page textarea'), message);
+    await tap('预览信纸');
+    const print = page.locator('.reply-finished img');
+    await print.evaluate(img => img.decode());
+    assert.deepEqual(await print.evaluate(img => [img.naturalWidth, img.naturalHeight]), [1440, 2024]);
+    assert.equal(await page.getAttribute('.reply-finished a', 'download'), '海边的信-2024-02-29-' + name + '.jpg');
+    await tap('分享信纸');
+    assert(await matchesDownload(page, '.reply-finished a'));
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.reply-page');
+  }
+  await tap('收起信纸');
+  await page.waitForSelector('.post-dialog[open]');
+  await tap('写回信');
+  assert.equal(await page.inputValue('.reply-page textarea'), message);
+  await page.fill('.reply-page textarea', '晚风\n'.repeat(19));
+  await tap('预览信纸');
+  await page.waitForSelector('.reply-error');
+  await page.fill('.reply-page textarea', '晚风\n'.repeat(10));
+  await tap('预览信纸');
+  assert.equal(await page.locator('.reply-finished img').evaluate(async img => {
+    await img.decode();
+    return img.naturalHeight;
+  }), 2400);
+  await tap('接着写');
+  await tap('收起信纸');
+  await tap('收起信件');
+  assert.deepEqual(await page.evaluate(() => Object.values(localStorage).filter(v => v.includes('纸船'))), []);
+  assert.deepEqual(errors, []);
+});
+
+test('从内页的目录和下一章衔接首页，相册、纪念日与夜航一一对应', async t => {
+  const { page, errors, routes, tap } = await journal(t, { viewport: { width: 320, height: 568 } });
+  routes['/api/gallery/albums'].albums = [album];
+  routes['/api/gallery/albums/1'] = { album, photos: [frame(1).photo] };
+  await page.goto(origin + '/gallery/1');
+  await tap('章节目录');
+  assert.equal(await page.getAttribute('.atlas [aria-current]', 'href'), '/?chapter=prints');
+  await page.tap('.atlas a[href="/?chapter=watch"]');
+  await page.waitForFunction(() => document.activeElement?.id === 'watch');
+  await page.goto(origin + '/gallery?view=index');
+  await page.tap('.next-chapter a');
+  await page.waitForFunction(() => document.activeElement?.id === 'almanac');
+  assert.equal(await page.evaluate(() => document.body.scrollWidth), 320);
   assert.deepEqual(errors, []);
 });
