@@ -198,6 +198,7 @@
   margin-inline: auto;
   padding-block: clamp(28px,4.3vw,82px) clamp(78px,8vw,135px);
 }
+.book-pages { padding-bottom: 0 }
 .book-pages h2 { font: 400 clamp(24px,2.3vw,36px)/1.25 var(--font-display) }
 .loose-leaves { display: flex; justify-content: center; gap: 5%; padding-block: 6% }
 .journal-leaf { flex: 1; max-width: 42%; min-width: 0; perspective: 1120px }
@@ -258,9 +259,9 @@
 }
 .leaf-open { color: #ffab80; font-size: 13px; display: flex; gap: 12px; align-items: center; padding-top: 18px }
 .film-link {
-  display: flex; width: fit-content; gap: 12px;
-  margin-inline: auto; padding: 2px 22px;
-  border: 1px solid #fff6; border-radius: 50px;
+  display: flex; width: fit-content; gap: 10px;
+  margin-top: 8px;
+  color: #ffbb98;
 }
 .film-link svg { width: 14px; height: 14px; fill: currentColor }
 .film-link:hover { color: #ffb084 }
@@ -270,17 +271,18 @@
 
 /* Light table with three real album covers. */
 .print-chapter {
-  background: #f2ece2;
+  --stock: #f2ece2;
+  background: var(--stock);
   color: #1a1b1a;
   --seam: #38332444;
   --dim: #5b544d;
   --ink: #b04216;
-  padding-block: clamp(45px,5vw,82px) clamp(78px,7vw,132px);
-  overflow: clip;
+  padding-block: clamp(65px,6vw,102px) clamp(44px,5vw,96px);
+  position: relative;
   isolation: isolate;
 }
 [data-theme=dark] .print-chapter {
-  background: #1b1920; color: #fcf3ea;
+  --stock: #1b1920; color: #fcf3ea;
   --seam: #ffefe338; --dim: #d6c9bd; --ink: #ff956b;
 }
 .print-chapter .chapter-band,.print-directory { width: var(--folio); margin-inline: auto }
@@ -410,9 +412,7 @@
 }
 .date-pair time { font: 13px var(--film-mono); letter-spacing: .05em; color: var(--dim) }
 .date-links { display: flex; gap: 4px 24px; flex-wrap: wrap; justify-content: space-between; margin-top: 12px }
-.moon-chapter blockquote { overflow-wrap: anywhere; max-width: 42em; margin: 10% auto 0; text-align: center; white-space: pre-line; font: 400 clamp(18px,2.1vw,27px)/1.9 var(--font-display) }
-.moon-chapter p + p { margin-top: 20px }
-.moon-chapter cite { color: var(--dim); font-size: .7em }
+.moon-chapter { padding-bottom: 0 }
 
 @media (min-width: 861px) {
   .print-chapter { padding-top: max(95px,7vw) }

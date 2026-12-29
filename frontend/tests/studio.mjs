@@ -9,7 +9,7 @@ test('章节目录按需载入，返回上次的位置，手机不启动未打�
   assert(!requested.some(url => /Atlas-|atlas-|BlueHour-|medusa-|Studio-|usePrintShare-/.test(url)));
   await page.tap('.atlas-toggle');
   await page.waitForSelector('.atlas[open]');
-  assert.equal(await page.locator('.atlas nav a').count(), 8);
+  assert.equal(await page.locator('.atlas nav a').count(), 9);
   await page.tap('.atlas a[href="/?chapter=blue"]');
   await page.waitForFunction(() => document.querySelector('.blue-lights')?.width > 300);
   assert(!requested.some(url => /Studio-|humpback-|lighthouse-/.test(url)));
@@ -23,6 +23,30 @@ test('章节目录按需载入，返回上次的位置，手机不启动未打�
   await page.waitForFunction(() => document.activeElement.id === 'prints');
   await page.goBack();
   await page.waitForFunction(y => Math.abs(scrollY - y) < 2, y - 30);
+  assert.deepEqual(errors, []);
+});
+
+test('快速滑到短胶片能显影，跳过锁定的手记，邮戳以站点的入册日为准', async t => {
+  const { page, routes, errors, requested } = await journal(t);
+  const cover = '/assets/journal/rail-thumb.webp';
+  const entry = { id: 1, title: '南下', slug: 'south', momentDate: '2024-02-28', coverUrl: cover };
+  routes['/api/home'].latestMoments = [entry, { ...entry, id: 2, isLocked: true, coverUrl: '/private.webp' }];
+  routes['/api/gallery/albums'].albums = [
+    { id: 7, title: '窗景', cover, latestUpload: '2024-02-29', photoCount: 1 },
+    { id: 8, title: '林深', cover, latestUpload: '2024-02-27', photoCount: 1 },
+  ];
+  await page.goto(origin, { waitUntil: 'networkidle' });
+  assert(!requested.includes(cover));
+  await page.locator('.postscript').evaluate(el => el.scrollIntoView({ block: 'center' }));
+  await page.waitForSelector('.film-curl img[src]');
+  assert.deepEqual(await page.locator('.film-curl img').evaluateAll(imgs => imgs.map(i => i.getAttribute('src'))),
+    [cover, cover, cover]);
+  assert.equal(await page.getAttribute('.sea-cancel time', 'datetime'), '2024-02-29');
+  assert(!requested.includes('/private.webp'));
+  await page.goto(origin + '/?chapter=yours');
+  await page.waitForFunction(() => document.activeElement?.id === 'yours');
+  await page.locator('#yours a[href="/?chapter=cover"]').tap();
+  await page.waitForFunction(() => scrollY === 0);
   assert.deepEqual(errors, []);
 });
 

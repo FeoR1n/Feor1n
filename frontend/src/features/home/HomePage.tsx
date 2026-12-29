@@ -1,8 +1,10 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { api } from '../../lib/api';
 import { useBootstrap } from '../../context/BootstrapContext';
+import { SignOff } from './SignOff';
 import { Duet } from './Duet';
 import { NightWatch } from './NightWatch';
+import { Bearings, Daybreak, Launch, Postscript, Undertow } from './Passages';
 import { Orbit } from './Orbit';
 import { Almanac, Overture, Pages, Prints } from './Chapters';
 import { useScrollLayers } from './useScrollLayers';
@@ -78,21 +80,28 @@ export default function HomePage() {
   const { site, me } = data;
   const today = dates?.today ?? data.today ?? new Date().toLocaleDateString('sv-SE');
   const message = customText(journal?.loveLetter) || customText(site.dailyNote);
-  const notes = [site.homeSentence, site.dailyNote, journal?.loveLetter].map(customText).filter((text): text is string => !!text);
+  // The daily letter already appears inside the envelope on the cover.
+  const notes = [...new Set([site.homeSentence, site.dailyNote].map(customText)
+    .filter((text): text is string => !!text && text !== message))];
   const signatures = [[site.boyName, site.boySentence], [site.girlName, site.girlSentence]]
     .filter(([, text]) => customText(text));
 
   return (
     <div ref={book} className="home-book">
       <Orbit site={site} me={me} today={today} message={message} />
+      <Launch />
       <Overture />
       <Pages items={journal?.latestMoments} failed={failed} owner={me.isOwner} />
-      <Prints albums={albums?.albums} failed={albumsFailed} />
-      <Almanac site={site} today={today} next={dates?.next} owner={me.isOwner}
-        notes={notes} signatures={signatures} />
+      <Postscript items={journal?.latestMoments} albums={albums?.albums} />
+      <Prints start={site.metStartedAt} albums={albums?.albums} failed={albumsFailed} />
+      <Almanac site={site} today={today} next={dates?.next} owner={me.isOwner} />
+      <Bearings />
       <NightWatch />
+      <Daybreak />
       <Duet site={site} today={today} />
+      <Undertow />
       <BlueChapter today={today} />
+      <SignOff site={site} today={today} notes={notes} signatures={signatures} />
     </div>
   );
 }

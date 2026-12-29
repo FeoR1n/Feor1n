@@ -1,6 +1,7 @@
+import { Verso } from './Passages';
 import { StudioButton } from '../studio/StudioEntry';
 import { Link } from 'react-router-dom';
-import { Aperture, ArrowDown, ArrowUpRight, CalendarDays, LockKeyhole, PenLine, Play } from 'lucide-react';
+import { Aperture, ArrowDown, ArrowUpRight, CalendarDays, LockKeyhole, PenLine } from 'lucide-react';
 import type { AlbumCard, HomeDates, MomentCard, SiteInfo } from '../../lib/types';
 import { dayNumber, formatDate, formatMonthDay } from '../../lib/time';
 import { JournalCover } from '../../components/JournalCover';
@@ -45,7 +46,7 @@ export function Overture() {
         <div className="sea-surface" aria-hidden="true"><img data-src={ocean} alt="" decoding="async" /></div>
         <img className="companion" data-src={companion} alt="" width="300" height="112" decoding="async" />
         <div className="sea-poster">
-          <div className="sea-legend"><span>01 &nbsp; / &nbsp; 手记</span><i /><span lang="en">FIELD NOTES</span></div>
+          <div className="sea-legend"><span>01 &nbsp; / &nbsp; 潮汐</span><i /><span lang="en">FIELD NOTES</span></div>
           <h2 className="sr-only" id="tide-title" lang="en">Tidal Notes</h2>
           <Tidal />
           <img className="swimmer" data-src={whale} data-srcset={smallWhale + ' 850w, ' + whale + ' 1536w'}
@@ -54,7 +55,7 @@ export function Overture() {
           <span aria-hidden="true" className="ink-title">Notes</span>
         </div>
         <div className="sea-coda">
-          <p>海风一吹，<br />纸就翻回那一天。</p>
+          <p>写到海边时，<br />纸上也起了潮。</p>
           <a href="#recent" className="chapter-link">读手记 <ArrowDown /></a>
         </div>
       </div>
@@ -91,10 +92,9 @@ export function Pages({ items, failed, owner }: { items?: MomentCard[]; failed: 
         <Link to="/moments" className="chapter-link">全部点滴 <ArrowUpRight /></Link>
       </div>
       {failed ? <ErrorState description="暂时无法读取点滴。" onRetry={() => window.location.reload()} />
-        : !items ? <LoadingLine /> : items.length ? <>
+        : !items ? <LoadingLine /> : items.length ? (
           <div className="loose-leaves">{items.map((item, index) => <Leaf key={item.id} item={item} number={index + 1} />)}</div>
-          <Link to="/replay" className="film-link"><Play /> 照片漫游</Link>
-        </> : (
+        ) : (
           <div className="blank-page">
             <p>第一页，留给今天。</p>
             {owner ? <a className="chapter-link" href="/admin/moments/edit">写下第一篇 <ArrowUpRight /></a>
@@ -105,7 +105,7 @@ export function Pages({ items, failed, owner }: { items?: MomentCard[]; failed: 
   );
 }
 
-export function Prints({ albums, failed }: { albums?: AlbumCard[]; failed: boolean }) {
+export function Prints({ albums, failed, start }: { albums?: AlbumCard[]; failed: boolean; start: string }) {
   return (
     <section id="prints" className="print-chapter" data-scene aria-labelledby="prints-title">
       <div className="chapter-band">
@@ -147,13 +147,13 @@ export function Prints({ albums, failed }: { albums?: AlbumCard[]; failed: boole
           </Link>
         ))}
       </div>
+      <Verso albums={albums} start={start} />
     </section>
   );
 }
 
-export function Almanac({ site, today, next, owner, notes, signatures }: {
+export function Almanac({ site, today, next, owner }: {
   site: SiteInfo; today: string; next?: HomeDates['next']; owner: boolean;
-  notes: string[]; signatures: string[][];
 }) {
   const love = dayNumber(site.loveStartedAt, today);
   const met = dayNumber(site.metStartedAt, today);
@@ -186,12 +186,6 @@ export function Almanac({ site, today, next, owner, notes, signatures }: {
           </div>
         </div>
       </div>
-      {(notes.length > 0 || signatures.length > 0) && (
-        <blockquote>
-          {notes.map((note, i) => <p key={i}>{note}</p>)}
-          {signatures.map(([name, text], i) => <p key={i}>{text} <cite>— {name}</cite></p>)}
-        </blockquote>
-      )}
     </section>
   );
 }

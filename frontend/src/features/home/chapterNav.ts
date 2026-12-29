@@ -7,6 +7,7 @@ export const chapters = [
   ['watch', '04', '夜航', 'Night signal'],
   ['duet', '05', '双人舞', 'Two of us'],
   ['blue', '06', '浮光', 'Blue hour'],
+  ['yours', '07', '落款', 'Yours,'],
 ] as const;
 
 type Chapter = typeof chapters[number][0];

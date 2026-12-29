@@ -6,10 +6,9 @@ import './atlas.css';
 
 function here() {
   const mid = document.documentElement.clientHeight * .5;
-  return chapters.find(([id]) => {
-    const box = document.getElementById(id)?.getBoundingClientRect();
-    return box && box.top <= mid && box.bottom > mid;
-  })?.[0] ?? 'cover';
+  // Unnumbered transitions belong to the chapter that leads into them.
+  return [...chapters].reverse().find(([id]) =>
+    (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= mid)?.[0] ?? 'cover';
 }
 
 export default function Atlas({ close }: { close: () => void }) {
@@ -41,9 +40,9 @@ export default function Atlas({ close }: { close: () => void }) {
           {chapters.map(([id, no, title, english], i) =>
             <Link key={id} to={'/?chapter=' + id} aria-current={current === id ? 'location' : undefined}
               onClick={event => { if (!event.metaKey && !event.ctrlKey && !event.shiftKey) close(); }}
-              style={{ '--order': i, '--thumb': (i * 100 / (chapters.length - 1)) + '%' } as CSSProperties}>
+              style={{ '--order': i, '--thumb': (i * 100 / 7) + '%' } as CSSProperties}>
               <small aria-hidden="true">{no}</small>
-              <span aria-hidden="true" className="atlas-still" />
+              <span aria-hidden="true" className="atlas-still" data-view={id} />
               <span className="atlas-name">{title}</span>
               <em lang="en">{english}</em>
               {current === id ? <i aria-label="当前章节" /> : <ArrowUpRight />}

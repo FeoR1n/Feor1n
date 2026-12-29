@@ -99,7 +99,9 @@ export function useScrollLayers(journalReady: boolean, albumsReady: boolean) {
         // Leave the first screen's bandwidth entirely to the eclipse.
         // The empty album sleeve can already be visible when covers arrive.
         // Recheck newly inserted images whenever a data source settles.
-        const nearby = offset > -Math.min(viewport * .55, 510) && offset < height + viewport * .12;
+        // A short spread can land in the middle of the viewport after a jump
+        // or a fast fling without ever touching the bottom loading band.
+        const nearby = inside || (offset <= 0 && offset > -Math.min(viewport * .55, 510));
         if (!layer.prepared && nearby && (node.id !== 'tide' || y > 0)) {
           layer.prepared = true;
           node.setAttribute('data-ready', '');

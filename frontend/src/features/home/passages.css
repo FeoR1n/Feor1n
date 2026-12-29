@@ -1,0 +1,197 @@
+/* The passages live in normal scroll flow. They borrow the same measured
+   scroll distance as the photographs, with no extra frame loop. */
+.paper-boat {
+  display: block; position: absolute; width: clamp(66px,10vw,152px);
+  aspect-ratio: 220 / 112; pointer-events: none;
+}
+.paper-boat img { width: 100%; height: 100% }
+.paper-boat img + img {
+  position: absolute; top: 85%; left: 0;
+  transform: scaleY(-1);
+  mask-image: linear-gradient(transparent 10%, #0005 85%, transparent);
+  clip-path: polygon(0 0,100% 0,100% 58%,5% 70%,80% 64%,84% 76%,27% 83%,95% 80%,97% 100%,0 100%);
+}
+.paper-boat i {
+  position: absolute; left: -26%; bottom: 4%; width: 151%; height: 13%;
+  border: 1px solid #ffd6a780; border-radius: 50%; transform: rotate(-2deg);
+  mask-image: linear-gradient(105deg,transparent,#000 22%,transparent 62%,#000 89%,transparent);
+}
+.paper-boat i + i { left: 18%; bottom: -9%; width: 90%; height: 18%; transform: rotate(2deg); opacity: .67 }
+.paper-boat i:last-child { left: -43%; bottom: -30%; width: 130%; opacity: .46 }
+.launch {
+  position: relative; z-index: 1;
+  height: clamp(90px,10vw,154px);
+  margin-block: -2px -63px;
+  pointer-events: none;
+  background: linear-gradient(var(--midnight) 26%,transparent);
+}
+.launch svg {
+  position: absolute; left: 50%; translate: -50% -7%; width: min(100%,880px); height: 100%;
+  overflow: visible; stroke: #f5d8ad57; stroke-width: .8;
+  mask-image: linear-gradient(90deg,transparent,#000 20% 84%,transparent);
+}
+.launch .paper-boat {
+  width: clamp(53px,7.2vw,112px); bottom: 44%; left: 50%;
+  transform: translate(calc(48% + 20vw * var(--drift)),calc(23% * var(--drift))) rotate(calc(7deg * var(--drift)));
+}
+
+.postscript,.verso,.bearings {
+  width: min(var(--folio),940px); margin-inline: auto; position: relative;
+}
+.aside-words p,.verso p,.bearings p,.daybreak p {
+  font: 400 clamp(17px,2.1vw,27px)/1.9 var(--font-display);
+  letter-spacing: .05em;
+}
+.postscript {
+  min-height: clamp(241px,29vw,408px);
+  display: flex; align-items: start; isolation: isolate;
+  padding-top: 3.5%; gap: 6%;
+}
+.postscript .ink-title {
+  position: relative;
+  font-size: clamp(72px,13vw,160px);
+  transform: rotate(-13deg) translateY(calc(16% * var(--drift)));
+  color: #ffb186;
+}
+.aside-words { padding-top: 2.5%; position: relative; z-index: 1 }
+.film-curl {
+  --unit: clamp(88px,13vw,184px);
+  display: flex; gap: 5px;
+  position: absolute; left: 37%; bottom: -5%; padding: 17px 8px;
+  background: #231817;
+  border-block: 1px solid #815844;
+  transform: perspective(980px) translate3d(calc(-14% * var(--drift)),0,calc(-310px * var(--entering))) rotateZ(-13deg) rotateY(calc(26deg * var(--drift)));
+  transform-origin: left bottom;
+  pointer-events: none;
+}
+.film-curl::before,.film-curl::after {
+  content: ''; height: 8px; position: absolute; left: 6px; right: 6px; top: 4px;
+  background: radial-gradient(ellipse 4px 5px at 50%,var(--midnight) 79%,#5e493f 94%,transparent 100%) 0 0/14px 8px;
+}
+.film-curl::after { top: auto; bottom: 4px }
+.film-curl > div { width: var(--unit); aspect-ratio: 1.42; background: #351e18; overflow: hidden }
+.film-curl img { width: 100%; height: 100%; object-fit: cover; opacity: .92 }
+.film-curl .unexposed {
+  background: linear-gradient(90deg,#543023,#331e1b);
+  padding: 4% 0 0 4%; color: #e4996a; font: 12px var(--film-mono);
+}
+
+.print-chapter::before,.print-chapter::after {
+  --edge: clamp(19px,2.8vw,42px);
+  content: ''; position: absolute; width: 104%; left: -2%; height: var(--edge); top: 1px;
+  background: var(--stock);
+  mask: url('../../assets/tides/deckle.svg') 50% 0 / min(100%,700px) 100% repeat-x;
+  transform: translateY(-100%);
+}
+.print-chapter::after { top: auto; bottom: 1px; transform: translateY(100%) rotate(180deg) }
+.verso {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-block: clamp(48px,6vw,96px) 22px;
+}
+.verso-copy { min-width: 0 }
+.verso-copy .chapter-link { max-width: 100%; color: var(--ink); margin-top: 6px }
+.verso-copy .chapter-link span { text-overflow: ellipsis; overflow: hidden }
+.verso-copy svg { flex-shrink: 0 }
+.verso-mark {
+  position: relative; width: clamp(132px,31%,238px); aspect-ratio: 1.38; flex-shrink: 0;
+  transform: translate3d(0,calc(16% * var(--entering)),0) rotate(calc(9deg - 19deg * var(--drift)));
+}
+.sea-stamp {
+  position: absolute; right: 2%; top: 0; width: 65%; aspect-ratio: .92; padding: 7%;
+  background: #fffaf0;
+  mask: radial-gradient(circle at 3px 3px,transparent 2px,black 2.65px) -3px -3px / 8px 8px round,
+    linear-gradient(#000 0 0) center / calc(100% - 7px) calc(100% - 7px) no-repeat;
+  transform: rotate(11deg);
+}
+.sea-stamp > img,.sea-stamp .paper-boat {
+  background: linear-gradient(152deg,#d88a5e,#424b5b 55%,#091527);
+  width: 100%; height: 100%; object-fit: cover; position: relative;
+}
+.sea-stamp .paper-boat img:first-child { width: 66%; height: auto; position: absolute; top: 30%; left: 17% }
+.sea-stamp .paper-boat img + img,.sea-stamp .paper-boat i { display: none }
+.sea-cancel {
+  position: absolute; bottom: -10%; right: 51%; width: 119%; aspect-ratio: 2;
+  font: 700 clamp(10px,1.45vw,15px)/1 var(--film-mono); color: var(--ink);
+  transform: rotate(-13deg);
+}
+.sea-cancel svg { width: 100%; stroke: currentColor; stroke-width: 1.7 }
+.sea-cancel svg path:nth-of-type(n+2) { transform-origin: 50% 50%; transform: scaleX(.69) }
+.verso-copy { max-width: 52% }
+.sea-cancel time,.sea-cancel small { position: absolute; left: 75%; top: 50%; translate: -50% -50% }
+.sea-cancel time { background: var(--stock); padding: .4em .2em .25em }
+.sea-cancel small { top: 74%; font-size: .9em; letter-spacing: .15em; white-space: nowrap }
+[data-theme=light] .sea-cancel { color: #a33113 }
+[data-theme=dark] .sea-cancel { color: #ffc9a3; text-shadow: 0 1px 3px #341606 }
+@media (max-width: 860px) {
+  .postscript { padding-top: 6px; padding-bottom: max(121px,20vw); gap: 8%; min-height: 0 }
+  .postscript .ink-title { font-size: 16vw }
+  .film-curl { left: 21%; bottom: -8%; --unit: min(25vw,136px); padding-block: 12px; gap: 3px }
+  .film-curl::before,.film-curl::after { height: 5px; top: 3px; background-size: 11px 6px }
+  .film-curl::after { top: auto; bottom: 3px }
+  .verso p { max-width: 7em }
+  .sea-cancel svg path:nth-of-type(n+2) { transform: scaleX(.43) }
+  .verso-mark { width: clamp(132px,37vw,204px) }
+  .sea-cancel { font-size: clamp(9px,2.55vw,14px) }
+}
+@media (max-width: 374px) {
+  .aside-words p,.verso p,.bearings p,.daybreak p { font-size: 15px }
+  .postscript { gap: 6% }
+  .verso-mark { width: 120px }
+}
+
+/* The date orbit opens into a sea chart and the first light of dawn. */
+.bearings {
+  height: clamp(184px,24vw,305px);
+  display: grid; justify-content: end; align-content: center;
+  overflow: visible;
+}
+.bearings svg,.undertow svg {
+  position: absolute; top: 50%; left: 50%; translate: -50% -50%;
+  width: 110%; overflow: visible;
+}
+.bearings svg { stroke: #ffbb8b; stroke-width: .7; transform: translateX(calc(9% * var(--drift))) }
+.bearings svg > path:first-child { stroke-dasharray: 1; stroke-dashoffset: calc(.95 * var(--entering)); opacity: .62 }
+.bearings svg > path + path { opacity: .4; stroke-dasharray: 2 6 }
+.bearings g { fill: #ffe0ac; filter: drop-shadow(0 0 6px #f96) }
+.bearings p { padding-right: 2vw; transform: translateY(46%); font-size: clamp(16px,1.65vw,24px) }
+
+.daybreak {
+  position: relative; height: clamp(300px,37vw,532px); isolation: isolate; overflow: clip;
+  background: linear-gradient(var(--midnight) 2%,#172231 33%,#97645b 55%,#ffbd8a 70%,#efa890 100%);
+}
+.dawn-sky,.dawn-water { position: absolute; inset: 0 0 30% }
+.dawn-sky {
+  background: radial-gradient(ellipse 46% 42% at 59% 102%,#fff1be 0,#ffe7b582 41%,transparent);
+}
+.dawn-sky .ink-title {
+  color: #ffdfba; text-shadow: 0 2px 12px #39140d20;
+  left: 50%; bottom: 18%; font-size: clamp(68px,18vw,232px);
+  transform: translate(calc(-54% - 20% * var(--drift)),calc(12% * var(--drift))) rotate(-7deg);
+}
+.shore-birds {
+  width: clamp(70px,13vw,182px); fill: #ffcf98; left: 64%; bottom: 76%; position: absolute;
+  transform: translate3d(calc(-110% * var(--drift)),calc(50% * var(--drift)),0) rotate(calc(20deg * var(--drift) - 10deg));
+}
+.dawn-water { inset: 70% 0 0; background: linear-gradient(#97545442,#f1ad8e 88%,#efb28f) }
+.dawn-water svg { position: absolute; width: 100%; height: 144%; left: 0; bottom: 0; stroke: #92554f99; opacity: .85 }
+.dawn-water svg path:first-child { fill: #543d48; opacity: .64; stroke: none }
+.dawn-water svg path:last-child { stroke: #fff0bd; stroke-width: 1.5; stroke-linecap: round }
+.dawn-water .paper-boat {
+  bottom: 54%; left: 66%;
+  transform: translate3d(calc(17vw * var(--drift)),calc(-28% * var(--drift)),0) rotate(calc(11deg * var(--drift)));
+}
+.daybreak p {
+  position: absolute; top: 75%; left: max(6%,(100% - 980px)/2); color: #311e22; font-size: clamp(16px,1.7vw,24px);
+}
+.duet-window { background: linear-gradient(#efb28f 0 12%,transparent 30%) }
+.undertow {
+  position: relative; height: clamp(36px,7vw,76px);
+  color: #ffcc98; z-index: 1; pointer-events: none;
+}
+.undertow svg { width: min(100%,680px); fill: currentColor; filter: drop-shadow(0 0 5px #fc92639e) }
+.undertow g {
+  fill: none; stroke: currentColor; stroke-width: .7; opacity: .61;
+  transform-box: fill-box; transform-origin: center;
+  transform: scale(calc(.95 + .78 * var(--drift)));
+}
+.undertow g + g { color: #97e4ff; transform: scale(calc(1.1 - .66 * var(--drift))) }

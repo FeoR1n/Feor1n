@@ -24,7 +24,7 @@ html:has(.atlas[open]) { overflow: hidden; overscroll-behavior: none }
 .atlas-head h2 { display: flex; align-items: center; gap: clamp(20px,6vw,44px); outline: none }
 .atlas-head h2 em {
   position: relative; display: inline-block;
-  font: italic 400 clamp(55px,min(10svh,23vw),105px)/.95 'Tide Italic',serif;
+  font: italic 400 clamp(55px,min(9svh,23vw),105px)/.95 'Tide Italic',serif;
   letter-spacing: -.065em;
 }
 .atlas-head h2 em::before {
@@ -46,7 +46,7 @@ html:has(.atlas[open]) { overflow: hidden; overscroll-behavior: none }
   display: grid; place-items: center;
 }
 .atlas-head svg { width: 19px; height: 19px }
-.atlas nav { position: relative; flex: 1; display: grid; grid-template-rows: repeat(8, 1fr); max-height: 820px }
+.atlas nav { position: relative; flex: 1; display: grid; grid-template-rows: repeat(9, 1fr); max-height: 820px }
 .atlas nav a {
   position: relative;
   display: grid; align-items: center; gap: 4.5%;
@@ -64,6 +64,11 @@ html:has(.atlas[open]) { overflow: hidden; overscroll-behavior: none }
   width: 100%; aspect-ratio: 174/112; border-radius: 2px;
   background: #18334d url(../../assets/tides/atlas.webp) center var(--thumb) / 100% auto no-repeat;
   transition: transform .4s var(--ease-out); box-shadow: 0 3px 9px -6px #0b0a04c4;
+}
+.atlas-still[data-view=yours] {
+  background: url(../../assets/tides/skiff.svg) center 65% / 48% auto no-repeat,
+    radial-gradient(circle at 50% 57%, #ff7b42 4%, transparent 36%),
+    linear-gradient(#080e17 10%,#6b4147 60%,#101921 61%);
 }
 .atlas nav a:is(:hover,:focus-visible,[aria-current]) .atlas-still { transform: rotate(-6deg) scale(1.045) }
 .atlas nav a[aria-current] :is(.atlas-name,small), .atlas nav a:hover { color: var(--stamp) }
