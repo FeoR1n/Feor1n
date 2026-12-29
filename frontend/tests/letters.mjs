@@ -193,3 +193,50 @@ test('慢网可取消内层预览或信纸，失败不丢日期也不关闭外�
   await page.waitForSelector('.reply-page');
   assert.deepEqual(errors, []);
 });
+
+test('照片背面能夹进信里，切换插画不丢文字，出片不再下载照片', async t => {
+  const { page, errors, routes, requested, tap } = await journal(t, { viewport: { width: 320, height: 568 } });
+  const picture = frame(1).photo;
+  routes['/api/gallery/albums/1'] = { album, photos: [picture] };
+  await mockShare(page);
+  await page.goto(origin + '/gallery/1');
+  await page.locator('button[aria-label^="查看照片"]').first().tap();
+  await page.locator('.photo-high').evaluate(i => i.decode());
+  const loads = () => requested.filter(path => path === picture.url).length;
+  const before = loads();
+  await page.tap('.lightbox-flip');
+  await tap('夹进信里');
+  await page.waitForSelector('.paper-select button[aria-pressed=true]:has-text("相片")');
+  assert.equal(await page.innerText('.reply-greeting time'), '2024.02.29');
+  await tap('借一句');
+  const text = await page.inputValue('.reply-page textarea');
+  assert(text.includes('这张照片'));
+  const checkPrint = async name => {
+    await tap('预览信纸');
+    await page.waitForSelector('.reply-finished img');
+    assert.equal(await page.getAttribute('.reply-finished a', 'download'), '海边的信-2024-02-29-' + name + '.jpg');
+  };
+  await checkPrint('相片');
+  const size = await page.locator('.reply-finished img').evaluate(async i => {
+    await i.decode();
+    return [i.naturalWidth, i.naturalHeight];
+  });
+  assert.equal(size[0], 1440);
+  assert(size[1] >= 2024 && size[1] <= 2600);
+  assert.equal(await page.evaluate(() => window.offers.length), 0);
+  await tap('分享信纸');
+  assert(await matchesDownload(page, '.reply-finished a'));
+  await tap('接着写');
+  await tap('日食');
+  assert.equal(await page.inputValue('.reply-page textarea'), text);
+  await checkPrint('日食');
+  await page.keyboard.press('Escape');
+  await tap('相片');
+  await tap('收起信纸');
+  assert(await page.isVisible('.lightbox[data-flip=true]'));
+  await tap('夹进信里');
+  assert.equal(await page.inputValue('.reply-page textarea'), text);
+  await tap('收起信纸');
+  assert.equal(loads(), before);
+  assert.deepEqual(errors, []);
+});

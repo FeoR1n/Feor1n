@@ -7,14 +7,14 @@ export const papers = [
   editions[1], editions[2], editions[0], editions[3],
 ] as const;
 
-export type Draft = { paper: number; to: string; words: string; from: string };
+export type Draft = { paper: number | 'photo'; to: string; words: string; from: string };
 type Pen = CanvasRenderingContext2D;
 type Art = { scene: HTMLImageElement; subject: HTMLImageElement | null; chapter: string };
 const display = 'Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", STSong, serif';
 const script = '"Tide Italic", Georgia, serif';
 const paper = '#fbf5e9', ink = '#30221f', red = '#b33f20';
 const width = 1440;
-const artHeight = 704;
+const panorama = 704;
 
 async function image(source: string) {
   const img = new Image();
@@ -23,22 +23,99 @@ async function image(source: string) {
   return img;
 }
 
-export async function loadArt(index: number): Promise<Art> {
+export async function loadArt(index: Draft['paper'], photo?: HTMLImageElement): Promise<Art> {
+  if (index === 'photo') {
+    if (!photo?.naturalWidth) throw new Error();
+    return { scene: photo, subject: null, chapter: index };
+  }
   const { scene, subject, chapter } = papers[index];
   const [land, actor] = await Promise.all([image(scene), subject ? image(subject) : null]);
   return { scene: land, subject: actor, chapter };
 }
 
-// Draw the same panorama on the writing desk and on the signed print.
-// All images are original site illustrations. They never contain draft text.
+// Use the image already decoded by the viewer. Keep the original edges,
+// including in portraits. Only the colour wash underneath fills the bleed.
+export function photoHeight(photo: HTMLImageElement) {
+  const ratio = photo.naturalHeight / photo.naturalWidth;
+  return 2 * Math.round(Math.min(1280, Math.max(704, 1090 * ratio + 154)) / 2);
+}
+
+function mountedPrint(ctx: Pen, photo: HTMLImageElement, height: number) {
+  // A tiny colour sample gives even older phones the soft backdrop of a
+  // record sleeve without a full-resolution blur or a second download.
+  const swatch = document.createElement('canvas');
+  swatch.width = swatch.height = 4;
+  const brush = swatch.getContext('2d');
+  if (!brush) throw new Error();
+  brush.drawImage(photo, 0, 0, 4, 4);
+  ctx.drawImage(swatch, 0, 0, width, height);
+  const dusk = ctx.createLinearGradient(0, 0, 0, height);
+  dusk.addColorStop(0, '#fcdbad55');
+  dusk.addColorStop(.68, '#20192462');
+  dusk.addColorStop(1, '#071427b5');
+  ctx.fillStyle = dusk;
+  ctx.fillRect(0, 0, width, height);
+
+  // Repeat the orbit and glints from the cover.
+  ctx.strokeStyle = '#ffeacc83';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(720, height * .57, 763, height * .29, -.17, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = '#fff2d6';
+  for (const [x, y, r] of [[113, height * .32, 29], [151, height * .285, 9], [1323, height * .67, 18]]) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.beginPath();
+    ctx.moveTo(0, -r);
+    for (let i = 0; i < 4; i++) {
+      ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.rotate(Math.PI / 2);
+    }
+    ctx.fill();
+    ctx.restore();
+  }
+
+  const factor = Math.min(1090 / photo.naturalWidth, (height - 154) / photo.naturalHeight);
+  const w = Math.round(photo.naturalWidth * factor);
+  const h = Math.round(photo.naturalHeight * factor);
+  ctx.translate(720, height * .5);
+  ctx.rotate(-.045);
+  ctx.save();
+  ctx.fillStyle = '#fffaee';
+  ctx.shadowColor = '#21162072';
+  ctx.shadowOffsetY = 14;
+  ctx.shadowBlur = 32;
+  ctx.fillRect(-w / 2 - 19, -h / 2 - 19, w + 38, h + 48);
+  ctx.restore();
+  ctx.drawImage(photo, -w / 2, -h / 2, w, h);
+  // Narrow strips of translucent paper tape hold the corners.
+  ctx.fillStyle = '#fff0c5a8';
+  for (const sign of [-1, 1]) {
+    ctx.save();
+    ctx.translate(sign * (w / 2 - 14), sign * (h / 2 - 6));
+    ctx.rotate(-.56);
+    ctx.fillRect(-73, -17, 146, 34);
+    ctx.restore();
+  }
+}
+
+function heightOf(art: Art) {
+  return art.chapter === 'photo' ? photoHeight(art.scene) : panorama;
+}
+
+// Both the desk and the signed print use the same composition.
 export async function paintHorizon(ctx: Pen, art: Art) {
   const { scene, subject, chapter } = art;
+  const artHeight = heightOf(art);
   const h = width * scene.naturalHeight / scene.naturalWidth;
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, 0, width, artHeight);
   ctx.clip();
-  if (chapter === 'blue') {
+  if (chapter === 'photo') {
+    mountedPrint(ctx, scene, artHeight);
+  } else if (chapter === 'blue') {
     const { paintShoal, floatJelly } = await import('../home/water');
     paintShoal(ctx, scene, width, artHeight);
     floatJelly(ctx, scene, 784, 310, 570, .1, 0);
@@ -88,8 +165,8 @@ function linesFor(ctx: Pen, text: string) {
         continue;
       }
       // Keep short Latin words together, and avoid ending on an opening quote.
-      const carry = row.match(/(?:^|\s)([A-Za-z0-9'-]{1,14})$/u)?.[1] ?? row.match(/[「“‘（《]$/u)?.[0] ?? '';
-      const tail = /^[A-Za-z0-9'-]$/u.test(unit) || carry.length === 1 ? carry : '';
+      const word = /^[A-Za-z0-9'-]$/u.test(unit) ? row.match(/\s([A-Za-z0-9'-]{1,14})$/u)?.[1] : undefined;
+      const tail = word ?? row.match(/[「“‘（《]$/u)?.[0] ?? '';
       output.push(row.slice(0, row.length - tail.length).trimEnd());
       row = tail + unit.trimStart();
     }
@@ -190,7 +267,8 @@ export async function renderReply(draft: Draft, date: string, art: Art): Promise
   ctx.font = '56px ' + display;
   const lines = linesFor(ctx, draft.words);
   const rows = Math.max(6, lines.length);
-  const height = 2024 + (rows - 6) * 94;
+  const artHeight = heightOf(art);
+  const height = 1320 + artHeight + (rows - 6) * 94;
   sheet.width = width;
   sheet.height = height;
   try {

@@ -28,6 +28,8 @@ html:has(.reply-desk[open]) { overflow: hidden; overscroll-behavior: none }
 .reply-top button { min-width: 44px }
 .reply-top button svg { width: 20px; height: 20px }
 .paper-select { display: flex; justify-content: space-between; gap: 4.6%; margin: 4px 0 16px }
+.paper-select[data-attached=true] { gap: 2.5% }
+.paper-select canvas { width: 100%; height: auto; display: block }
 .paper-select button {
   flex-direction: column; gap: 6px; min-width: 0; flex: 1;
   font-size: 12px; letter-spacing: .04em;
@@ -72,6 +74,8 @@ html:has(.reply-desk[open]) { overflow: hidden; overscroll-behavior: none }
   min-height: 6em; max-height: 32dvh; overscroll-behavior: contain; scrollbar-width: thin;
   background: repeating-linear-gradient(transparent 0 calc(2em - 1px),#dbceb6 calc(2em - 1px) 2em) local;
 }
+.paper-select[data-attached=true] + .reply-page textarea { height: 6em }
+.paper-select[data-attached=true] + .reply-page .reply-greeting { margin-top: 17px }
 .reply-page :is(input,textarea):focus-visible { outline: 1px solid #a5492c8f; outline-offset: 3px }
 .reply-page :is(input,textarea)::placeholder { color: #837267; font-size: 15px }
 .reply-signature { padding-block: 6px 12px }

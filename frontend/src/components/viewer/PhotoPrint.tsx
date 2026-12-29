@@ -1,3 +1,4 @@
+import { ReplyButton } from '../../features/reply/ReplyButton';
 import { DayButton } from '../../features/day/DayButton';
 import { inscription, journalText } from './notes';
 import { useState, type CSSProperties, type RefObject } from 'react';
@@ -29,6 +30,7 @@ export function PhotoPrint({ photo, source, preview, number, title, mount, flipp
 }) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [size, setSize] = useState(() => dimensions(source));
+  const [original, setOriginal] = useState<HTMLImageElement>();
   const [brokenPreview, setBrokenPreview] = useState(false);
   const text = inscription(photo);
   const day = photo.uploadedOn || photo.takenOn;
@@ -52,6 +54,8 @@ export function PhotoPrint({ photo, source, preview, number, title, mount, flipp
                 onLoad={e => {
                   setSize(dimensions(e.currentTarget));
                   onLight(e.currentTarget);
+                  const img = e.currentTarget;
+                  if (new URL(img.src).origin === location.origin) setOriginal(img);
                   setStatus('ready');
                   onReady(true);
                 }}
@@ -82,9 +86,13 @@ export function PhotoPrint({ photo, source, preview, number, title, mount, flipp
               }}>
               {text || 'No. ' + frameNumber(number)}
             </p>
-            {flipped && onEdit && <button type="button" className="edit-inscription" onPointerDown={e => e.stopPropagation()} onClick={onEdit}>
-              <PenLine />{photo.caption ? '改题注' : '写题注'}
-            </button>}
+            <div className="print-writing" hidden={!flipped}>
+              {flipped && onEdit && <button type="button" className="edit-inscription"
+                onPointerDown={e => e.stopPropagation()} onClick={onEdit}>
+                <PenLine />{photo.caption ? '改题注' : '写题注'}
+              </button>}
+              {day && original && <ReplyButton date={day} label="夹进信里" photo={original} />}
+            </div>
             <div className="print-meta">
               {flipped && day ?
                 <DayButton className="print-day" date={day}>{label}</DayButton>

@@ -166,12 +166,23 @@ html:has(.lightbox[open]) { overflow: hidden; overscroll-behavior: none }
   transform: rotate(-17deg);
   fill: none; stroke: #8a3b26; stroke-width: 1.5;
 }
-.lightbox .photo-reverse .edit-inscription {
+.print-writing:not([hidden]) {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; grid-row: 3;
+}
+.lightbox .photo-reverse .print-writing button {
   font: 500 clamp(12px,4.2cqmin,16px)/1.4 var(--font-body);
   color: #9c431e;
-  justify-self: start; gap: 6px;
+  gap: 6px; padding: 0; white-space: nowrap;
 }
-.lightbox .photo-reverse .edit-inscription svg { width: 1.2em }
+.lightbox .photo-reverse .print-writing svg { width: 1.2em; height: 1.2em }
+@container (width < 198px) {
+  .lightbox .photo-reverse .print-writing svg { display: none }
+  .lightbox .photo-reverse .print-writing button { font-size: 11px }
+}
+@container (height < 210px) {
+  .lightbox .photo-reverse .print-writing button { min-height: 32px }
+}
 .lightbox .print-day {
   color: #9c391d; font: inherit; font-size: clamp(11px,3.6cqmin,14px);
   min-height: 40px; margin-block: -10px; white-space: nowrap;

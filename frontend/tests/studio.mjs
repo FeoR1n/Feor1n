@@ -44,6 +44,8 @@ test('快速滑到短胶片能显影，跳过锁定的手记，邮戳以站点�
   await page.waitForSelector('.film-curl img[src]');
   assert.deepEqual(await page.locator('.film-curl img').evaluateAll(imgs => imgs.map(i => i.getAttribute('src'))),
     [cover, cover, cover]);
+  assert.deepEqual(await page.locator('.film-curl a').evaluateAll(links => links.map(link => link.pathname)),
+    ['/moments/south', '/gallery/7', '/gallery/8']);
   assert.equal(await page.getAttribute('.sea-cancel time', 'datetime'), '2024-02-29');
   assert(!requested.includes('/private.webp'));
   assert.equal(requested.filter(p => p === '/api/gallery/albums').length, 1);
@@ -232,5 +234,28 @@ test('只读来信不取后半卷，第一次按 End 能直达落款', async t =
   await page.keyboard.press('End');
   await page.waitForFunction(() => document.querySelector('#yours')?.getBoundingClientRect().top < innerHeight / 2);
   assert.equal(requested.filter(p => p === '/api/gallery/albums').length, 1);
+  assert.deepEqual(errors, []);
+});
+
+test('横屏点击底片后从相册返回，仍然停在原来的一行', async t => {
+  const { page, routes, errors } = await journal(t, {
+    viewport: { width: 844, height: 390 }, reducedMotion: 'no-preference',
+  });
+  const cover = '/assets/journal/rail-thumb.webp';
+  const album = { id: 7, title: '海岸', photoCount: 1, cover, latestUpload: '2024-02-27' };
+  routes['/api/gallery/albums'].albums = [album];
+  routes['/api/gallery/albums/7'] = { album, photos: [{ id: 1, url: cover, thumb: cover }] };
+  await page.goto(origin, { waitUntil: 'networkidle' });
+  await page.mouse.wheel(0, 30);
+  await page.waitForSelector('.film-curl a');
+  await page.locator('.postscript').evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const start = await page.evaluate(() => scrollY);
+  await page.tap('.film-curl a');
+  await page.waitForSelector('button[aria-label^="查看照片"]');
+  await page.goBack();
+  await page.waitForSelector('.film-curl a img[src]');
+  await page.waitForFunction(y => Math.abs(scrollY - y) <= 1, start);
+  await page.waitForLoadState('networkidle');
+  assert(Math.abs(await page.evaluate(() => scrollY) - start) <= 1);
   assert.deepEqual(errors, []);
 });

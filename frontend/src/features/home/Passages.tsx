@@ -8,22 +8,31 @@ import { PaperBoat } from './Opening';
 import './passages.css';
 
 export function Postscript({ items, albums }: { items?: MomentCard[]; albums?: AlbumCard[] }) {
-  const leaf = items?.filter(item => !item.isLocked).at(-1);
-  const hasReplay = items?.some(item => !item.isLocked && item.coverUrl);
-  const frames = albums?.filter(item => item.cover) ?? [];
+  // Echo the last illustrated journal page, then give the photos the floor.
+  // The whole strip fits in reach. Never send a reader to a locked page.
+  const leaf = items?.filter(item => !item.isLocked && item.coverUrl).at(-1);
+  const frames = albums?.filter(item => item.cover).slice(0, leaf ? 2 : 3) ?? [];
+  const exposed = frames.length + (leaf ? 1 : 0);
   return (
     <div className="postscript" data-scene>
       <span className="ink-title" aria-hidden="true">P.S.</span>
       <div className="aside-words">
-        <p>那天的光，怎么也写不像。<br />{frames.length || hasReplay ? '随信夹了照片。' : '留个空，等一张照片。'}</p>
-        {hasReplay ? <Link to="/replay" className="film-link"><Play /> 照片漫游</Link>
+        <p>那天的光，怎么也写不像。<br />{exposed ? '随信夹了照片。' : '留个空，等一张照片。'}</p>
+        {leaf ? <Link to="/replay" className="film-link"><Play /> 照片漫游</Link>
           : <Link to="/gallery" className="film-link">去相册 <ArrowUpRight /></Link>}
       </div>
-      <div className="film-curl" aria-hidden="true">
-        {leaf && <div><JournalCover id={leaf.id} src={leaf.coverThumb || leaf.coverUrl} load="scene" /></div>}
-        {frames.map(item => <div key={item.id}><JournalCover id={item.id} src={item.cover} load="scene" /></div>)}
-        {Array.from({ length: Math.max(0, 3 - frames.length - (leaf ? 1 : 0)) }, (_, i) =>
-          <div className="unexposed" key={'blank' + i}>0{i + 1}</div>)}
+      <div className="film-curl" role="group" aria-label="随信附上的底片" aria-hidden={!exposed}>
+        {leaf && <Link to={'/moments/' + encodeURIComponent(leaf.slug)} aria-label={'读手记，' + leaf.title}>
+          <JournalCover id={leaf.id} src={leaf.coverThumb || leaf.coverUrl} load="scene" />
+          <ArrowUpRight aria-hidden="true" />
+        </Link>}
+        {frames.map(item =>
+          <Link key={item.id} to={'/gallery/' + item.id} aria-label={'翻相册，' + item.title}>
+            <JournalCover id={item.id} src={item.cover} load="scene" />
+            <ArrowUpRight aria-hidden="true" />
+          </Link>)}
+        {Array.from({ length: 3 - exposed }, (_, i) =>
+          <div className="unexposed" aria-hidden="true" key={'blank' + i}>0{exposed + i + 1}</div>)}
       </div>
     </div>
   );

@@ -20,20 +20,32 @@
 .film-curl {
   --unit: clamp(88px,13vw,184px);
   display: flex; gap: 5px;
-  position: absolute; left: 37%; bottom: -5%; padding: 17px 8px;
+  position: absolute; left: 34%; bottom: -1%; padding: 17px 8px;
   background: #231817;
   border-block: 1px solid #815844;
   transform: perspective(980px) translate3d(calc(-14% * var(--drift)),0,calc(-310px * var(--entering))) rotateZ(-13deg) rotateY(calc(26deg * var(--drift)));
   transform-origin: left bottom;
-  pointer-events: none;
 }
 .film-curl::before,.film-curl::after {
   content: ''; height: 8px; position: absolute; left: 6px; right: 6px; top: 4px;
   background: radial-gradient(ellipse 4px 5px at 50%,var(--midnight) 79%,#5e493f 94%,transparent 100%) 0 0/14px 8px;
 }
 .film-curl::after { top: auto; bottom: 4px }
-.film-curl > div { width: var(--unit); aspect-ratio: 1.42; background: #351e18; overflow: hidden }
+.film-curl > * { position: relative; width: var(--unit); aspect-ratio: 1.42; background: #351e18; overflow: hidden }
+.film-curl a { touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+.film-curl a:focus-visible { outline: 2px solid #ffb186; outline-offset: 1px }
 .film-curl img { width: 100%; height: 100%; object-fit: cover; opacity: .92 }
+.film-curl svg {
+  width: 17px; height: 17px; position: absolute; top: 3px; right: 4px;
+  color: #fff9ef; filter: drop-shadow(0 1px 2px #100703);
+}
+.film-curl a:is(:active,:focus-visible) img { opacity: 1; scale: 1.12 }
+@media (hover: hover) {
+  .film-curl a:hover img { opacity: 1; scale: 1.12 }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .film-curl a img { transition: scale .46s var(--ease-out), opacity .3s }
+}
 .film-curl .unexposed {
   background: linear-gradient(90deg,#543023,#331e1b);
   padding: 4% 0 0 4%; color: #e4996a; font: 12px var(--film-mono);
@@ -89,9 +101,9 @@
 [data-theme=light] .sea-cancel { color: #a33113 }
 [data-theme=dark] .sea-cancel { color: #ffc9a3; text-shadow: 0 1px 3px #341606 }
 @media (max-width: 860px) {
-  .postscript { padding-top: 6px; padding-bottom: max(121px,20vw); gap: 8%; min-height: 0 }
+  .postscript { padding-top: 6px; padding-bottom: max(136px,25vw); gap: 8%; min-height: 0 }
   .postscript .ink-title { font-size: 16vw }
-  .film-curl { left: 21%; bottom: -8%; --unit: min(25vw,136px); padding-block: 12px; gap: 3px }
+  .film-curl { left: 10%; bottom: -3%; --unit: min(25vw,136px); padding-block: 12px; gap: 3px }
   .film-curl::before,.film-curl::after { height: 5px; top: 3px; background-size: 11px 6px }
   .film-curl::after { top: auto; bottom: 3px }
   .verso p { max-width: 7em }
@@ -103,6 +115,14 @@
   .aside-words p,.verso p,.bearings p,.daybreak p { font-size: 15px }
   .postscript { gap: 6% }
   .verso-mark { width: 120px }
+}
+
+@media (orientation: landscape) and (max-width: 860px) and (max-height: 490px) {
+  .postscript { gap: 3%; padding: 5% 0 0; min-height: clamp(193px,55svh,253px) }
+  .postscript .ink-title { font-size: min(9vw,80px) }
+  .postscript .aside-words { width: 36%; padding-top: 0 }
+  .aside-words p { font-size: clamp(14px,2.6vw,18px) }
+  .film-curl { left: 53%; bottom: 6%; --unit: 13.5vw }
 }
 
 /* The date orbit opens into a sea chart and the first light of dawn. */

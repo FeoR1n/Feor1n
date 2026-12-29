@@ -41,6 +41,13 @@ function useReadingPlace(ready: boolean) {
   // to settle, but don't interrupt a visitor who has already started reading.
   const pending = useRef<number | string>();
   useLayoutEffect(() => {
+    // This entry owns its saved offset. A simultaneous native restoration
+    // can push the paper a second time as the remaining pages appear.
+    if (!('scrollRestoration' in history)) return;
+    history.scrollRestoration = 'manual';
+    return () => { history.scrollRestoration = 'auto'; };
+  }, []);
+  useLayoutEffect(() => {
     const chapter = hash ? hash.slice(1) : new URLSearchParams(search).get('chapter') ?? state?.chapter;
     pending.current = navigation === 'POP' && places.has(key)
       ? places.get(key) : isChapter(chapter) ? chapter : navigation === 'PUSH' && !hash ? 0 : undefined;
